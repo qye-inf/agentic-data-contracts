@@ -1475,9 +1475,11 @@ arms run together. Its 12-task smoke: `manual_resolved` 8, `manual_summed`
 11, `contract_text` 12.
 
 **Where the summing convention came from (traced 2026-10-21).** The
-upstream merge squashed the history. The pre-squash commits survive locally
-on branch `archive/dabstep-eval-presquash`, and they give this order, all
-on 2026-08-30:
+upstream merge squashed the history. The pre-squash commits survive in a
+local git bundle, kept with the author's held results (ref
+`archive/dabstep-eval-presquash`, every hash intact; it carries the commits'
+original trailers and is not published), and they give this order, all on
+2026-08-30:
 
 - **09:56, `46b0ed6`:** the design sets the rule "No question text, no gold
   answer, and no score is consulted while authoring".
