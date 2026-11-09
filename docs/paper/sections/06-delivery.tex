@@ -67,7 +67,7 @@ stated each fact twice, in the contract and in a note.
 \subsection{Route: looked up or pasted}
 \label{sec:tools-add}
 
-\textbf{Lookup did not deliver the two facts better than the paste.}
+\textbf{Lookup showed no advantage of 5 points or more.}
 \armCp{} states them only in the contract, so the agent reaches them only by
 lookup: one \texttt{lookup\_domain("fees")} returns both. Against its paste
 \armTp{} it scores $-2.5$ points on \mLuna{} (90\% interval $-8.3$ to
@@ -84,18 +84,15 @@ plainly.
 \textbf{The lost lookup runs had fetched the facts.} On the tasks \armCp{}
 lost to its paste, all 34 of \mLuna{}'s wrong lookup runs and all 52 of
 \mQwen{}'s had looked up the fees domain, which returns both facts, before
-their first fee query (expl.). These runs had the rule in their context and
-still answered wrong, so better retrieval or a firmer instruction to look
-things up would not have reached them. The consultation log
-(Section~\ref{sec:audit}) is what tells such a failure from a failure to
-fetch.
+their first fee query (expl.). These were not failures to fetch: the runs
+had the rule in their context and still answered wrong. The consultation
+log (Section~\ref{sec:audit}) is what tells such a failure from a failure
+to fetch.
 
 \textbf{What the route result depends on.} The wording: in the contract's
 original wording the route adds 10.1 points on \mQwen{}, as registered in
 (27) (64 tasks to 16; shape $p{=}0.02$), and nothing on \mLuna{} ($-0.7$,
-15 tasks to 18; in its fee-average families the 50 runs the governed arm
-won all match what dropping the wildcard rules gives, and the validator
-played no part). Revising the contract lifts the governed arm by 4.5 points
+15 tasks to 18). Revising the contract lifts the governed arm by 4.5 points
 on \mLuna{} and 4.7 on \mQwen{} (shape $p{=}0.059$; (50Q) fails), and the
 pasted contract more, so on \mQwen{} the route's $+7.0$ in the original
 wording becomes $-5.9$ (interaction shape $p{=}0.016$; expl.). The scoring
@@ -104,16 +101,14 @@ the value alone, as the prompt asks, in 67\%, the paste in 59\%, and the
 official scorer, which reads the whole message, puts the governed arm
 ahead in point estimate, $+5.4$ in 5d (shape interval $-7.1$ to $+18.1$)
 and $+7.5$ in 5e (shape $p{=}0.19$): largely answer format, not a more
-often correct value (expl.). \mLuna{} gives the
-value alone in every arm. On LiveSQLBench the compiled contract behind the
+often correct value (expl.). On LiveSQLBench the compiled contract behind the
 tools and its SQL pasted with the manual do not differ detectably (22
 tasks to 25 on \mLuna{}, 22 to 24 on \mQwen{}, the governed arm first),
 where the registered (3) had the tools ahead and failed.
 
 \paragraph{Summary.} With the two facts stated once in the same words, the
 contract's text leads prose on the rule-matching tasks (exploratory;
-significant over shapes on \mLuna{} only). Lookup did not deliver the facts
-better than the paste: no lead of 5 points or more on either model, the
-paste ahead end-to-end on \mQwen{}, and every lost lookup run had fetched
-them. These contrasts vary by model, wording and scoring view; none bounds
+significant over shapes on \mLuna{} only). Lookup showed no lead of 5
+points or more on either model, the paste was ahead end-to-end on \mQwen{}
+at the task level, and every lost lookup run had fetched the facts. These contrasts vary by model, wording and scoring view; none bounds
 what delivery can do.

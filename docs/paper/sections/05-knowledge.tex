@@ -204,12 +204,18 @@ given the views. Instantiated by us with each task's parameters, they
 reproduce the gold answer on every one of the 176 hard tasks whose
 question shape they cover, selected by a pattern over the question text.
 On those tasks whatever an agent misses is a failure to derive from
-knowledge it provably had. In the four single runs that \emph{derivation
+knowledge it provably had, or to read the contract's wording of it as meant
+(Section~\ref{sec:plain}). In the four single runs that \emph{derivation
 gap} is 39.2 points on \mGLM{}, 37.3 on \mDS{}, 26.1 on \mSON{} and 5.1 on
 \mGPT{}, falling with capability (single runs, so a trend, not a
 per-model estimate), while
 the shortfall on the 148 tasks that need reasoning beyond the views moves
-under no ordering (\appref{app:buckets}). This is a coverage diagnostic,
+under no ordering (\appref{app:buckets}). The benchmark's score also hides
+some of the gap: on data mutated so that every merchant's monthly volume
+is ten times larger, 40 of the 143 contract-arm fee-ID answers scored
+correct on the original data are wrong; 31 of them did not respond to the
+change at all, as a volume band frozen into a literal would not, and all
+45 of \mGPT{}'s responded. This is a coverage diagnostic,
 not a comparison with executable semantic layers. The contract's gain also
 stays inside its domain: on the hard tasks that do not concern fees it
 holds no detectable advantage in any of the four runs

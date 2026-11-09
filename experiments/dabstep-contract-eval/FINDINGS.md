@@ -4716,6 +4716,59 @@ Does not survive, or only on one clustering:
 The LiveSQLBench nulls are now bounds. A better author gains at most about
 7 points, and a gold-derived correction transfers at most about 10.
 
+### Numbers the paper cites, logged (2026-11-09)
+
+Exploratory. A review of the paper found figures it cites that this log
+did not record; they come from committed scripts and are logged here.
+
+`analysis/reread.py` re-reads the earlier DABStep contrasts with 5e's
+engine (`dce.inference`: sign-flip over shapes, intervals by inversion),
+end-to-end, k=3, on the 199 rule-matching tasks in 25 shapes; 34 tasks
+inspected, 165 unseen, 105 in the 14 shapes with no inspected task:
+
+| | contrast | n | effect | 90% | 95% | shape p | tasks | reading |
+|---|---|---:|---:|---|---|---:|---|---|
+| (21) | luna route (5) | 199 | -0.7 | [-4.5, +2.7] | [-5.2, +3.2] | 0.77 | 15/18 | equivalent |
+| (27) | Qwen route (5) | 199 | +10.1 | [+3.5, +15.8] | [+2.1, +17.1] | 0.02 | 64/16 | shape p < 0.05 |
+| (29) | luna text vs prose (5b) | 199 | +0.8 | [-3.8, +5.6] | [-4.8, +6.5] | 0.81 | 26/19 | inconclusive |
+| (29Q) | Qwen text vs prose (5b) | 199 | -16.6 | [-29.3, -5.6] | [-32.1, -4.3] | 0.003 | 14/69 | different |
+| (30) | luna form (5c) | 199 | +3.7 | [+0.7, +7.3] | [+0.3, +8.3] | 0.051 | 32/13 | inconclusive |
+| (30Q) | Qwen form (5c) | 199 | +5.5 | [+0.0, +9.9] | [-1.4, +10.8] | 0.11 | 35/10 | inconclusive |
+| (41) | luna route, notes both (5d) | 199 | -1.8 | [-9.1, +5.6] | [-10.6, +6.7] | 0.82 | 16/23 | inconclusive |
+| (41Q) | Qwen route, notes both (5d) | 199 | -2.2 | [-6.3, +1.7] | [-7.2, +2.2] | 0.46 | 10/21 | inconclusive |
+| (42) | luna notes lift (5d) | 199 | +4.0 | [+0.5, +7.7] | [+0.0, +8.6] | 0.062 | 22/6 | inconclusive |
+| (42Q) | Qwen notes lift (5d) | 199 | +7.0 | [+1.9, +12.5] | [+1.1, +13.8] | 0.019 | 36/9 | shape p < 0.05 |
+| | luna second note, unseen tasks | 165 | +19.2 | [+9.3, +31.5] | [+7.4, +34.5] | 1e-5 | 64/4 | |
+| | luna second note, unseen shapes | 105 | +4.1 | [+0.5, +11.5] | [-0.0, +13.9] | 0.086 | 14/4 | |
+| | Qwen second note, unseen tasks | 165 | +33.9 | [+18.4, +52.7] | [+15.6, +57.6] | 3e-5 | 78/4 | |
+| | Qwen second note, unseen shapes | 105 | +10.8 | [+4.5, +22.2] | [+3.6, +26.7] | 0.0039 | 23/3 | |
+
+A tie reads *equivalent* when its 90% interval lies inside +/-5 points,
+*different* when it excludes zero, *inconclusive* otherwise. The
+unweighted shape sign test above ("The k=3 panels") gives (27) 14/7,
+p = 0.19; the sign-flip engine weights shapes by their tasks and gives
+p = 0.02. The two shape-level procedures disagree on (27).
+
+From `analysis/facts_placed.py --views all`, Qwen's 5e form contrast F
+(`contract_plain_text` - `manual_summed`, rule-matching) under exact
+matching of the final paragraph: +2.2, 90% [-0.9, +5.1], shape p = 0.26,
+tasks 33/24 (end-to-end +4.9, as above).
+
+The one-fact table's rule-matching cells (k=3; end-to-end, which on luna
+and sol equals official), recomputed from the rows:
+- luna, one-fact run (`luna-resolved-r*`): `manual_prompt` 43.6%,
+  `manual_resolved` 52.6%, `contract` 82.2% (all 401: 45.3, 58.8, 81.1);
+  `manual_summed` from 5b (`exp5b-luna-r*`) 82.4% (74.8).
+- Qwen 3.8, experiment 5 (`exp5-qwen-r*`): `manual_resolved` 43.4%,
+  `manual_summed` 86.1%, `contract` 79.6% (56.7, 80.0, 67.7); official
+  45.6% and 51.6% for `manual_summed` and `contract` (54.4, 51.0);
+  `manual_prompt` from the one-fact run (`qwen38-resolved-r*`) 45.1%
+  (48.2).
+- gpt-6-sol, panel (`gpt6-panel-r*`): `manual_prompt` 68.5%, `contract`
+  79.4% (65.1, 81.0); `manual_resolved` from `gpt6-resolved-r*` 69.3%
+  (77.3). Its share of the rule-matching gap: (414 - 409) / (474 - 409)
+  correct runs = 7.7%.
+
 ## Cross-family blind ratings (2026-10-23)
 
 The paper's three subsets rest on blind ratings, and every rating came from Opus 5.5 sessions:

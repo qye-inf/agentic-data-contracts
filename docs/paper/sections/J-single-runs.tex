@@ -218,7 +218,8 @@ views do not encode (\emph{derived}), and 77 involve no fee semantics. A
 layer compiled from a domain contract's declared expressions therefore
 reaches 53\% of this benchmark's hard set, a bound on that kind of layer
 rather than on pre-computation in general (Section~\ref{sec:prior}). On
-the 176, whatever an agent fails to get is a failure to derive
+the 176, whatever an agent fails to get is a failure to derive, or to read
+the contract's wording as meant (Section~\ref{sec:plain}),
 (Table~\ref{tab:buckets}; \appref{app:golds} says which of the 176 share a
 premise with the gold verification).
 
@@ -596,8 +597,7 @@ experiment exercised only the first.} A rejected tool call still appears in
 the transcript, so the count above is of what the model emitted, and zero
 means \emph{never attempted}, not attempted and blocked. In 6{,}416 rows the
 enforcement layer never had to fire against a mutating statement in a
-governed arm, because the declared rules stopped the attempts upstream of
-it. That is the declarative mechanism RuLES found unreliable~\cite{rules},
+governed arm, because no governed run attempted one. That is the declarative mechanism RuLES found unreliable~\cite{rules},
 measured here at 166 to 0; it costs nothing at query time and depends on
 compliance, and the data cannot say whether a model that would not comply
 would have been caught, because none tried.
@@ -618,5 +618,6 @@ session-scoped connection would likely have prevented both events; the
 contrast survives because the governed arms faced the identical harness and
 emitted nothing. And two corruptions are an anecdote, not a rate: the
 defensible number is the 166 attempts, and the defensible claim is that on
-models which reach for the mutating idiom, declared rules stopped them from
-trying.
+models which reach for the mutating idiom, the arms whose prompt stated the
+rules did not try. Those arms also held the contract's knowledge, so this is
+an association, not enforcement (Section~\ref{sec:governance}).

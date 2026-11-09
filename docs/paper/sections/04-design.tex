@@ -103,6 +103,7 @@ read as equivalent (scale); for 7, of the 5 read. \appref{app:predictions} lists
 \armT{} & \armC{}'s files & prompt, plain tools \\
 \armTws{} & \armT{} + the two facts & prompt, plain tools \\
 \armCws{} & \armC{} + the two facts & governed tools \\
+\armTp{}, \armCp{} & \armC{} revised to state them & prompt; governed \\
 \midrule
 \armComp{} & contract compiled from \armM{} & governed tools \\
 \armMsql{} & \armM{} + compiled SQL & prompt, plain tools \\
@@ -138,7 +139,9 @@ knowledge-equal: the contract states two facts the manual does not
 empty-list wildcard) and \armMws{} adds both (that the fees of
 overlapping rules add up). \armT{} puts the contract's two files verbatim
 in the prompt over the plain tools, \armTws{} adds the same two notes to
-it, and \armCws{} adds them to the governed contract. Each note is written
+it, and \armCws{} adds them to the governed contract. \armTp{} and
+\armCp{} carry a contract revised to state the two facts itself, in the
+notes' words, where each is used, with no note. Each note is written
 once and never reworded between runs. In the
 third block, \armComp{} is a contract compiled from the documentation
 (Section~\ref{sec:authoring-paths}), and \armMsql{} the documentation plus
