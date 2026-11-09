@@ -2101,6 +2101,76 @@ run had fetched the facts, so the difference is in use, not retrieval. At
 22 databases the prose KB held its accuracy on Qwen and cost about seven
 times the input of lookup.
 
+### The second note on fresh questions: predictions (54)-(55Q)
+
+The second note (`SUM_NOTE`) was written after reading the transcripts of
+34 rule-matching tasks, and every test of it since has reused DABStep's 401:
+the 165 never read share question shapes with the 34, and the 105 in shapes
+nobody read are an exploratory reading. Experiment 5f tests the frozen note
+on total-fee questions DABStep does not ask, written and graded before any
+run. Design:
+`docs/superpowers/specs/2026-11-06-experiment-5f-fresh-instances-design.md`.
+
+Tasks (`prep/fresh/tasks.json`, from `prep/fresh/make_tasks.py`, seed 5):
+120 total-fee questions over DABStep's database, in its wording and with
+its answer guideline.
+- Part A, 80 fresh instances of read shapes: the 40 merchant-months no
+  DABStep `total_fees_month` task names, and 40 merchant-days (8 per
+  merchant) no DABStep task of any family names.
+- Part B, 40 questions in four shapes absent from DABStep's 450, 10 each,
+  2 per merchant: a quarter, one card scheme in a month, credit cards in a
+  month, a 7-day window.
+- Golds through `analysis/coverage.py`'s `FEE_SUM` over
+  `analysis/macro.sql`. Precondition, met before generation: the same code
+  reproduces DABStep's gold on all 45 covered total-fee tasks, exactly to
+  the cent. Part A's
+  golds also agree with `coverage.py`'s own family handlers.
+- Informativeness: on all 120 tasks the gold differs from the single-rule
+  answer (each transaction charged by its lowest-id matching rule only) by
+  more than 0.5%; the single-rule answer is 36% to 93% of the gold, median
+  64%. Every task separates the two conventions.
+
+Three arms run together in each repeat, `--retry-pass`, gpt-6-luna then
+Qwen 3.8, k=3, through the `dabstep_fresh` benchmark (DABStep's database,
+arms, prompts and scorer): `manual_resolved` (the manual and the first
+note), `manual_summed` (plus `SUM_NOTE`, word for word as in 5b) and
+`contract`, a reference. 2,160 runs. Analysis: `analysis/fresh_note.py`.
+
+Primary view end-to-end strict: a run that errors or hits the turn limit is
+wrong. The official view is printed beside it.
+
+- **(54)** gpt-6-luna and **(54Q)** Qwen 3.8, Part A: `manual_summed` beats
+  `manual_resolved`: one-sided sign test over the 80 tasks, each scored 0-3
+  by its correct runs, ties dropped, p < 0.05; and the direction holds in
+  both shapes.
+- **(55)** gpt-6-luna and **(55Q)** Qwen 3.8, Part B: the same test over
+  the 40 tasks, the direction holding in at least three of the four shapes.
+- The direction holds in a shape when `manual_summed` has strictly more
+  correct runs than `manual_resolved`, pooled over the shape's tasks and
+  the three repeats; a tie does not hold.
+- Estimates, no verdict: `manual_summed` - `manual_resolved` and
+  `manual_summed` - `contract` on each part, in points, with a 90% bootstrap
+  interval over tasks.
+
+Fixed before the run, how the outcomes read:
+- (54)/(54Q) holding: the note carries to new instances of the read shapes,
+  outside the test set, and the adaptive-reuse threat no longer carries the
+  held-out claim on those shapes.
+- (55)/(55Q) holding: it carries to total-fee shapes nobody read.
+- Failing on A and holding on B, or the reverse, is reported as such.
+- With two shapes in A and four in B, no shape-level test is run; the
+  direction per shape is printed.
+- What 5f cannot show: anything about questions that need other knowledge,
+  or that the summing convention is right. The golds follow DABStep's
+  convention; 5f tests whether stating it helps an agent apply it.
+
+No transcript is read before the analysis is run and recorded. Smoke:
+`results/dabstep_fresh/exp5f-smoke6.jsonl`, six tasks from the runner's
+stratified sample (two per Part A shape, one quarter, one scheme in a
+month), three arms, gpt-6-luna: 18 rows, all answered, none errored or hit
+the turn limit, every transcript written. Checked for health only; its
+accuracy was not read and it is used in no result.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
