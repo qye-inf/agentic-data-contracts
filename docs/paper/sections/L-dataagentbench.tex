@@ -5,7 +5,8 @@ DataAgentBench~\cite{dab-berkeley} asks natural-language questions over
 datasets spread across several database systems. For each dataset its
 builders supply a description and a file of hints that hold for many
 queries, the property Section~\ref{sec:threats} asks for. We used the 40
-leaderboard queries of the nine datasets that need no MongoDB, loaded each
+leaderboard queries of the nine datasets left once those needing MongoDB
+and the PATENTS dataset are set aside, loaded each
 dataset into one DuckDB session, and graded every answer with the query's
 own validator. We asked the maintainers whether these adaptations, and
 publishing material derived from the data, are acceptable; they had not
@@ -50,8 +51,9 @@ to 9) and $+8.0$ on \mQwen{} (12 to 6, $p{=}0.12$, in the hints' favour on
 7 of the 8 datasets where the arms differ). By the reading fixed before
 the run, the four predictions that rest on it are reported and not read as
 support. The contract alone does not beat the description ((45): $+0.0$
-and $+8.0$). The route makes no detectable difference ((47) holds on both:
-$+0.0$ and $-2.5$ points). The hints with draw~B's contract score highest
+and $+8.0$). The route contrast (47), governed against pasted, is $+0.0$
+and $-2.5$ points with every pass counted. The hints with draw~B's
+contract score highest
 on both models, $+10.5$ and $+7.0$ points over the hints ((48): $p{=}0.032$
 on \mLuna{}, failing whenever one of four datasets is left out, and
 $p{=}0.40$ on \mQwen{}).
@@ -61,9 +63,9 @@ however long. Such passes, more than 200 characters longer than the gold,
 are 6.5 to 11.5\% of \mLuna{}'s runs per arm and 30.5 to 41.5\% of
 \mQwen{}'s, which writes out its working. Read without them, as registered
 where arms differ by more than 5 points in them, \mQwen{}'s route contrast
-becomes $-12.4$ points (3 queries to 6) and (47) fails.
+becomes $-12.4$ points (3 queries to 6), against (47).
 
 With 2 to 13 queries per dataset, one dataset moves every test, and the
-benchmark's own hints did not detectably help either model. The test of
-whether a contract does the hints' work therefore could not be read; the
-route result is the one this benchmark repeats.
+benchmark's own hints did not detectably help either model. Neither the
+test of whether a contract does the hints' work nor the route contrast
+can therefore be read as evidence.

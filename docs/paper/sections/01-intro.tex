@@ -62,7 +62,11 @@ three manipulations; on questions we constructed over three
 LiveSQLBench~\cite{livesqlbench} databases, the notes and the routes; on
 LiveSQLBench itself, the routes. We ran seven models, three of them
 repeated three times, and fixed 76 predictions in commits before
-their runs, of which 28 failed.
+their runs, of which 28 failed. The study attributes what the first two
+parts of a layer do and compares two routes for the same content. It does
+not rank a contract against retrieval over the original documentation,
+which no arm runs, and gives the third part, pre-computed views, only a
+coverage diagnostic.
 
 \textbf{Knowledge, not scaffolding} (Section~\ref{sec:decomposition}).
 Emptying the contract's descriptions and SQL definitions while keeping its
@@ -80,24 +84,27 @@ empty list. And when several fee rules match one payment their fees add
 up, which the manual never says. Stated in prose, the two recover most of
 the lead on luna and, end-to-end, all of it on Qwen, whose prose with both
 facts outscores the governed contract. The second lifts accuracy by 19 and
-34 points on tasks outside the transcripts we read to find it. How plainly
+34 points on tasks outside the transcripts we read to find it, and by 4 and
+11 on question shapes no one read (exploratory). How plainly
 they are stated matters too: on Qwen the prose beats the contract's own
 text, which carries both semantics less plainly, by 16.6 points.
 
 \textbf{Delivery at equal knowledge} (Section~\ref{sec:delivery}). With the
 two semantics stated once, in the same words, the contract's text leads
 prose on the rule-matching tasks by 6.5 points on luna and 4.9 on Qwen
-(unregistered; over question shapes significant on luna only). Written
-into the contract and reachable only by lookup, the two semantics are not
-delivered better than by pasting the same contract: $-2.5$ points on luna
-and $-5.9$ on Qwen, though every lost lookup run had fetched them. On
-Qwen's official scoring the lookup leads, largely because its answers more
-often take the requested format. On LiveSQLBench the route makes no
-detectable difference.
+(exploratory; over question shapes significant on luna only). Written
+into the contract and reachable only by lookup, the two semantics showed no
+lookup advantage of 5 points or more over pasting the same contract:
+$-2.5$ points on luna and $-5.9$ on Qwen, where the paste also led when
+both arms carried the facts as notes. Lookup did not lose them by failing
+to fetch: every losing lookup run had fetched both before its first fee
+query. Qwen's official scorer, which also grades answer format, puts lookup
+ahead in point estimate.
 
 \textbf{Secondary results} (Sections~\ref{sec:authoring}
-and~\ref{sec:buys}). An author with the data open recovered encodings the
-data shows, and its errors travelled through prose and contract alike. By
+and~\ref{sec:buys}). An author model with the data open recovered
+encodings the data shows but no convention it cannot; its errors hurt prose
+and contract alike. By
 gold-aware model raters, LiveSQLBench's documentation leaves a
 result-changing choice open on 132 of 302 tasks. At four times a
 database's size, lookup is 1.7 to 2.4 times cheaper than the pasted YAML
@@ -111,13 +118,18 @@ of enforcement.
 \itemsep0pt
 \item Before crediting a context layer's machinery, check that the
       comparison holds its semantics equal.
-\item Write down the semantics a reader could misread (wildcard encodings,
-      what happens when several rules match, units, \texttt{NULL}s), plainly,
-      and check them against the data.
-\item Where accuracy is comparable on your models and tasks, choose the
-      delivery for cost, capacity and the consultation log; a prose KB in
-      the prompt held its accuracy at 22 databases' worth, but used about
-      seven times the input of looking the contract up.
+\item State encodings (a wildcard stored as an empty list, units,
+      \texttt{NULL}s) plainly and check them against the data; an author
+      model with read access recovered these.
+\item Decide and state conventions, such as how matching rules combine or
+      which takes precedence; neither the data nor an author model settled
+      them.
+\item Log lookups. Our losing lookup runs had fetched the rule and
+      misapplied it, which better retrieval would not fix.
+\item Where the routes are within a few points on your models and tasks,
+      choose the delivery for cost, capacity and the consultation log; a
+      prose KB in the prompt held its accuracy at 22 databases' worth, but
+      used about seven times the input of looking the contract up.
 \item State the forbidden operations, and serve the agent through a
       read-only role regardless.
 \end{itemize}

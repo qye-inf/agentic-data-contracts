@@ -348,26 +348,19 @@ applies to every value}, not \emph{unknown}; both baselines dropped the
 back: \emph{``rules that apply to credit transactions: is\_credit true or
 null''}.
 
-The decisive detail is that \texttt{manual.md} documents this rule too.
-\armM{} had it, inside a 24{,}177-character system prompt. \armC{}'s system
-prompt is 2{,}475 characters, with the rule reachable by one targeted call.
-Two published results frame the difference: retrieval quality falls for
-material buried mid-prompt~\cite{lost-in-the-middle}, and what a tool's
-documentation says changes what an agent does with
-it~\cite{tool-documentation}. \armM{}'s copy of the rule was buried
-mid-prompt; \armC{}'s was a tool's documentation. EvoOntology reports the
-same contrast on another benchmark~\cite{evoontology}: an agent-built
-semantic layer placed in the prompt scores below no layer at all on five
-of six models, while the same layer served through two MCP lookup tools,
-before any revision, gains 12.3 points averaged over four of them.
-
-The finding is not that the contract arm was given more information: for
-this rule both arms had it, and only one used it. What the contract changes
-is where the rule sits at the moment of use, in the result of one targeted
-call rather than in a long prompt. The scoping matters: it holds for the
-clauses the manual states outright, which is the class this failure
-belongs to, and not for the three clauses the contract resolves on its own
-(Section~\ref{sec:interpretation}).
+\texttt{manual.md} documents this rule too: \armM{} had it, inside a
+24{,}177-character system prompt, while \armC{}'s 2{,}475-character prompt
+left it one targeted call away. For a clause the manual states outright,
+like this one, where the rule sits at the moment of use may matter; what a
+tool's documentation says changes what an agent does with
+it~\cite{tool-documentation}, and material buried mid-prompt is retrieved
+less well~\cite{lost-in-the-middle}. EvoOntology reports such a contrast on
+another benchmark~\cite{evoontology}. It is not the account of the
+contract's lead as a whole. On the models tested in
+Sections~\ref{sec:knowledge} and~\ref{sec:delivery}, most of that lead was
+two facts the manual does not state, and with the facts stated alike,
+lookup delivered them no better than the pasted contract
+(Section~\ref{sec:tools-add}).
 
 One task shows the mechanism. Whether it is general can be read from the
 SQL every arm submitted, rather than from the answers. We defined one detector per clause of the contract's fee semantics
@@ -395,8 +388,9 @@ idea, not whether it copied the contract's phrasing.
 \bottomrule
 \end{tabular}
 \caption{Share of the 97 tasks requiring all six fee clauses (69 on \mDS{})
-on which the agent's submitted SQL expresses all six. \armM{} holds the same
-knowledge as prose in its system prompt. \armC{} against \armM{} is
+on which the agent's submitted SQL expresses all six. \armM{} holds the
+manual's prose in its system prompt, without the two facts of
+Section~\ref{sec:knowledge}. \armC{} against \armM{} is
 $p{=}0.018$, $1{\times}10^{-5}$, $3{\times}10^{-5}$ and
 $4{\times}10^{-15}$ (Fisher exact).}
 \label{tab:clauses}

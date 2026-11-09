@@ -23,12 +23,9 @@ compile's checks against the data found the empty-list wildcard of
 Section~\ref{sec:one-fact}: its notes record that the data stores ``all''
 as an empty list.
 
-\textbf{Provenance of the second fact.} The same compile noted that
-several fee rules can match one payment, and its fee definition returns one
-row per matching pair, but it left open how their fees combine. The
-original contract sums them, which is the gold's convention and also the
-default join-and-sum idiom; neither the documentation nor the data settles
-it. We do not credit the original contract's summing to data inspection.
+The same compile noted that several fee rules can match one payment but
+left open how their fees combine, so we do not credit the original
+contract's summing to data inspection.
 
 \subsection{An author with the data, on constructed gaps}
 \label{sec:gaps}
@@ -71,8 +68,9 @@ Recovery was scored before any agent ran. The draws with data recovered
 the two settled gaps in 6 of 6 draws, the three split gaps in 6 of 9, and
 the convention gap in 0 of 3: 12 of 15 data-informed gap-draws. That
 count credits the three reverse-logistics wildcard draws, which match all
-4{,}493 record pairs but never compute specificity; scored partial,
-recovery is 9 of 15 and registered (32) fails. The control without data
+4{,}493 record pairs but never compute specificity, as the registered
+rubric allows, so (32) holds; scored partial, recovery would be 9 of 15
+and (32) would fail. The control without data
 recovered none of five. Every session chose the lowest rule id for the
 precedence gap, where the gold uses the most specific rule.
 
@@ -122,7 +120,9 @@ quantity.
 \ifextended\else
 On 55 tasks of three databases, neither a stronger compile, nor an author
 that explored the data, nor corrections written from half the golds
-showed a detectable gain on held-out tasks (extended version).
+showed a detectable gain on held-out tasks, although the corrections lift
+the tasks they were written from by about 21 points (7 tasks to 0 in each
+delivery; extended version~\cite{extended}).
 \fi
 \ifextended
 \textbf{Better authors and oracle corrections.} On 55 tasks of three

@@ -8,93 +8,98 @@ LiveSQLBench experiments), so each entry is keyed by its experiment. A
 \emph{Q} suffix is the same test on \mQwen{}. Statements are abridged; the
 commits hold them in full, together with how each outcome was to be read.
 Results that were labelled exploratory are not predictions and are not
-listed.
+listed. \emph{Class} says how each is decided: \emph{test}, a directional
+significance test; \emph{tie}, two arms within 5 points and not rejected;
+\emph{bound}, a one-sided interval against a margin; \emph{crit}, a count
+or a point estimate against a stated criterion, with no test. Of the 25
+directional predictions that held, 17 held by a test and 8 by a
+criterion.
 
 \begin{table*}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{0.95}
-\begin{tabular}{@{}L{2.7cm}L{1.5cm}L{9.0cm}ll@{}}
+\begin{tabular}{@{}L{2.7cm}L{1.5cm}lL{8.0cm}ll@{}}
 \toprule
-\tabhead{Experiment} & \tabhead{No.} & \tabhead{Prediction (abridged)} & \tabhead{Fixed in} & \tabhead{Outcome} \\
+\tabhead{Experiment} & \tabhead{No.} & \tabhead{Class} & \tabhead{Prediction (abridged)} & \tabhead{Fixed in} & \tabhead{Outcome} \\
 \midrule
-DABStep, one fact, \mQwen{} & --- & \armMw{} recovers a smaller share of the manual-to-contract gap than on \mSol{} & \texttt{f8c4e32} & holds \\
-DABStep, one fact, \mLuna{} & (1) & the share lies between \mQwen{}'s and \mSol{}'s & \texttt{54636a3} & fails \\
- & (2) & on the rule-set families \armC{} does not fall short of \armMw{} & \texttt{54636a3} & holds \\
+DABStep, one fact, \mQwen{} & --- & crit & \armMw{} recovers a smaller share of the manual-to-contract gap than on \mSol{} & \texttt{f8c4e32} & holds \\
+DABStep, one fact, \mLuna{} & (1) & crit & the share lies between \mQwen{}'s and \mSol{}'s & \texttt{54636a3} & fails \\
+ & (2) & bound & on the rule-set families \armC{} does not fall short of \armMw{} & \texttt{54636a3} & holds \\
 \midrule
-LiveSQLBench 1, compiled & (1) & \armM{} beats \armS{}, on both models & \texttt{1c1e302} & holds \\
- & (2) & \armMsql{} within 3 points of \armM{} & \texttt{1c1e302} & holds \\
- & (3) & on \mLuna{} the compiled contract beats \armMsql{}, by less than its DABStep lead & \texttt{1c1e302} & fails \\
- & (4) & on \mQwen{} \armComp{} is at or below \armMsql{}, its advantage smaller than on \mLuna{} & \texttt{1c1e302} & holds in part \\
-DABStep compiler & (5) & the compiled contract falls between \armM{} and the original \armC{}, its loss in the fee families & \texttt{1c1e302} & mostly holds$^a$ \\
-LiveSQLBench 1, \mQwen{} & (6) & faithful definitions help and refused ones hurt (group A minus group B above zero) & \texttt{20171bd} & fails \\
+LiveSQLBench 1, compiled & (1) & test & \armM{} beats \armS{}, on both models & \texttt{1c1e302} & holds \\
+ & (2) & tie & \armMsql{} within 3 points of \armM{} & \texttt{1c1e302} & holds \\
+ & (3) & test & on \mLuna{} the compiled contract beats \armMsql{}, by less than its DABStep lead & \texttt{1c1e302} & fails \\
+ & (4) & test & on \mQwen{} \armComp{} is at or below \armMsql{}, its advantage smaller than on \mLuna{} & \texttt{1c1e302} & holds in part \\
+DABStep compiler & (5) & crit & the compiled contract falls between \armM{} and the original \armC{}, its loss in the fee families & \texttt{1c1e302} & mostly holds$^a$ \\
+LiveSQLBench 1, \mQwen{} & (6) & test & faithful definitions help and refused ones hurt (group A minus group B above zero) & \texttt{20171bd} & fails \\
 \midrule
-DABStep, stronger compiler & (7) & Opus with joins beats the Sonnet compile, by 30 points or more on the fee families & \texttt{3f60a9c} & holds \\
- & (8) & joins beat the one-table Opus compile, confined to the fee families & \texttt{3f60a9c} & holds in part \\
- & (9) & the original contract still beats the best compile, mostly on the rest & \texttt{3f60a9c} & holds \\
+DABStep, stronger compiler & (7) & test & Opus with joins beats the Sonnet compile, by 30 points or more on the fee families & \texttt{3f60a9c} & holds \\
+ & (8) & test & joins beat the one-table Opus compile, confined to the fee families & \texttt{3f60a9c} & holds in part \\
+ & (9) & test & the original contract still beats the best compile, mostly on the rest & \texttt{3f60a9c} & holds \\
 \midrule
-LiveSQLBench 2, authors & (10) & the Sonnet compile within 5 points of \armM{} & \texttt{3e0915a} & fails, narrowly \\
- & (11) & the Opus author beats the Sonnet compile & \texttt{3e0915a} & fails \\
- & (12) & the Opus compile falls between the two & \texttt{3e0915a} & fails \\
+LiveSQLBench 2, authors & (10) & tie & the Sonnet compile within 5 points of \armM{} & \texttt{3e0915a} & fails, narrowly \\
+ & (11) & test & the Opus author beats the Sonnet compile & \texttt{3e0915a} & fails \\
+ & (12) & crit & the Opus compile falls between the two & \texttt{3e0915a} & fails \\
 \midrule
-LiveSQLBench 3, corrections & (13) & corrections lift the manual on held-out tasks & \texttt{482da68} & fails \\
- & (14) & the corrected contract beats the Opus contract on held-out tasks & \texttt{482da68} & fails \\
- & (15) & the two corrected deliveries tie on held-out tasks & \texttt{482da68} & holds \\
+LiveSQLBench 3, corrections & (13) & test & corrections lift the manual on held-out tasks & \texttt{482da68} & fails \\
+ & (14) & test & the corrected contract beats the Opus contract on held-out tasks & \texttt{482da68} & fails \\
+ & (15) & tie & the two corrected deliveries tie on held-out tasks & \texttt{482da68} & holds \\
 \midrule
-Procedural load & (16) & on DABStep the delivery gain is larger on high-load tasks & \texttt{143e009} & holds \\
- & (17) & the same outside the fee families & \texttt{143e009} & holds \\
- & (18) & the same on LiveSQLBench's determined tasks & \texttt{143e009} & fails \\
- & (19) & high-load tasks are commoner on DABStep & \texttt{143e009} & holds \\
+Procedural load & (16) & test & on DABStep the delivery gain is larger on high-load tasks & \texttt{143e009} & holds \\
+ & (17) & test & the same outside the fee families & \texttt{143e009} & holds \\
+ & (18) & test & the same on LiveSQLBench's determined tasks & \texttt{143e009} & fails \\
+ & (19) & test & high-load tasks are commoner on DABStep & \texttt{143e009} & holds \\
 \midrule
-DABStep 5, text or tools & (20) & on rule-matching tasks \armT{} beats \armMw{} & \texttt{f499053} & holds \\
- & (21) & there \armC{} and \armT{} tie & \texttt{f499053} & holds \\
-LiveSQLBench 4, procedures & (22) & on R with styled prose, \armC{} beats styled prose & \texttt{05015db} & fails \\
- & (23) & styled prose costs more on R than on C & \texttt{05015db} & fails \\
- & (24) & \armC{}'s gain over styled prose is larger on R than on C & \texttt{05015db} & fails \\
- & (25) & with clean prose, \armC{} and prose tie on R & \texttt{05015db} & holds \\
- & (22Q)--(24Q) & the same three, on \mQwen{} & \texttt{7ffc11a} & fail \\
- & (25Q) & the same, on \mQwen{} & \texttt{7ffc11a} & holds \\
-DABStep 5, \mQwen{} & (26) & on rule-matching tasks \armT{} beats \armMw{} & \texttt{7ffc11a} & holds \\
- & (27) & there \armC{} beats \armT{} & \texttt{7ffc11a} & holds \\
+DABStep 5, text or tools & (20) & test & on rule-matching tasks \armT{} beats \armMw{} & \texttt{f499053} & holds \\
+ & (21) & tie & there \armC{} and \armT{} tie & \texttt{f499053} & holds \\
+LiveSQLBench 4, procedures & (22) & test & on R with styled prose, \armC{} beats styled prose & \texttt{05015db} & fails \\
+ & (23) & test & styled prose costs more on R than on C & \texttt{05015db} & fails \\
+ & (24) & test & \armC{}'s gain over styled prose is larger on R than on C & \texttt{05015db} & fails \\
+ & (25) & tie & with clean prose, \armC{} and prose tie on R & \texttt{05015db} & holds \\
+ & (22Q)--(24Q) & test & the same three, on \mQwen{} & \texttt{7ffc11a} & fail \\
+ & (25Q) & tie & the same, on \mQwen{} & \texttt{7ffc11a} & holds \\
+DABStep 5, \mQwen{} & (26) & test & on rule-matching tasks \armT{} beats \armMw{} & \texttt{7ffc11a} & holds \\
+ & (27) & test & there \armC{} beats \armT{} & \texttt{7ffc11a} & holds \\
 \midrule
-DABStep 5b, the second fact & (28), (28Q) & \armMws{} beats \armMw{} on rule-matching tasks & \texttt{c39026f} & hold \\
- & (29) & \armT{} and \armMws{} tie there, \mLuna{} & \texttt{c39026f} & holds \\
- & (29Q) & the same, on \mQwen{} & \texttt{c39026f} & fails (prose ahead) \\
-DABStep 5c, facts alike & (30), (30Q) & \armTws{} and \armMws{} tie on rule-matching tasks & \texttt{a960495} & fail (text ahead) \\
- & (31Q) & the notes lift \mQwen{}'s \armT{} & \texttt{a960495} & holds \\
+DABStep 5b, the second fact & (28), (28Q) & test & \armMws{} beats \armMw{} on rule-matching tasks & \texttt{c39026f} & hold \\
+ & (29) & tie & \armT{} and \armMws{} tie there, \mLuna{} & \texttt{c39026f} & holds \\
+ & (29Q) & tie & the same, on \mQwen{} & \texttt{c39026f} & fails (prose ahead) \\
+DABStep 5c, facts alike & (30), (30Q) & tie & \armTws{} and \armMws{} tie on rule-matching tasks & \texttt{a960495} & fail (text ahead) \\
+ & (31Q) & test & the notes lift \mQwen{}'s \armT{} & \texttt{a960495} & holds \\
 \midrule
-LiveSQLBench 4b, gaps & (32), (32g), (32c) & two thirds of data gap-draws recovered, ordered settled, split, convention-only; the no-data control at most one of five & \texttt{a7ee6b4} & hold$^c$ \\
- & (33) & no data draw resolves precedence as the gold does (most specific wins) & \texttt{a7ee6b4} & holds \\
- & (34) & the complete KB beats the gapped KB & \texttt{a7ee6b4} & holds \\
- & (35) & the authored contract beats the gapped KB & \texttt{a7ee6b4} & holds$^b$ \\
- & (36) & the knowledge share is at least 0.5 & \texttt{a7ee6b4} & holds \\
+LiveSQLBench 4b, gaps & (32), (32g), (32c) & crit & two thirds of data gap-draws recovered, ordered settled, split, convention-only; the no-data control at most one of five & \texttt{a7ee6b4} & hold$^c$ \\
+ & (33) & crit & no data draw resolves precedence as the gold does (most specific wins) & \texttt{a7ee6b4} & holds \\
+ & (34) & test & the complete KB beats the gapped KB & \texttt{a7ee6b4} & holds \\
+ & (35) & test & the authored contract beats the gapped KB & \texttt{a7ee6b4} & holds$^b$ \\
+ & (36) & crit & the knowledge share is at least 0.5 & \texttt{a7ee6b4} & holds \\
 \midrule
-LiveSQLBench 6, scale & (37) & the text arm at the common top is below itself at 1x & \texttt{fbca5ec} & equivalent \\
- & (38) & the governed arm's drop is smaller than the text arm's & \texttt{fbca5ec} & fails \\
- & (38b) & the governed arm drops too & \texttt{fbca5ec} & fails \\
- & (39) & the governed arm is cheaper at the common top & \texttt{fbca5ec} & holds \\
- & (40) & the governed arm holds where the text arm does not fit & \texttt{fbca5ec} & holds \\
+LiveSQLBench 6, scale & (37) & test & the text arm at the common top is below itself at 1x & \texttt{fbca5ec} & equivalent \\
+ & (38) & test & the governed arm's drop is smaller than the text arm's & \texttt{fbca5ec} & fails \\
+ & (38b) & test & the governed arm drops too & \texttt{fbca5ec} & fails \\
+ & (39) & test & the governed arm is cheaper at the common top & \texttt{fbca5ec} & holds \\
+ & (40) & crit & the governed arm holds where the text arm does not fit & \texttt{fbca5ec} & holds \\
 \midrule
-DABStep 5d, governed with notes & (41) & \armCws{} and \armTws{} tie on rule-matching tasks, \mLuna{} & \texttt{9cb3643} & holds \\
- & (41Q) & the same, on \mQwen{} & \texttt{9cb3643} & fails (text ahead) \\
- & (42Q) & the notes lift \mQwen{}'s \armC{} & \texttt{9cb3643} & holds \\
- & (42) & \armCws{} and \armC{} tie, \mLuna{} & \texttt{9cb3643} & fails (notes ahead) \\
+DABStep 5d, governed with notes & (41) & tie & \armCws{} and \armTws{} tie on rule-matching tasks, \mLuna{} & \texttt{9cb3643} & holds \\
+ & (41Q) & tie & the same, on \mQwen{} & \texttt{9cb3643} & fails (text ahead) \\
+ & (42Q) & test & the notes lift \mQwen{}'s \armC{} & \texttt{9cb3643} & holds \\
+ & (42) & tie & \armCws{} and \armC{} tie, \mLuna{} & \texttt{9cb3643} & fails (notes ahead) \\
 \midrule
-DABStep 5e, facts in the contract & (49), (49Q) & \armCp{} does not lead \armTp{} by 5 points on rule-matching tasks & \texttt{4897bfe} & hold \\
- & (50Q) & \armCp{} beats \armC{}, \mQwen{} & \texttt{4897bfe} & fails \\
- & (51) & \armMws{} is not 5 points below \armC{}, \mLuna{} & \texttt{4897bfe} & fails \\
-LiveSQLBench 5e, scale & (52) & the prose KB at 22 databases is at most 5 points below itself at 1x, \mQwen{} & \texttt{4897bfe} & holds \\
- & (53) & the governed arm uses fewer input tokens there & \texttt{4897bfe} & holds \\
+DABStep 5e, facts in the contract & (49), (49Q) & bound & \armCp{} does not lead \armTp{} by 5 points on rule-matching tasks & \texttt{4897bfe} & hold \\
+ & (50Q) & test & \armCp{} beats \armC{}, \mQwen{} & \texttt{4897bfe} & fails \\
+ & (51) & bound & \armMws{} is not 5 points below \armC{}, \mLuna{} & \texttt{4897bfe} & fails \\
+LiveSQLBench 5e, scale & (52) & bound & the prose KB at 22 databases is at most 5 points below itself at 1x, \mQwen{} & \texttt{4897bfe} & holds \\
+ & (53) & test & the governed arm uses fewer input tokens there & \texttt{4897bfe} & holds \\
 \midrule
-DataAgentBench 7 & (43) & an author with the data recovers half the data-discoverable hint items & \texttt{93649d8} & fails \\
- & (43c) & the control without data recovers at most a third as many & \texttt{93649d8} & holds \\
- & (43w) & the author recovers fewer items of the other classes & \texttt{93649d8} & fails \\
- & (44), (44Q) & the hints beat the description & \texttt{93649d8} & fail \\
- & (45)--(48), (45Q)--(48Q) & the contract beats the description; recovers half the hints' gain; ties its paste; adds to the hints & \texttt{93649d8} & not read$^d$ \\
+DataAgentBench 7 & (43) & crit & an author with the data recovers half the data-discoverable hint items & \texttt{93649d8} & fails \\
+ & (43c) & crit & the control without data recovers at most a third as many & \texttt{93649d8} & holds \\
+ & (43w) & crit & the author recovers fewer items of the other classes & \texttt{93649d8} & fails \\
+ & (44), (44Q) & test & the hints beat the description & \texttt{93649d8} & fail \\
+ & (45)--(48), (45Q)--(48Q) & test, tie & the contract beats the description; recovers half the hints' gain; ties its paste; adds to the hints & \texttt{93649d8} & not read$^d$ \\
 \bottomrule
 \end{tabular}
-\caption{The prediction index; totals and notes $a$--$d$ follow the table.}
+\caption{The prediction index; classes, totals and notes $a$--$d$ follow the table.}
 \label{tab:predictions}
 \end{table*}
 
@@ -112,8 +117,9 @@ are as made at the time; notes $a$--$c$ are from review: $^a$the compiled
 contract's 45.6\% and the manual's 45.3\% come from different runs, so
 ``between'' is not established; $^b$the test is over questions, which come
 from five gaps, and over gaps it is four to none with one tie, one-sided
-$p{=}0.06$; $^c$(32) holds with 12 of 15 gap-draws, crediting three
-wildcard draws that never compute specificity; scored partial, recovery is
-9 of 15 and (32) fails. $^d$Fixed before the run: when the manipulation
+$p{=}0.06$; $^c$(32) holds by its registered rubric with 12 of 15
+gap-draws, which credits three wildcard draws that never compute
+specificity; scored partial, recovery would be 9 of 15 and (32) would
+fail. $^d$Fixed before the run: when the manipulation
 check (44) fails, (45)--(48) are reported (\appref{app:dab}) and not read as
 support.

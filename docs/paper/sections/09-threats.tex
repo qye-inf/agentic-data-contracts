@@ -9,8 +9,8 @@ BI-Bench give nearly every task its own document, leaving no rules to state
 once~\cite{entsql,dataspace,bi-bench}. DataAgentBench's hints hold for many
 queries, so we registered a test on 40 of them (\appref{app:dab}), but its
 own hints did not detectably help either model ($-0.5$ and $+8.0$ points,
-$p{=}0.12$), so whether a contract does their work could not be read; the
-route again made no detectable difference.
+$p{=}0.12$), so the predictions resting on them, the route's among them,
+are reported and not read.
 
 \paragraph{The raters are models.} The gap raters were \mSol{} and
 Opus~5.5; the raters of determinacy and procedural load, the failure
@@ -64,7 +64,8 @@ hour before its first freeze, in the same working tree
 (\appref{app:golds}); we can show the rule against consulting them, not
 that it was kept. The Opus compile, made without the golds, surfaced the
 wildcard and the overlap of rules from the data
-(Section~\ref{sec:better-compile}), a partial check.
+(Section~\ref{sec:better-compile}), a partial check. The development
+history that records the timeline is available to reviewers on request.
 
 \ifextended
 \paragraph{Scoring views and graders.}\label{sec:threats-golds} \mQwen{} states its working before
@@ -101,15 +102,17 @@ tool gain on the fee-average families, the one-fact shares' ordering and
 the Qwen scaffolding step's sign are not established over shapes.
 A near-replicate of \mGLM{}'s contract arm disagreed with the original on
 94 of 401 tasks, so the four single runs are read only through paired
-tests. Apart from Holm within experiment~5e, no multiplicity correction is
-applied across the 76 predictions. At the task level, the unit of their
+tests. Apart from Holm over four of experiment~5e's predictions, no
+multiplicity correction is applied across the 76. At the task level, the unit of their
 registered tests, every registered directional prediction that held
-survives a Bonferroni correction over the 57 fixed before 5e except (19),
+survives a Bonferroni correction over the 57 fixed through experiment~5d
+except (19),
 marginally, and (35) at the cluster level; 5e's (53) survives over all 76. At the shape level, with 5e's engine applied afterwards (expl.), (28Q)
 survives over the 165 unread tasks ($p{=}3{\times}10^{-5}$) but not over the
-105 in unread shapes ($p{=}0.004$), nor does (27) ($p{=}0.02$); the eight
-registered ties read one equivalent within $\pm$5 points, one different
-and six inconclusive: a tie that held did so by not rejecting. Exploratory
+105 in unread shapes ($p{=}0.004$), nor does (27) ($p{=}0.02$); of the
+eight DABStep ties, (21) reads equivalent within $\pm$5 points, (29Q)
+different and the other six inconclusive: a tie that held did so by not
+rejecting. Exploratory
 $p$-values between 0.001 and 0.05 would not survive a correction and are
 hypotheses.
 
@@ -121,7 +124,7 @@ original documentation. The two-fact attribution and the delivery
 experiments ran on \mLuna{} and \mQwen{} only; \mSol{} was given only the
 first fact. Every arm writes SQL, so what an executable semantic layer's
 pre-computed metrics add is not measured. Each delivery contrast is read within one co-run block
-(Table~\ref{tab:ladder}), and comparisons across blocks are not paired.
+(Table~\ref{tab:contrasts}), and comparisons across blocks are not paired.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report
 where it does not help: its tools without knowledge cost \mSol{}
