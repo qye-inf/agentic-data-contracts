@@ -36,7 +36,7 @@ from scipy.stats import binomtest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dce.stats import _as_e2e, _graded, load  # noqa: E402
+from dce.stats import _as_e2e, _graded, load, rescore  # noqa: E402
 
 TASKS = ROOT / "prep" / "fresh" / "tasks.json"
 RESULTS = ROOT / "results" / "dabstep_fresh"
@@ -78,6 +78,22 @@ def missing(
         have = {(str(r["task_id"]), r["arm"]) for r in rows}
         out += [(i, t, a) for t in task_ids for a in arms if (t, a) not in have]
     return out
+
+
+def foreign(repeats: list[list[dict]], model: str) -> list[tuple[int, str, str, str]]:
+    """(repeat, task, arm, model) of every row whose model is not `model`."""
+    return [
+        (i, str(r["task_id"]), r["arm"], r["model"])
+        for i, rows in enumerate(repeats, start=1)
+        for r in rows
+        if r["model"] != model
+    ]
+
+
+def prepared(rows: list[dict]) -> list[dict]:
+    """Rows as every view reads them: re-graded with the current scorer, as
+    `dce.stats` does, and without ungolded tasks."""
+    return _graded(rescore(rows))
 
 
 def sign_test(
@@ -193,7 +209,12 @@ def main() -> None:
         if absent:
             print(f"== {model}: not run yet ({', '.join(absent)} missing)")
             continue
-        repeats = [_graded(load(p)) for p in paths]
+        repeats = [prepared(load(p)) for p in paths]
+        others = foreign(repeats, model)
+        if others:
+            raise SystemExit(
+                f"{model}: {len(others)} rows of another model, e.g. {others[:3]}"
+            )
         gaps = missing(repeats, ids, ARMS)
         if gaps:
             raise SystemExit(f"{model}: {len(gaps)} units have no row, e.g. {gaps[:3]}")

@@ -246,3 +246,38 @@ def test_the_committed_task_file_is_what_the_generator_builds():
         assert m and cv.answer(con, t["shape"], m) == t["gold"]
     assert all(t["gold"] != "Not Applicable" for t in tasks)
     assert built["precondition"] == {"reproduced": 45, "covered": 45}
+
+
+def test_the_precondition_stops_on_any_miss_and_on_nothing_covered():
+    mt.check_precondition(45, 45)
+    for ok, n in ((44, 45), (0, 0)):
+        with pytest.raises(SystemExit):
+            mt.check_precondition(ok, n)
+
+
+def test_the_precondition_asks_for_the_gold_exactly(monkeypatch):
+    tasks = _dab(
+        "For the 12th of the year 2023, what is the total fees (in euros) "
+        "that Beta should pay?"
+    )
+    monkeypatch.setattr(mt.cv, "answer", lambda con, key, m: "12.910")
+    assert mt.precondition(None, tasks, {"1": "12.91"}) == (0, 1)
+    monkeypatch.setattr(mt.cv, "answer", lambda con, key, m: "12.91")
+    assert mt.precondition(None, tasks, {"1": "12.91"}) == (1, 1)
+
+
+def test_days_are_drawn_only_from_days_with_transactions():
+    active = {m: [10, 20, 30, 40] for m in MERCHANTS}
+    days = mt.draw_days(
+        MERCHANTS, {("Alpha", 10)}, random.Random(5), per_merchant=3, active=active
+    )
+    assert {d for _, d in days} <= {10, 20, 30, 40}
+    assert sorted(d for m, d in days if m == "Alpha") == [20, 30, 40]
+
+
+def test_a_draw_that_succeeds_on_its_last_attempt_is_kept(monkeypatch):
+    # Two windows from 359 starts, so the second pick lands on the last try.
+    monkeypatch.setattr(mt, "MAX_DRAWS", 2)
+    monkeypatch.setattr(mt, "PART_B", ("window",))
+    params = mt.draw_part_b(["Alpha"], random.Random(5), nonempty=lambda s, p: True)
+    assert len(params) == 2

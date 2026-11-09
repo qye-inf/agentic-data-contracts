@@ -14,10 +14,11 @@ window. An instance whose filter leaves no fee to sum is redrawn.
 
 Golds go through `analysis/coverage.py`'s `FEE_SUM` over `analysis/macro.sql`,
 as the covered DABStep golds do. Before anything is generated, the same code
-must reproduce DABStep's gold on every covered total-fee task, or nothing is
-written. Each task also carries the single-rule answer (each transaction
-charged by its lowest-id matching rule only) and whether the summing
-convention moves the answer by more than 0.5%: reported, never filtered on.
+must reproduce DABStep's gold on every covered total-fee task, exactly to
+the cent, or nothing is written. Each task also carries the single-rule
+answer (each transaction charged by its lowest-id matching rule only) and
+whether the summing convention moves the answer by more than 0.5%: reported,
+never filtered on.
 
 Run:  uv run python prep/fresh/make_tasks.py
 """
@@ -38,7 +39,6 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import coverage as cv  # noqa: E402
 from dce.data import DATASET_REVISION  # noqa: E402
-from dce.grade import score  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "tasks.json"
 SEED = 5
@@ -48,6 +48,8 @@ SCHEMES = ("GlobalCard", "NexPay", "SwiftCharge", "TransactPlus")
 TOTAL_FEES = ("total_fees_day", "total_fees_month", "total_fees_year")
 PART_B = ("quarter", "scheme_month", "credit_month", "window")
 WINDOW = 7
+#: Attempts per Part B instance before the draw gives up.
+MAX_DRAWS = 1000
 
 _QUESTIONS = {
     "total_fees_month": (
@@ -110,7 +112,7 @@ def condition(shape: str, p: dict) -> str:
     """The `WHERE` on `transaction_fee_matches` that answers `shape`."""
     where = f"merchant = '{p['merchant']}' AND year = {YEAR}"
     if "month" in p:
-        where += f" AND month = DATE '{YEAR}-{MONTHS.index(p['month']) + 1:02d}-01'"
+        where += " AND " + cv.month_bounds(p["month"], YEAR)[0]
     if shape == "total_fees_day":
         where += f" AND day_of_year = {p['day']}"
     elif shape == "quarter":
@@ -173,10 +175,15 @@ def draw_days(
     used: set[tuple[str, int]],
     rng: random.Random,
     per_merchant: int = 8,
+    active: dict[str, list[int]] | None = None,
 ) -> list[tuple[str, int]]:
+    """`per_merchant` days per merchant, from the days in `active` (the
+    days on which it has transactions; every day of the year if not given)
+    that `used` does not hold."""
     out = []
     for m in sorted(merchants):
-        pool = [d for d in range(1, 366) if (m, d) not in used]
+        days = range(1, 366) if active is None else sorted(active[m])
+        pool = [d for d in days if (m, d) not in used]
         out += [(m, d) for d in sorted(rng.sample(pool, per_merchant))]
     return out
 
@@ -205,13 +212,13 @@ def draw_part_b(
     for shape in PART_B:
         for m in sorted(merchants):
             picks: list[dict] = []
-            for _ in range(1000):
-                if len(picks) == per_merchant:
-                    break
+            for _ in range(MAX_DRAWS):
                 p = {"shape": shape, "merchant": m, **_draw_one(shape, rng)}
                 if p not in picks and nonempty(shape, p):
                     picks.append(p)
-            else:
+                if len(picks) == per_merchant:
+                    break
+            if len(picks) < per_merchant:
                 raise RuntimeError(f"cannot draw {per_merchant} {shape} for {m}")
             out += picks
     return out
@@ -246,7 +253,8 @@ def record(con, task_id: str, part: str, params: dict, guidelines: str) -> dict:
 
 def precondition(con, tasks: list[dict], golds: dict) -> tuple[int, int]:
     """(reproduced, covered): DABStep's golded total-fee tasks, and how many
-    of their golds the compiled views reproduce."""
+    of their golds the compiled views reproduce exactly, as the same
+    2-decimal string; the scorer's tolerance is not used."""
     fam = {k: rx for k, _, rx in cv.FAMILIES}
     ok = n = 0
     for t in tasks:
@@ -256,19 +264,24 @@ def precondition(con, tasks: list[dict], golds: dict) -> tuple[int, int]:
         for key in TOTAL_FEES:
             if m := re.match(fam[key], t["question"].strip()):
                 n += 1
-                ok += bool(score(cv.answer(con, key, m), str(gold)))
+                ok += cv.answer(con, key, m) == str(gold)
     return ok, n
+
+
+def check_precondition(ok: int, n: int) -> None:
+    """Stop unless every covered gold is reproduced, and some are covered."""
+    if n == 0 or ok != n:
+        raise SystemExit(
+            f"the compiled views reproduce {ok} of {n} covered total-fee golds; "
+            "experiment 5f stops here (spec, Golds)"
+        )
 
 
 def build(con) -> dict:
     tasks = json.loads(cv.TASKS.read_text(encoding="utf-8"))
     golds = json.loads(cv.GOLDS.read_text(encoding="utf-8"))["golds"]
     ok, n = precondition(con, tasks, golds)
-    if ok != n:
-        raise SystemExit(
-            f"the compiled views reproduce {ok} of {n} covered total-fee golds; "
-            "experiment 5f stops here (spec, Golds)"
-        )
+    check_precondition(ok, n)
     fam = {k: rx for k, _, rx in cv.FAMILIES}
     guides = {
         t["guidelines"]
@@ -281,13 +294,19 @@ def build(con) -> dict:
     merchants = [
         r[0] for r in con.execute("SELECT DISTINCT merchant FROM payments").fetchall()
     ]
+    active = dict(
+        con.execute(
+            "SELECT merchant, list(DISTINCT day_of_year) FROM payments "
+            f"WHERE year = {YEAR} GROUP BY merchant"
+        ).fetchall()
+    )
     rng = random.Random(SEED)
     part_a = [
         {"shape": "total_fees_month", "merchant": m, "month": mon}
         for m, mon in fresh_months(merchants, used_months(tasks))
     ] + [
         {"shape": "total_fees_day", "merchant": m, "day": d}
-        for m, d in draw_days(merchants, used_days(tasks), rng)
+        for m, d in draw_days(merchants, used_days(tasks), rng, active=active)
     ]
     part_b = draw_part_b(
         merchants,

@@ -88,3 +88,24 @@ def test_predictions_are_fixed_per_model_and_part():
         "gpt-6-luna": "exp5f-luna-r{}.jsonl",
         "qwen3.8-27b": "exp5f-qwen-r{}.jsonl",
     }
+
+
+def test_rows_of_another_model_are_named():
+    repeats = [
+        [{**_row("a", S), "model": "gpt-6-luna"}],
+        [{**_row("a", S), "model": "gpt-6-luna"}, {**_row("a", S), "model": "x"}],
+    ]
+    assert fn.foreign(repeats, "gpt-6-luna") == [(2, "a", S, "x")]
+
+
+def test_rows_are_regraded_with_the_current_scorer():
+    row = {
+        **_row("a", S, "incorrect"),
+        "model": "gpt-6-luna",
+        "benchmark": "dabstep_fresh",
+        "answer": "12.50",
+        "gold": "12.5",
+        "scorer": "old",
+    }
+    (got,) = fn.prepared([row])
+    assert got["verdict"] == "correct"
