@@ -219,10 +219,10 @@ Compiling the contract's own SQL into two views reproduces the gold on all
 176 hard tasks whose shape they cover; the four single runs miss 5.1 to
 39.2 points of those, less as capability grows. The benchmark's score also
 hides some of the gap: in those runs, on data mutated so that every
-merchant's monthly volume is ten times larger, 31 of the 143 contract-arm
-fee-ID answers
-scored correct on the original data are wrong, because they froze a volume
-band as a literal instead of deriving it (none of \mGPT{}'s 45). This is a
+merchant's monthly volume is ten times larger, 40 of the 143 contract-arm
+fee-ID answers scored correct on the original data are wrong. Of those, 31
+did not respond to the change at all, as a volume band frozen into a
+literal would not; all 45 of \mGPT{}'s responded. This is a
 coverage diagnostic, not a test of executable layers
 (\appref{app:buckets}).
 \fi

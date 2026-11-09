@@ -9,9 +9,12 @@ LiveSQLBench experiments), so each entry is keyed by its experiment. A
 commits hold them in full, together with how each outcome was to be read.
 Results that were labelled exploratory are not predictions and are not
 listed. \emph{Class} says how each is decided: \emph{test}, a directional
-significance test; \emph{tie}, two arms within 5 points and not rejected;
-\emph{bound}, a one-sided interval against a margin; \emph{crit}, a count
-or a point estimate against a stated criterion, with no test. Of the 25
+significance test; \emph{tie}, two arms within a stated margin (5 points unless the
+prediction says otherwise) and not rejected; \emph{bound}, a one-sided
+claim that one arm is not worse or not better than another, decided by an
+interval against a margin or, for the one-fact (2), a sign count;
+\emph{crit}, a count or a point estimate against a stated criterion, with
+no test; \emph{mixed}, a group of several classes. Of the 25
 directional predictions that held, 17 held by a test and 8 by a
 criterion.
 
@@ -96,7 +99,7 @@ DataAgentBench 7 & (43) & crit & an author with the data recovers half the data-
  & (43c) & crit & the control without data recovers at most a third as many & \texttt{93649d8} & holds \\
  & (43w) & crit & the author recovers fewer items of the other classes & \texttt{93649d8} & fails \\
  & (44), (44Q) & test & the hints beat the description & \texttt{93649d8} & fail \\
- & (45)--(48), (45Q)--(48Q) & test, tie & the contract beats the description; recovers half the hints' gain; ties its paste; adds to the hints & \texttt{93649d8} & not read$^d$ \\
+ & (45)--(48), (45Q)--(48Q) & mixed & the contract beats the description; recovers half the hints' gain; ties its paste; adds to the hints & \texttt{93649d8} & not read$^d$ \\
 \bottomrule
 \end{tabular}
 \caption{The prediction index; classes, totals and notes $a$--$d$ follow the table.}

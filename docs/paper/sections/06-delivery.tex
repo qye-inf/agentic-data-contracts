@@ -11,14 +11,14 @@ instruction to look things up, with the same contract pasted into the
 prompt over plain tools. Experiment~5e is the clean design: its \armCp{}
 and \armTp{} carry a contract revised to state each fact once, in the
 notes' words, where it is used, with no note in any prompt. The earlier
-runs are background. Each contrast is read between arms run together, with
+runs give context, and 5d repeats the direction on \mQwen{}. Each contrast is read between arms run together, with
 the shape-level engine of Section~\ref{sec:prereg}
 (Table~\ref{tab:contrasts}).
 
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.6pt}
 % The extended build's fonts set this wider than its column.
 \ifextended\def\fitcol#1{\resizebox{\columnwidth}{!}{#1}}\else\def\fitcol#1{#1}\fi
 \fitcol{\begin{tabular}{@{}llrrl@{}}
@@ -32,12 +32,12 @@ the shape-level engine of Section~\ref{sec:prereg}
 \multicolumn{5}{@{}l}{\emph{Route: looked up against pasted}} \\
 \armCp{} $-$ \armTp{} & 5e & $-2.5$ & $-5.9$ & (49), (49Q) hold \\
 \quad official view & 5e & $-2.5$ & $+7.5$ & expl. \\
-\armCws{} $-$ \armTws{} & 5d & $-1.8$ & $-2.2$ & ties (41) holds, (41Q) fails \\
-\armC{} $-$ \armT{} & 5 & $-0.7$ & $+10.1$ & (21), (27) hold \\
+\armCws{} $-$ \armTws{} & 5d & $-1.8$ & $-2.2$ & ties: (41) holds, (41Q) fails \\
+\armC{} $-$ \armT{} & 5 & $-0.7$ & $+10.1$ & tie (21), (27) hold \\
 \armC{} $-$ \armT{} & 5e & $+1.5$ & $+7.0$ & expl. \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{The facts added to the governed contract}} \\
-\armCws{} $-$ \armC{} & 5d & $+4.0$ & $+7.0$ & (42) fails, (42Q) holds \\
+\armCws{} $-$ \armC{} & 5d & $+4.0$ & $+7.0$ & tie (42) fails, (42Q) holds \\
 \armCp{} $-$ \armC{} & 5e & $+4.5$ & $+4.7$ & (50Q) fails \\
 \bottomrule
 \end{tabular}}
@@ -74,37 +74,37 @@ lookup: one \texttt{lookup\_domain("fees")} returns both. Against its paste
 $+3.1$, shape $p{=}0.61$) and $-5.9$ on \mQwen{} ($-12.8$ to $-0.4$,
 $p{=}0.077$; 5 tasks to 30). The registered non-superiority predictions
 (49) and (49Q), that lookup does not lead by 5 points or more, hold after
-Holm correction. Neither is an equivalence: \mLuna{}'s interval reaches
-past $-5$, and on \mQwen{} the paste led end-to-end here and in 5d, where
-both arms carried the facts as notes. There the tie (41Q) failed with the
-text ahead, which its commit had fixed to read as the route costing
-\mQwen{} accuracy once the facts are plain.
+Holm correction. Neither is an equivalence: both intervals reach past
+$-5$. On \mQwen{} the paste also led in 5d, where both arms carried the
+facts as notes: the tie (41Q) failed there with the text ahead at the task
+level ($p{=}0.071$; over shapes $p{=}0.46$), an outcome its registration
+reads as the route costing \mQwen{} accuracy once the facts are stated
+plainly.
 
 \textbf{The lost lookup runs had fetched the facts.} On the tasks \armCp{}
-lost to its paste, all 31 of \mLuna{}'s wrong lookup runs and all 37 of
-\mQwen{}'s had looked up the fees domain before their first fee query;
-none had failed to fetch. The deficit is in applying a rule
-already read, which better retrieval or a firmer instruction to look
-things up would not mend. The consultation log
-(Section~\ref{sec:audit}) is what tells the two failures apart. The
-route's one clear win also turns on where the rule sits: in the contract's
-original wording it adds 10.1 points on \mQwen{}, as registered in (27)
-(64 tasks to 16; shape $p{=}0.02$), and nothing on \mLuna{} ($-0.7$, 15
-tasks to 18). In \mLuna{}'s fee-average families the 50 runs the governed
-arm won all match what dropping the wildcard rules gives; it had fetched
-the rule just before its first fee query, and the validator played no
-part.
+lost to its paste, all 34 of \mLuna{}'s wrong lookup runs and all 52 of
+\mQwen{}'s had looked up the fees domain, which returns both facts, before
+their first fee query (expl.). These runs had the rule in their context and
+still answered wrong, so better retrieval or a firmer instruction to look
+things up would not have reached them. The consultation log
+(Section~\ref{sec:audit}) is what tells such a failure from a failure to
+fetch.
 
-\textbf{What the route result depends on.} The plain wording lifts the
-governed contract by 4.5 points on \mLuna{} and 4.7 on \mQwen{} (shape
-$p{=}0.059$; (50Q) fails), and the paste more: on \mQwen{} the route's
-$+7.0$ in the original wording becomes $-5.9$ (interaction shape
-$p{=}0.016$; expl.). The scoring view matters on \mQwen{}: of its answers
-right end-to-end, the governed arm gives the value alone, as the prompt
-asks, in 67\%, the paste in 59\%, and the official scorer, which reads the
-whole message, puts the governed arm ahead in point estimate, $+5.4$ in 5d
-(shape interval $-7.1$ to $+18.1$) and $+7.5$ in 5e (shape $p{=}0.19$):
-answer format, not a more often correct value (expl.). \mLuna{} gives the
+\textbf{What the route result depends on.} The wording: in the contract's
+original wording the route adds 10.1 points on \mQwen{}, as registered in
+(27) (64 tasks to 16; shape $p{=}0.02$), and nothing on \mLuna{} ($-0.7$,
+15 tasks to 18; in its fee-average families the 50 runs the governed arm
+won all match what dropping the wildcard rules gives, and the validator
+played no part). Revising the contract lifts the governed arm by 4.5 points
+on \mLuna{} and 4.7 on \mQwen{} (shape $p{=}0.059$; (50Q) fails), and the
+pasted contract more, so on \mQwen{} the route's $+7.0$ in the original
+wording becomes $-5.9$ (interaction shape $p{=}0.016$; expl.). The scoring
+view: of \mQwen{}'s answers right end-to-end in 5d, the governed arm gives
+the value alone, as the prompt asks, in 67\%, the paste in 59\%, and the
+official scorer, which reads the whole message, puts the governed arm
+ahead in point estimate, $+5.4$ in 5d (shape interval $-7.1$ to $+18.1$)
+and $+7.5$ in 5e (shape $p{=}0.19$): largely answer format, not a more
+often correct value (expl.). \mLuna{} gives the
 value alone in every arm. On LiveSQLBench the compiled contract behind the
 tools and its SQL pasted with the manual do not differ detectably (22
 tasks to 25 on \mLuna{}, 22 to 24 on \mQwen{}, the governed arm first),

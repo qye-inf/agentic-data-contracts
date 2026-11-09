@@ -2088,7 +2088,12 @@ Exploratory, rule-matching unless said:
   on a rule-matching task the governed arm lost to its paste had fetched
   the fees domain first (luna 31 and 34 runs, Qwen 37 and 52): "fetched,
   not used", none "never fetched". The governed arm's losses are not
-  failures to look the facts up.
+  failures to look the facts up. *Clarified 2026-11-09:* the pairs are
+  `contract` against `contract_text` (luna 31, Qwen 37) and
+  `contract_plain` against `contract_plain_text` (luna 34, Qwen 52). The
+  split counts any of three fees lookups; re-run on `lookup_domain("fees")`
+  alone, which returns both facts, every one of these runs had made that
+  call before its first fee query.
 
 What it means. With the facts written into the contract and found only by
 lookup, the route does not beat the paste on either model, and on Qwen the

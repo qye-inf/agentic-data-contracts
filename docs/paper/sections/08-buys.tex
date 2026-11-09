@@ -2,7 +2,7 @@
 \label{sec:buys}
 
 Section~\ref{sec:delivery} found no lookup advantage of 5 points or more
-once the facts are stated alike, and on \mQwen{} the paste ahead
+once the facts are stated alike, and on \mQwen{} the paste led
 end-to-end. Where the routes are that close, the choice turns on other
 things. Two are measured
 here: cost and capacity as the contract grows, and a log of what each
@@ -73,8 +73,8 @@ context rot.
 
 \textbf{Cost and capacity are where the deliveries differ}
 (Table~\ref{tab:scale}). At one database the YAML arm is as cheap or
-cheaper: its prompt is cached, and it takes fewer turns (2.7 to 4.1 at
-any size, against lookup's 5.1). From 2x lookup is cheaper on the GPT models, on 58 of 60 tasks
+cheaper: its prompt is cached, and it takes fewer turns (2.7 to 4.1,
+against lookup's 5.1). From 2x lookup is cheaper on the GPT models, on 58 of 60 tasks
 at 4x on \mLuna{} and all 60 on \mSol{} (39), $p{<}10^{-10}$ on each, and
 6.4 times cheaper on \mLuna{} at 22 databases, cached or uncached. The
 YAML is a verbose comparator. The same
@@ -87,8 +87,8 @@ upper bound 2.0\%). It paid in input, 920k tokens a run against 133k for
 lookup, which used fewer on all 60 questions, as registered in (53)
 ($p{=}9{\times}10^{-19}$): \$1.91 a run against \$0.29 at one fixed
 reference price (\$2 per million input tokens). Lookup's cost grows
-slowly: padding reaches its context only through the index and an
-unfiltered metric listing, in 0 to 9\% of runs. Every row records its token counts.
+slowly: padding reaches its context through its index, and through an
+unfiltered metric listing in 0 to 9\% of runs. Every row records its token counts.
 \ifextended On the DABStep panels, per correct answer, the contract cost
 \mSol{} more than the manual (59 against 47 thousandths of a dollar) and
 \mQwen{} less (1.7 against 5.4); the median question took 28 seconds
