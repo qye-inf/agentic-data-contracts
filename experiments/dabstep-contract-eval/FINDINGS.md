@@ -2176,6 +2176,63 @@ month), three arms, gpt-6-luna: 18 rows, all answered, none errored or hit
 the turn limit, every transcript written. Checked for health only; its
 accuracy was not read and it is used in no result.
 
+Deviation, 2026-11-10 16:15: a health check read the job log's last 15
+lines, which held the runner's own end-of-repeat summary for Qwen r2 (one
+arm's per-shape counts on two shapes, and its paired McNemar counts of
+`manual_resolved` and `manual_summed` against `contract`). The predictions,
+the test and `analysis/fresh_note.py` were fixed in the run commit before
+the run, so nothing that was read could change the analysis; later health
+checks read only file sizes and the log's `==` lines.
+
+#### Results (2026-11-10): (54), (54Q), (55) and (55Q) all hold
+
+Job done 2026-11-10 23:00, 31 h. `results/dabstep_fresh/exp5f-{luna,qwen}-r{1,2,3}.jsonl`,
+copied from the archive with sha256 verified; transcripts held off-repo.
+Health: 2,160 units, each stamped `b8bd3a3` and the task file's hash, each
+with its transcript; spend $8.22 ($4.92 luna, $3.30 Qwen). gpt-6-luna: no
+error, no forced answer, no corrupted copy. Qwen 3.8: 15 units still errors
+after the retry pass, all request timeouts and all `manual_resolved`;
+forced answers at the turn limit 200 of 360 in `manual_resolved`, 8 in
+`manual_summed`, 6 in `contract`; 7 corrupted copies, all `manual_resolved`
+(mean turns 27.8, 16.9, 11.9). All count as wrong in the primary view.
+
+`uv run python analysis/fresh_note.py`, end-to-end strict, correct runs of
+3 per task, as a share:
+
+| | Part | `manual_resolved` | `manual_summed` | `contract` | tasks summed/resolved, p | shapes |
+|---|---|---|---|---|---|---|
+| (54) luna | A (80) | 32.9% | 90.8% | 99.6% | 74 / 1, 2e-21 | 2 of 2 |
+| (55) luna | B (40) | 25.0% | 93.3% | 100.0% | 39 / 0, 1.8e-12 | 4 of 4 |
+| (54Q) Qwen | A (80) | 0.0% | 92.9% | 99.2% | 80 / 0, 8.3e-25 | 2 of 2 |
+| (55Q) Qwen | B (40) | 0.0% | 91.7% | 100.0% | 40 / 0, 9.1e-13 | 4 of 4 |
+
+All four hold. Lift of `manual_summed` over `manual_resolved`, 90%
+bootstrap over tasks: luna +57.9 [+52.1, +63.3] on A, +68.3 [+61.7, +75.0]
+on B; Qwen +92.9 [+90.0, +95.8] on A, +91.7 [+87.5, +95.8] on B. The
+direction holds in every shape on both models (Part B per shape, luna:
+quarter 33/97, scheme 17/90, credit 13/87, window 37/100; Qwen 0 against
+87 to 93). The official view gives the same verdicts on all four, as does
+luna's official view number for number; Qwen's official scores are lower
+(`manual_summed` 51.7% on A, 45.0% on B; `contract` 53.3% on both) for the
+answer-format reason known from 5d.
+
+Estimates, no verdict: `manual_summed` - `contract`, end-to-end, -8.8
+[-12.1, -5.8] (luna A), -6.7 [-10.0, -3.3] (luna B), -6.2 [-9.6, -3.3]
+(Qwen A), -8.3 [-12.5, -4.2] (Qwen B). The note carries most, not all, of
+what the contract does on these questions.
+
+Read as fixed before the run: the note carries to new instances of the read
+shapes and to four total-fee shapes nobody read, on both models, so the
+adaptive-reuse threat no longer carries the held-out claim for total-fee
+questions. It shows nothing about questions that need other knowledge.
+
+Exploratory, read after the analysis (answers only, no transcript): what
+`manual_resolved` answers. Within 0.5% of the gold, of the single-rule total,
+or neither, over 360 runs: luna 109 / 60 / 173 (18 gave no number); Qwen
+2 / 53 / 282 (8 no number, 15 errors). Without the note luna sums on about
+a third of runs; Qwen applies neither convention and mostly runs to the
+turn limit.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
