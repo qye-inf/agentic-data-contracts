@@ -14,8 +14,8 @@ prediction says otherwise) and not rejected; \emph{bound}, a one-sided
 claim that one arm is not worse or not better than another, decided by an
 interval against a margin or, for the one-fact (2), a sign count;
 \emph{crit}, a count or a point estimate against a stated criterion, with
-no test; \emph{mixed}, a group of several classes. Of the 25
-directional predictions that held, 17 held by a test and 8 by a
+no test; \emph{mixed}, a group of several classes. Of the 29
+directional predictions that held, 21 held by a test and 8 by a
 criterion.
 
 \begin{table*}[t]
@@ -65,6 +65,20 @@ LiveSQLBench 4, procedures & (22) & test & on R with styled prose, \armC{} beats
  & (25Q) & tie & the same, on \mQwen{} & \texttt{7ffc11a} & holds \\
 DABStep 5, \mQwen{} & (26) & test & on rule-matching tasks \armT{} beats \armMw{} & \texttt{7ffc11a} & holds \\
  & (27) & test & there \armC{} beats \armT{} & \texttt{7ffc11a} & holds \\
+\bottomrule
+\end{tabular}
+\caption{The prediction index, part 1 of 2; part 2 is Table~\ref{tab:predictions2}, and classes, totals and notes $a$--$d$ follow it.}
+\label{tab:predictions}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}L{2.7cm}L{1.5cm}lL{8.0cm}ll@{}}
+\toprule
+\tabhead{Experiment} & \tabhead{No.} & \tabhead{Class} & \tabhead{Prediction (abridged)} & \tabhead{Fixed in} & \tabhead{Outcome} \\
 \midrule
 DABStep 5b, the second fact & (28), (28Q) & test & \armMws{} beats \armMw{} on rule-matching tasks & \texttt{c39026f} & hold \\
  & (29) & tie & \armT{} and \armMws{} tie there, \mLuna{} & \texttt{c39026f} & holds \\
@@ -95,6 +109,9 @@ DABStep 5e, facts in the contract & (49), (49Q) & bound & \armCp{} does not lead
 LiveSQLBench 5e, scale & (52) & bound & the prose KB at 22 databases is at most 5 points below itself at 1x, \mQwen{} & \texttt{4897bfe} & holds \\
  & (53) & test & the governed arm uses fewer input tokens there & \texttt{4897bfe} & holds \\
 \midrule
+DABStep 5f, fresh questions & (54), (54Q) & test & \armMws{} beats \armMw{} on 80 new instances of read total-fee shapes & \texttt{b8bd3a3} & hold \\
+ & (55), (55Q) & test & the same on 40 questions in four total-fee shapes DABStep does not ask & \texttt{b8bd3a3} & hold \\
+\midrule
 DataAgentBench 7 & (43) & crit & an author with the data recovers half the data-discoverable hint items & \texttt{93649d8} & fails \\
  & (43c) & crit & the control without data recovers at most a third as many & \texttt{93649d8} & holds \\
  & (43w) & crit & the author recovers fewer items of the other classes & \texttt{93649d8} & fails \\
@@ -102,12 +119,12 @@ DataAgentBench 7 & (43) & crit & an author with the data recovers half the data-
  & (45)--(48), (45Q)--(48Q) & mixed & the contract beats the description; recovers half the hints' gain; ties its paste; adds to the hints & \texttt{93649d8} & not read$^d$ \\
 \bottomrule
 \end{tabular}
-\caption{The prediction index; classes, totals and notes $a$--$d$ follow the table.}
-\label{tab:predictions}
+\caption{The prediction index, part 2 of 2.}
+\label{tab:predictions2}
 \end{table*}
 
-The table holds 76 predictions in 18 commits, 53 before experiment~5d, 4
-for it, 6 for 5e and 13 for experiment~7: 36 held (25 directional, 7
+The two parts hold 80 predictions in 19 commits, 53 before experiment~5d, 4
+for it, 6 for 5e, 13 for experiment~7 and 4 for 5f: 40 held (29 directional, 7
 registered ties, which hold by not rejecting, and 4 one-sided bounds,
 which hold by an interval), 3 held in part (``mostly holds'' is counted
 here), 28 failed, 8 were not read$^d$,
