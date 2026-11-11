@@ -6,7 +6,7 @@ characteristic way. It reads the schema, writes plausible SQL, and returns a
 number that is wrong for a reason no column name records: a code whose values
 mean something specific to the business, a join whose cardinality depends on a
 convention, a \texttt{NULL} that means \emph{applies to everything} rather than
-\emph{unknown}. The query runs. The answer is confidently wrong.
+\emph{unknown}. The query runs and the answer is confidently wrong.
 
 The industry's answer is the \emph{context layer}: curated documentation
 stored alongside the data and fetched by the agent at query time. The reported
@@ -72,7 +72,7 @@ coverage diagnostic.
 Emptying the contract's descriptions and SQL definitions while keeping its
 tools, instruction and rules costs 26 to 50 DABStep hard-task points on
 the six models of this ablation, nearly all of it in the fee procedure.
-Over the bare schema, the empty scaffolding is worth $-9$ to $+15$ on the four models run once, and at most $+0.2$ on
+Over the bare schema, the empty scaffolding is worth 0 to $+15$ on the four models run once, and $-9$ to $+0.2$ on
 the two run three times.
 
 \textbf{Two omitted data semantics} (Sections~\ref{sec:panel-gaps}

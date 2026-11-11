@@ -1,9 +1,8 @@
 \section{Reading a Leaderboard Number}
 \label{app:leaderboard}
 
-Section~\ref{sec:prior} quoted the two coupling costs the sources document
-themselves: a tuned artifact is coupled to the serving model, and a Guide
-tuned against a benchmark has to be measured on questions it has not seen.
+Section~\ref{sec:prior} noted that a tuned layer is coupled to what it was
+tuned on: the serving model, and the benchmark it was refined against.
 The two systems atop DABStep's validated leaderboard make the point
 concrete. The first reports 89.95\% hard with a lightweight inference
 model driving a helper library distilled offline by a heavyweight one, built
@@ -27,7 +26,7 @@ times achieve 54.2\%. That gradient is equally consistent with genuine
 iterative improvement. But on a small-template benchmark with a public
 leaderboard, a single accuracy carries little information about
 generalisation unless the submission count and the artifact's provenance
-are stated alongside it. Ours are: one sweep per model, no tuning against
+are stated alongside it. Ours are: one sweep per single-run model, no tuning against
 the task set, a digest-pinned artifact frozen about 35 commits before the first
 run, and two leaderboard submissions, one per arm of the main contrast on
 one of the four models, both made after the runs were complete and neither
@@ -39,9 +38,9 @@ The comparable artifacts are unpublished: MotherDuck's and NVIDIA's are
 fused to the test set and coupled to the model they were tuned against, and
 OceanBase's is described only in a post we could not retrieve. Ours is in
 the repository with a digest because a contract written from a vendor
-manual has neither coupling. That
-is the sense in which a data contract is a different object from a semantic
-layer, and it costs us the accuracy gap rather than excusing it.
+manual has neither coupling. In
+that sense a data contract is a different object from a semantic layer,
+and the accuracy gap is what the difference costs.
 
 Two claims that might look distinctive here belong to others. Paired testing
 across several models is not distinctive~\cite{semantic-paired,dbt-benchmark},

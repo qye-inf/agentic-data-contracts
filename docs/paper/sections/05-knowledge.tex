@@ -123,7 +123,7 @@ those that match each payment against the table of fee rules (68.5\% to
 69.3\%, against the contract's 79.4\%), and 112\% on the other 202 (expl.:
 the subset was defined after this run). Over all 401 tasks that is 77\% of
 the gap (90 tasks to 28 over \armM{}; over shapes [0.16, 1.01]), against
-41\% on \mQwen{} and 38\% on \mLuna{}; the shares' intervals overlap
+41\% on \mQwen{} in its one-fact run and 38\% on \mLuna{}; the shares' intervals overlap
 widely, so their order across models is not established. On the three
 families that need only the right set of fee rules \armMw{} reaches the
 contract (180 of 180 task-runs, against 42 for \armM{}); on the three
@@ -133,7 +133,7 @@ total-fee families it does nothing.
 \label{sec:second-fact}
 
 On \mLuna{}'s rule-matching tasks, \armMw{} still trailed the contract by
-29 points. We read the transcripts of the 34 tasks \armT{}
+30 points. We read the transcripts of the 34 tasks \armT{}
 solved and \armMw{} missed in both of the first two repeats. All 34 add up
 the fees of many transactions, and about 30 turn on what happens when
 several fee rules match one transaction, which the manual never says. The
@@ -157,7 +157,7 @@ alone, which played no part in choosing them, it is $+28.6$. Without the
 34 read tasks, 165 rule-matching tasks remain, held out by task: the lift
 is $+19.2$ points on \mLuna{} (64 tasks to 4) and $+33.9$ on \mQwen{} (78
 to 4). Without every shape a read task belongs to, 105 remain, held out by
-shape: $+4.1$ (14 to 4) and $+10.8$ (23 to 3). Both are exploratory. The fact acts mostly in the summing shapes. The fresh-questions experiment asks 120 new total-fee questions, graded before any run by
+shape: $+4.1$ (14 to 4) and $+10.8$ (23 to 3). Both are exploratory. The fact acts mostly in the summing shapes. The fresh-questions experiment asks 120 new total-fee questions, their golds computed before any run by
 the contract's compiled views, which reproduce all 45 covered DABStep golds.
 End-to-end, \armMws{} leads \armMw{} by 58 and 93 points (\mLuna{},
 \mQwen{}) on new instances of read shapes and by 68 and 92 in four new
@@ -215,7 +215,8 @@ knowledge it provably had, or to read the contract's wording of it as meant
 gap} is 39.2 points on \mGLM{}, 37.3 on \mDS{}, 26.1 on \mSON{} and 5.1 on
 \mGPT{}, falling with capability (single runs, so a trend, not a
 per-model estimate), while
-the shortfall on the 148 tasks that need reasoning beyond the views moves
+the shortfall on the 148 tasks that need the same semantics and reasoning
+beyond the views moves
 under no ordering (\appref{app:buckets}). The benchmark's score also hides
 some of the gap: re-executed on data where every merchant's monthly
 volume is ten times larger, 40 of the 143 contract-arm fee-ID queries that

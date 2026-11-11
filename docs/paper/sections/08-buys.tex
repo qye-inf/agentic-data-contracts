@@ -84,8 +84,8 @@ against 97.2\% at 1x, no run of 180 lost, as registered in P62 (exact
 upper bound 2.0\%). It paid in input, 920k tokens a run summed over its
 turns against 133k for lookup, which used fewer on all 60 questions, as
 registered in P63
-($p{=}9{\times}10^{-19}$): priced for comparison at \$2 per million input
-tokens, \$1.91 a run against \$0.29. Lookup's cost grows
+($p{<}10^{-10}$): priced for comparison at \$2 per million input
+tokens and \$10 per million output, \$1.91 a run against \$0.29. Lookup's cost grows
 slowly: padding reaches its context through its index, and through an
 unfiltered metric listing in 0 to 9\% of runs. Every row records its token counts.
 \ifextended On the DABStep panels, per correct answer, the contract cost
@@ -125,7 +125,7 @@ the forbidden operations, against 51 in 24{,}196 runs whose prompt did
 not}. Only \mQwen{} has events enough to compare: 45 of its 9{,}624 runs
 without the rules, none of its 18{,}045 with them, 7{,}218 of these in
 pasted-YAML arms that stated the rules over plain tools with nothing
-enforcing them ($p{=}10^{-11}$ against those without, expl.). The other six
+enforcing them ($p{<}10^{-10}$ against those without, expl.). The other six
 models had 0 to 3 events each; the fresh questions add 7 corrupted copies
 in 1{,}440 runs without the rules, all \mQwen{}'s, and none in 720 with them.
 The validator never had to block a write, and the arms that state the
