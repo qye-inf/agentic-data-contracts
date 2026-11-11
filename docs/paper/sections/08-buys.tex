@@ -66,8 +66,9 @@ predictions that the lookup arm's drop is smaller, or that it drops at
 all, both fail. This is the easy regime for long contexts: each question
 names its metric, the padding is other databases under distinct names,
 and accuracy sits at the ceiling, whereas long contexts lose most on low
-lexical overlap, similar distractors, harder tasks and length
-alone~\cite{nolima,context-rot,ruler,length-alone-hurts}. It is not a test
+lexical overlap, similar distractors or harder
+tasks~\cite{nolima,context-rot,ruler}, and some from length
+alone~\cite{context-rot,length-alone-hurts}. It is not a test
 of context rot.
 
 \textbf{Cost and capacity are where the deliveries differ}
@@ -121,7 +122,7 @@ on its own working copy of the database: \textbf{no corrupted copy in
 48{,}604 runs whose prompt stated the forbidden operations, against 51 in
 24{,}196 whose prompt did not}. Only \mQwen{} has events enough to compare:
 45 of its 9{,}624 runs without the rules, none of its 18{,}045 with them,
-and none of its 7{,}218 runs of \armT{}, whose pasted YAML stated the rules
+and none of its 7{,}218 runs of the pasted-YAML arms, which stated the rules
 over the plain tools with nothing enforcing them ($p{=}10^{-11}$,
 expl.);
 the other six models had 0 to 3 events each, and the fresh questions

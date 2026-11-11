@@ -2,8 +2,8 @@
 \label{app:predictions}
 
 Every numbered prediction, with the commit that fixed it before its run and
-its outcome as graded at the time, numbered P1--P80 in the order the
-paper reports them. \emph{Logged as} gives the label each has in its
+its outcome as graded at the time, numbered P1--P80 in the order of this
+index. \emph{Logged as} gives the label each has in its
 commit and in the experiment log, where numbers repeat between the two
 series that began separately (the knowledge-or-delivery series on DABStep
 and the LiveSQLBench experiments) and a Q suffix marks the same test on
@@ -84,8 +84,8 @@ DABStep 5, \mQwen{} & P33 & (26) & test & on rule-matching tasks \armT{} beats \
 \midrule
 DABStep 5b, the second fact & P35, P36 & (28), (28Q) & test & \armMws{} beats \armMw{} on rule-matching tasks & \texttt{c39026f} & hold \\
  & P37 & (29) & tie & \armT{} and \armMws{} tie there, \mLuna{} & \texttt{c39026f} & holds \\
- & P38 & (29Q) & tie & the same, on \mQwen{} & \texttt{c39026f} & fails (prose ahead) \\
-DABStep 5c, facts alike & P39, P40 & (30), (30Q) & tie & \armTws{} and \armMws{} tie on rule-matching tasks & \texttt{a960495} & fail (text ahead) \\
+ & P38 & (29Q) & tie & the same, on \mQwen{} & \texttt{c39026f} & fails (\armMws{} ahead) \\
+DABStep 5c, facts alike & P39, P40 & (30), (30Q) & tie & \armTws{} and \armMws{} tie on rule-matching tasks & \texttt{a960495} & fail (\armTws{} ahead) \\
  & P41 & (31Q) & test & the notes lift \mQwen{}'s \armT{} & \texttt{a960495} & holds \\
 \midrule
 LiveSQLBench 4b, gaps & P42--P44 & (32), (32g), (32c) & crit & two thirds of data gap-draws recovered, ordered settled, split, convention-only; the no-data control at most one of five & \texttt{a7ee6b4} & hold$^c$ \\
@@ -101,7 +101,7 @@ LiveSQLBench 6, scale & P49 & (37) & test & the YAML arm at the common top is be
  & P53 & (40) & crit & the governed arm holds where the YAML arm does not fit & \texttt{fbca5ec} & holds \\
 \midrule
 DABStep 5d, governed with notes & P54 & (41) & tie & \armCws{} and \armTws{} tie on rule-matching tasks, \mLuna{} & \texttt{9cb3643} & holds \\
- & P55 & (41Q) & tie & the same, on \mQwen{} & \texttt{9cb3643} & fails (text ahead) \\
+ & P55 & (41Q) & tie & the same, on \mQwen{} & \texttt{9cb3643} & fails (paste ahead) \\
  & P56 & (42Q) & test & the notes lift \mQwen{}'s \armC{} & \texttt{9cb3643} & holds \\
  & P57 & (42) & tie & \armCws{} and \armC{} tie, \mLuna{} & \texttt{9cb3643} & fails (notes ahead) \\
 \midrule
