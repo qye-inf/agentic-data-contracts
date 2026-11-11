@@ -10,7 +10,7 @@ once~\cite{entsql,dataspace,bi-bench}. DataAgentBench's hints hold for many
 queries, so we registered a test on 40 of them (\appref{app:dab}), but its
 own hints did not detectably help either model ($-0.5$ and $+8.0$ points,
 $p{=}0.12$), so the predictions resting on them, the route's among them,
-are reported and not read.
+are reported and not read (Section~\ref{sec:prereg}).
 
 \paragraph{The raters are models.} The gap raters were \mSol{} and
 Opus~5.5; the raters of determinacy and procedural load, the failure
@@ -24,7 +24,8 @@ Gemini~4~Argon, sandboxed, re-rated every item under a plan committed
 first. Their agreement with the Opus raters matches the Opus raters' own
 on DABStep ($\kappa$ 0.84 to 0.97) and is lower on determinacy (0.64 to
 0.75, against 0.79); every significant subset result holds on their
-subsets but one on Gemini's, which keeps its sign
+subsets but one on Gemini's, \mQwen{}'s lookup step on the rule-matching
+tasks, which keeps its sign
 (\appref{app:cross-family}). No human has checked any rater.
 
 \ifextended
@@ -41,20 +42,21 @@ reading 34 tasks' transcripts, which \mLuna{}'s registered test of it
 reuses; \mQwen{}'s, \mLuna{}'s third repeat and the 120 fresh questions do
 not (Section~\ref{sec:second-fact}). The rule-matching subset was chosen after a
 load prediction failed, so effects measured on it are enriched for the fee
-procedure and do not describe DABStep as a whole. More broadly, the 401
-tasks were reused across the series: each experiment was designed from
-what the one before found, and the notes were written from transcripts of
-this test set. A prediction fixes its test before its run, not the
-sequence of questions asked, so the series is adaptive in the sense
-of~\cite{ladder}, and its later contrasts are conditional on the earlier
-findings.
+procedure and do not describe DABStep as a whole. More broadly, each DABStep
+experiment was designed from what the one before found on the same 401
+tasks, and the notes were written from their transcripts. A prediction
+fixes its test, not the sequence of questions, so the series is adaptive
+in the sense of~\cite{ladder} and its later contrasts are conditional on
+earlier findings.
 
 \paragraph{Sampling and harness.} Temperature is 0 for \mGLM{}, \mDS{}
-and \mQwen{}; the GPT models' and \mSON{}'s routes reject it. In \mGLM{}'s
+and \mQwen{}; the GPT models' and \mSON{}'s routes reject it.
+\ifextended In \mGLM{}'s
 run the validator wrongly rejected \texttt{COUNT(*)} 79 times, handicapping
 its governed arms (fixed before later runs), and governed previews
 returned up to 100 rows where plain tools return 50, on 31 calls, in
-the governed arms' favour.
+the governed arms' favour.\else Two small harness defects, one against the
+governed arms and one in their favour, are documented in~\cite{extended}.\fi
 
 \paragraph{Provenance of the original contract.} The golds existed an
 hour before its first freeze, in the same working tree
@@ -85,8 +87,7 @@ arms of the officially graded pair.
 official DABStep scorer marks \mQwen{}'s answer wrong when it follows its
 working, hence the end-to-end view, and it ignores a number's sign;
 enforcing the sign, or not stripping \texttt{DISTINCT} on LiveSQLBench,
-changes no prediction's outcome. DABStep's reconstructed golds run 3 to 6
-points high on both arms of the officially graded pair.
+changes no prediction's outcome.
 \fi
 
 \paragraph{Dependence, variance and multiplicity.}\label{sec:power} Tasks
@@ -94,25 +95,23 @@ cluster, and effects are reported with intervals over clusters
 (Section~\ref{sec:prereg}). The knowledge step, \mSol{}'s scaffolding
 deficit, the facts' lift and \mLuna{}'s form gain survive clustering by
 question shape; the gaps experiment's registered gain is four gaps of
-five with one tied (one-sided $p{=}0.06$); \mQwen{}'s form gain, \mLuna{}'s
-tool gain on the fee-average families, the one-fact shares' ordering and
+five with one tied (one-sided $p{=}0.06$); \mQwen{}'s form gain, the one-fact shares' ordering and
 the Qwen scaffolding step's sign are not established over shapes.
 A near-replicate of \mGLM{}'s contract arm disagreed with the original on
 94 of 401 tasks, so the four single runs are read only through paired
 tests. Apart from Holm over four predictions of the facts-in-the-contract
-experiment, no multiplicity correction is applied across the 80. At the
-task level, the unit of their registered tests, every directional
-prediction that held by a test survives a Bonferroni correction over the
-57 fixed before the facts-in-the-contract experiment, except a
-procedural-load one (P22), marginally, and the gaps experiment's P47 at the
-cluster level; the token test P63 and the four fresh-question tests survive
-over all 80. Over shapes, with the facts-in-the-contract analysis applied
+experiment, no multiplicity correction is applied across the 80. A
+Bonferroni correction over the 57 predictions fixed before the
+facts-in-the-contract experiment keeps every directional one that held by
+a test at the task level, their registered unit, except P22, marginally;
+the gaps experiment's P47 fails it over its five gap clusters. The token
+test P63 and the four fresh-question tests survive one over all 80. Over shapes, with the facts-in-the-contract analysis applied
 afterwards (expl.), \mQwen{}'s second-fact lift P36 survives over the 165
 unread tasks ($p{=}3{\times}10^{-5}$) but not over the 105 in unread shapes
 ($p{=}0.004$), nor does its original-wording route gain P34 ($p{=}0.02$).
 Of the eight DABStep ties, \mLuna{}'s route tie P24 reads equivalent within
 $\pm$5 points, \mQwen{}'s tie of \armT{} and \armMws{} (P38) different, and
-the other six inconclusive: a tie that held did so by not rejecting. Exploratory
+the other six inconclusive. Exploratory
 $p$-values between 0.001 and 0.05 would not survive a correction and are
 hypotheses.
 

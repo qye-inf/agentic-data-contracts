@@ -23,8 +23,8 @@
 \mGPT{} & 1 & 37.0 & 51.2 & 50.3 & \textbf{77.4} \\
 \bottomrule
 \end{tabular}
-\caption{DABStep hard-task accuracy (\%), $n{=}332$ (\mDS{}: 226 of its
-complete-case set). \armS{} to \armH{} adds the governed tools,
+\caption{DABStep hard-task accuracy (\%), $n{=}332$ (\mDS{}: the 226 hard
+tasks of its complete-case set). \armS{} to \armH{} adds the governed tools,
 the retrieval instruction and the rules with every description and SQL
 definition emptied; \armH{} to \armC{} restores them. \mQwen{}'s
 end-to-end row also credits an answer given as its final paragraph
@@ -110,8 +110,8 @@ all values of that field.''}
 \bottomrule
 \end{tabular}
 \caption{The manual, the manual with one and with both facts as notes, and
-the contract: accuracy (\%) on the 199 rule-matching tasks (RM) and all 401,
-$k{=}3$. Each column is one co-run block except the cells marked $\dagger$,
+the contract: accuracy (\%) on the 199 rule-matching tasks (RM) and all 401
+tasks, easy ones included, $k{=}3$. Each column is one co-run block except the cells marked $\dagger$,
 which come from a separate run of the same model. \mQwen{} end-to-end; its
 official view is in the text. \mSol{} was not given the second fact.}
 \label{tab:facts}
@@ -151,19 +151,20 @@ rule matches adds nothing.''} The cleanest
 test is \mQwen{}'s, registered as P36 on a model none of whose
 transcripts was read: it lifts \armMw{} on the rule-matching tasks by 42.7
 points (112 tasks to 4; 20 shapes to 0). On \mLuna{} the registered
-lift P35, within its co-run block, is 28.5 points (95 tasks to 4), but it reuses the runs that chose
-the 34 tasks; on the third repeat alone, which played no part in choosing
-them, it is $+28.6$. On the 165 rule-matching tasks not read, the lift is
-$+19.2$ points on \mLuna{} (64 tasks to 4) and $+33.9$ on \mQwen{} (78 to
-4); those tasks are held out by task, not by question shape, and on the
-105 in shapes no read task belongs to it is $+4.1$ (14 to 4) and $+10.8$
-(23 to 3) (expl.). The fact acts mostly in the summing shapes. The fresh-questions experiment asks 120 new total-fee questions, graded before any run by
+lift P35, within its co-run block, is 28.5 points (95 tasks to 4); it
+reuses the runs that chose the 34 read tasks, and on the third repeat
+alone, which played no part in choosing them, it is $+28.6$. Without the
+34 read tasks, 165 rule-matching tasks remain, held out by task: the lift
+is $+19.2$ points on \mLuna{} (64 tasks to 4) and $+33.9$ on \mQwen{} (78
+to 4). Without every shape a read task belongs to, 105 remain, held out by
+shape: $+4.1$ (14 to 4) and $+10.8$ (23 to 3). Both are exploratory. The fact acts mostly in the summing shapes. The fresh-questions experiment asks 120 new total-fee questions, graded before any run by
 the contract's compiled views, which reproduce all 45 covered DABStep golds.
 End-to-end, \armMws{} leads \armMw{} by 58 and 93 points (\mLuna{},
 \mQwen{}) on new instances of read shapes and by 68 and 92 in four new
 shapes, in every shape: the registered task-level sign tests P64--P67
-hold. The contract stays 6 to 9 points ahead (level on \mQwen{}'s official
-view). One \mQwen{} repeat's summary was seen before the fixed analysis ran.
+hold. \armC{} stays 6 to 9 points ahead of \armMws{} (on \mQwen{}'s official view 1.7
+and 8.3, both intervals spanning zero). One \mQwen{} repeat's summary was seen after the analysis
+was committed and before it ran.
 This extends the claim to new total-fee questions only.
 
 \textbf{Stated as notes, the two facts recover most of the contract's
@@ -191,8 +192,8 @@ semantics, but less plainly: it speaks of each transaction ``joined to
 \emph{the} fee rule'' before saying to sum, and its empty-list clause
 comes 28{,}000 characters after a matching rule that mentions null only.
 \mQwen{} often took ``the fee rule'' at its word: an approximate keyword
-count finds single-rule reasoning in 103 of its 199 rule-matching runs of
-\armT{}, against 37 on \mLuna{}. Adding the two notes to \armT{} lifts it
+count over one repeat finds single-rule reasoning in 103 of its 199
+rule-matching runs of \armT{}, against 37 on \mLuna{}. Adding the two notes to \armT{} lifts it
 by 18.9 points end-to-end (15.7 official; P41).
 \textbf{On \mQwen{}, whether a fact is stated is not enough; how plainly
 it is stated moves accuracy by as much as the fact itself.} On \mLuna{}
@@ -216,11 +217,11 @@ gap} is 39.2 points on \mGLM{}, 37.3 on \mDS{}, 26.1 on \mSON{} and 5.1 on
 per-model estimate), while
 the shortfall on the 148 tasks that need reasoning beyond the views moves
 under no ordering (\appref{app:buckets}). The benchmark's score also hides
-some of the gap: on data mutated so that every merchant's monthly volume
-is ten times larger, 40 of the 143 contract-arm answers listing fee IDs
-scored correct on the original data are wrong; 31 of them did not respond to the
-change at all, as a volume band frozen into a literal would not, and all
-45 of \mGPT{}'s responded. This is a coverage diagnostic,
+some of the gap: re-executed on data where every merchant's monthly
+volume is ten times larger, 40 of the 143 contract-arm fee-ID queries that
+were correct on the original data answer wrong, 31 of them with the same
+answer as before, as a volume band frozen into a literal would; all 45 of
+\mGPT{}'s queries changed their answer. This is a coverage diagnostic,
 not a comparison with executable semantic layers. The contract's gain also
 stays inside its domain: on the hard tasks that do not concern fees it
 holds no detectable advantage in any of the four runs
@@ -228,10 +229,6 @@ holds no detectable advantage in any of the four runs
 \else
 Compiling the contract's own SQL into two views reproduces the gold on all
 176 hard tasks whose shape they cover; the four single runs miss 5.1 to
-39.2 points of those, less as capability grows. On data mutated so that
-every merchant's monthly volume is ten times larger, 40 of the 143
-contract-arm answers listing fee IDs scored correct are wrong, 31 of them
-unchanged, as a volume band frozen into a literal would be; all 45 of
-\mGPT{}'s changed. This is a coverage diagnostic, not a test of executable
-layers (\appref{app:buckets}).
+39.2 points of those, less as capability grows. This is a coverage
+diagnostic, not a test of executable layers (\appref{app:buckets}).
 \fi

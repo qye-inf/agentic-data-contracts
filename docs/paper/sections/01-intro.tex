@@ -59,8 +59,8 @@ given extra facts in identical words, and delivered in the prompt or behind
 lookup tools (Figure~\ref{fig:ladder}). It is a convenient instrument for
 this, not the only possible one. On DABStep~\cite{dabstep} we apply all
 three manipulations; on questions we constructed over three
-LiveSQLBench~\cite{livesqlbench} databases, the notes and the routes; on
-LiveSQLBench itself, the routes. We ran seven models, three of them
+LiveSQLBench~\cite{livesqlbench} databases, the added facts and the two
+routes; on LiveSQLBench's own tasks, the routes. We ran seven models, three of them
 repeated three times, and fixed 80 predictions in commits before
 their runs, of which 28 failed. The study attributes what the first two
 parts of a layer do and compares two routes for the same content. It does
@@ -71,8 +71,8 @@ coverage diagnostic.
 \textbf{Knowledge, not scaffolding} (Section~\ref{sec:decomposition}).
 Emptying the contract's descriptions and SQL definitions while keeping its
 tools, instruction and rules costs 26 to 50 DABStep hard-task points on
-six models, nearly all of it in the fee procedure. The empty scaffolding is
-worth $-9$ to $+15$ on the four models run once, and at most $+0.2$ on
+the six models of this ablation, nearly all of it in the fee procedure.
+Over the bare schema, the empty scaffolding is worth $-9$ to $+15$ on the four models run once, and at most $+0.2$ on
 the two run three times.
 
 \textbf{Two omitted data semantics} (Sections~\ref{sec:panel-gaps}
@@ -87,19 +87,19 @@ recover most of the lead on luna and all of it on Qwen \emph{end-to-end}
 (crediting an answer given as a last paragraph), where the noted manual
 outscores the governed contract. The second lifts accuracy by 19 and 34
 points on tasks outside the 34 whose transcripts we read to find it, by 4
-and 11 on \emph{question shapes} (templates) no one read (exploratory), and
+and 11 on \emph{question shapes} (templates) no one read (both exploratory), and
 by 58 to 93 on 120 new total-fee questions (registered). How plainly they
 are stated matters too: on Qwen the noted manual beats the original
 contract pasted as YAML, which states both less plainly, by 16.6 points.
 
-\textbf{Delivery at equal knowledge} (Section~\ref{sec:delivery}). With the
+\textbf{Delivery with the facts matched} (Section~\ref{sec:delivery}). With the
 contract edited to state the two semantics in the notes' words, its YAML
 pasted in the prompt leads the noted manual on the rule-matching tasks by
 6.5 points on luna and 4.9 on Qwen (exploratory; over question shapes
 significant on luna only). Looked up from that contract, the two semantics
-showed no advantage of 5 points or more over pasting it: $-2.5$ points on
-luna and $-5.9$ on Qwen, where the paste led at the task level, as it did
-when both arms carried the facts as notes. Lookup did not lose by failing
+trailed pasting it in point estimate, by 2.5 points on luna and 5.9 on
+Qwen; registered bounds rule out a lookup lead of 5 points or more; on Qwen the paste led at
+the task level, as it did when both arms also carried the facts as notes. Lookup did not lose by failing
 to fetch: every losing lookup run had fetched both before its first fee
 query. DABStep's official scorer, which also grades answer format, puts
 lookup ahead on Qwen in point estimate.
@@ -113,7 +113,8 @@ result-changing choice open on 132 of 302 tasks. At four times a
 database's size, lookup is 1.7 to 2.4 times cheaper than the pasted YAML
 on the GPT models and leaves a log of what each answer consulted. No run
 whose prompt stated the forbidden operations corrupted its database copy
-(0 of 48{,}604 on DABStep's tasks, against 51 of 24{,}196), an association rather than a test
+(0 of 48{,}604 runs on DABStep's tasks, against 51 of 24{,}196 runs whose
+prompt did not), an association rather than a test
 of enforcement.
 
 \textbf{What a practitioner should take from this.}
@@ -128,7 +129,7 @@ of enforcement.
 \item Log lookups: our losing lookup runs had fetched the rule, and only
       the log shows it.
 \item Where the routes are within a few points, choose for cost, capacity
-      and the log; a prose KB in the prompt held its accuracy at 22
+      and the log; a prose knowledge base (KB) in the prompt held its accuracy at 22
       databases' worth, for about seven times lookup's input.
 \item State the forbidden operations, and serve the agent through a
       read-only role regardless.

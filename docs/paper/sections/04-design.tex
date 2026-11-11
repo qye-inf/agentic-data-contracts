@@ -13,8 +13,8 @@ gold (332 hard, 69 easy; Section~\ref{sec:grading}). Three subsets recur.
 The \emph{rule-matching} tasks (199) are those that two blind model
 raters, scoring each question's procedural load with both benchmarks
 shuffled together, both marked as matching records against a rule table,
-in practice the fee rules; the other 202 include the total-fee and
-fee-average questions. The subset was first examined after a load
+in practice the fee rules. They include the total-fee questions; the
+other 202 include the fee-average ones. The subset was first examined after a load
 prediction (P21, Section~\ref{sec:procedures}) failed, and every run commit
 from \mQwen{}'s first delivery experiment on fixed it as the primary
 subset. A \emph{question shape} is a question template with its
@@ -81,8 +81,9 @@ matched shapes.
 the label the run commits and the prediction index use; the runs went
 roughly in the order panels, one fact, LSB 1--3, load, 4, 5, 5b, 5c, 4b,
 6, 5d, 5e, 7, 5f. \emph{Held}: registered predictions that held, of those
-fixed; ``2+1/5'' is two held and one held in part (LSB 1, compiler) or
-read as equivalent (scale), of five; for 7, of the 5 read. \appref{app:predictions} lists all 80.}
+fixed; ``$a$+$b$/$n$'' is $a$ held and $b$ held in part (LSB 1,
+compiler) or read as equivalent (scale), of $n$; for 7, $n$ counts those
+read. \appref{app:predictions} lists all 80.}
 \label{tab:experiments}
 \end{table*}
 
@@ -115,8 +116,8 @@ read as equivalent (scale), of five; for 7, of the 5 read. \appref{app:predictio
 \bottomrule
 \end{tabular}
 \caption{The arm family. The first block is the four-arm ablation; the
-second holds knowledge equal while varying how it is stated and
-delivered; the third varies who wrote it. The gaps and scale experiments
+second adds the two facts or restates them, varying how they are stated
+and delivered; the third varies who wrote it. The gaps and scale experiments
 add arms of their own, defined where they are used.}
 \label{tab:arms}
 \end{table}
@@ -142,9 +143,10 @@ The second block of Table~\ref{tab:arms} exists because \armM{} and \armC{}
 were not knowledge-equal: the contract states two facts the manual does
 not (Sections~\ref{sec:one-fact}--\ref{sec:second-fact}): that an empty
 list is a wildcard, and that the fees of overlapping rules add up. \armT{}
-puts the contract's YAML files verbatim in the prompt over the plain
-tools; the edited arms state the two facts in the notes' words, where each
-is used. Each note is written once and never reworded between runs. In the
+puts the original contract's YAML files verbatim in the prompt over the
+plain tools; \armTp{} and \armCp{} instead edit a copy of the contract to
+state the two facts in the notes' words, where each is used. No note's
+wording changes between runs. In the
 third block, \armComp{} is a contract compiled from the documentation
 (Section~\ref{sec:authoring-paths}), and \armMsql{} the documentation plus
 every compiled metric's SQL. The gaps and scale experiments add arms of
@@ -233,7 +235,7 @@ one provider endpoint, supply breadth across four more model families
 \mDS{} (\texttt{deepseek-v4-flash}) and \mGPT{} (\texttt{gpt-5.6-sol},
 the generation before \mSol{}) through OpenRouter, and \mSON{} through an
 enterprise LiteLLM gateway, as are the GPT-6 models\fi; their \mDS{} run lost 29\% of its rows to rate
-limiting and is reported on its 279-task complete-case set
+limiting and is reported on its 279-task complete-case set (226 hard)
 (\appref{app:truncation}).
 
 \subsection{Pre-registration and statistics}
@@ -279,9 +281,10 @@ test is exploratory and is marked \emph{(expl.)}. The index records each registe
 registered sidedness, one-sided where a direction was predicted. A
 registered tie holds when the gap is within 5 points and the sign test
 gives $p \geq 0.10$; we call that \emph{not rejected}, which does not show
-equivalence. A registered equivalence holds when the interval of the
-difference lies within $\pm$5 points, and a one-sided bound when the 90\%
-interval's end lies inside it. Accuracy is \emph{strict}: a run
+equivalence. A registered equivalence holds when the difference's
+interval lies within $\pm$5 points; a one-sided bound (non-inferiority or
+non-superiority) holds when the 90\% interval's end on the bounded side
+lies inside it. Accuracy is \emph{strict}: a run
 that ends in an error or at the turn limit counts as wrong. Apart from Holm over four predictions of the facts-in-the-contract experiment there is no
 multiplicity correction; Section~\ref{sec:threats} says which results would not survive one.
 

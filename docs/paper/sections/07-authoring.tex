@@ -18,7 +18,7 @@ scores 47.3\% on \mLuna{} over all tasks, against the original contract's
 format that can declare a multi-table metric, the fee formula compiles,
 and the compiled contract reaches 76.6\% (172 tasks to 15 over the first
 compile): $(76.6-47.3)/(80.0-47.3)=90\%$ of the way, for the compiler and
-the joins together. Opus without joins scores 47.4\%. The stronger
+the joins together. Opus in a format that cannot declare the join scores 47.4\%. The stronger
 compile's checks against the data found the empty-list wildcard of
 Section~\ref{sec:one-fact}: its notes record that the data stores ``all''
 as an empty list.
@@ -45,8 +45,8 @@ convention-only (9) & 0.0 & 97.5 & 0.0 & 0.0 & 0.0 \\
 \bottomrule
 \end{tabular}
 \caption{The gaps experiment, accuracy (\%) pooled over \mLuna{},
-\mQwen{} and \mSol{}, $k{=}3$; rows: questions by what the data reveals
-about their gap. \textsc{gapped}: the KB with gaps opened;
+\mQwen{} and \mSol{}, $k{=}3$; rows: the 50 questions a gap touches, by
+what the data reveals about it (the other 10 touch none). \textsc{gapped}: the KB with gaps opened;
 \textsc{full}: the complete KB; \textsc{authored}: the contract an author
 wrote from the gapped KB with the data open; \textsc{gapped+notes}: the gapped
 KB plus that author's resolutions as notes; \textsc{authored yaml}: the authored files in the prompt.}
@@ -69,8 +69,8 @@ the two settled gaps in 6 of 6 draws, the three split gaps in 6 of 9, and
 the convention gap in 0 of 3: 12 of 15 data-informed gap-draws. That
 count credits the three returns-logistics wildcard draws, which match all
 4{,}493 record pairs but never compute specificity, as the registered
-rubric allows, so P42 holds; scored partial, recovery would be 9 of 15
-and P42 would fail. The control without data
+rubric allows, so P42 (at least two thirds recovered) holds; scored partial,
+recovery would be 9 of 15 and P42 would fail. The control without data
 recovered none of the five data-informed gaps. Every session chose the lowest rule id for the
 precedence gap, where the gold uses the most specific rule.
 
@@ -80,7 +80,7 @@ points on the 41 data-informed questions, as registered in P47: 28 tasks
 to 1, but from five gaps, of which four favour it and one ties (one-sided
 $p{=}0.06$; five clusters allow no less than 0.03). By model it is $+50$
 on \mLuna{}, $+26$ on \mSol{} and $+4$ on \mQwen{} (not significant). The
-share of that gain the author's prose notes reproduce is 1.03 ([0.98,
+author's prose notes reproduce that gain at a ratio of 1.03 ([0.98,
 1.35], over only five gaps). \textbf{What the author recovered, and what
 the author got wrong, travelled through prose notes and through the
 contract alike}: on the encoding the data only suggested and on the
@@ -103,26 +103,27 @@ the compiled contract behind the governed tools, and \mQwen{} 37.7\% and
 37.7\% (Section~\ref{sec:tools-add}). The agent reads what it is given,
 looking a metric up in 86 to 93\% of compiled-contract runs.
 
-Observed accuracy is low. Two gold-aware model raters
+Observed accuracy is low. Two gold-aware Opus~5.5 raters
 (Section~\ref{sec:threats}), blind to every run and contract, judged from
 each task's question, gold SQL and result and the KB entries the gold uses
 whether the question and KB settle every result-changing choice. They agree
 on 83\% of tasks ($\kappa{=}0.79$) and both find a choice left open on 132
-of the 302 (112 to 146 across four pairings of two families); no human
+of the 302 (112 to 146 across four labelings: the Opus pair, GPT, Gemini, and GPT with Gemini); no human
 checked the labels. The knowledge arms solve about 60\% of the tasks the KB
 settles and 14\% of those it leaves open, but the bare schema differs too
 (39\% against 6\%). The knowledge's gain over the schema, $+20.8$ points
 where the KB settles the task against $+7.6$ where it does not (expl.), is
-equal in log-odds ($+0.84$ against $+0.89$): the smaller gain may be only
-the lower floor. The open choices were most often how a \texttt{NULL} or an unlisted category is
+equal in log-odds ($+0.84$ against $+0.89$): the smaller gain may reflect only
+the lower baseline. The open choices were most often how a \texttt{NULL} or an unlisted category is
 scored, which fields a formula averages, and which of two columns holds a
 quantity.
 
 \ifextended\else
-On 55 tasks, neither a stronger compile, an author that explored the data,
-nor corrections from half the golds helped detectably on held-out tasks;
-the corrections lift their own tasks by about 21
-points~\cite{extended}.
+On 55 tasks of three databases, on \mLuna{}, neither a stronger compile
+nor an author that explored the data helped detectably over the first
+compile; corrections
+written from half the tasks' golds lift those tasks by about 21 points
+but not detectably the other half~\cite{extended}.
 \fi
 \ifextended
 \textbf{Better authors and oracle corrections.} On 55 tasks of three
@@ -150,9 +151,15 @@ entry differently. The oracle rows are not released.
 \label{sec:procedures}
 \label{sec:account}
 
-Where the knowledge is complete, prose suffices. The constructed questions
-state a rule-matching procedure and a composite of dependent formulas for
-each of three databases completely; every knowledge arm, prose or contract,
-plain or in a manual's style, scores 95.6 to 100\% on \mLuna{}, \mSol{} and
-\mQwen{}. That ceiling means these questions cannot rank representations or
-procedure types.
+By two blind model raters' scores of procedural load, the contract's
+gain over \armMw{} on DABStep sits on the high-load tasks (119 tasks to 20,
+none on the rest; P19), also outside the fee families (P20), and such
+tasks are commoner there than on LiveSQLBench (P22); on the LiveSQLBench tasks the KB settles,
+the 39 high-load ones gain nothing (8 to 5; P21 fails). DABStep's high-load tasks are mostly one
+procedure, fee matching, so the constructed questions state new knowledge
+completely: a rule-matching procedure and a composite of dependent
+formulas per database, plainly and in a business manual's style at about twice
+the length. Where the knowledge is complete, prose suffices: every
+knowledge arm, prose or contract, in either style, scores 95.6 to 100\% on
+\mLuna{}, \mSol{} and \mQwen{}. That ceiling means these questions cannot
+rank representations or procedure types.

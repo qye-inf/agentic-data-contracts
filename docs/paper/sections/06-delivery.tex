@@ -1,4 +1,4 @@
-\section{Delivery at Equal Knowledge}
+\section{Delivery with the Facts Matched}
 \label{sec:delivery}
 
 Section~\ref{sec:knowledge} held the delivery fixed and varied the
@@ -27,18 +27,18 @@ shape-level analysis of Section~\ref{sec:prereg}.
 \midrule
 \multicolumn{5}{@{}l}{\emph{Form: YAML against the noted manual}} \\
 \armTp{} $-$ \armMws{} & 5e & $+6.5$ & $+4.9$ & expl. \\
-\armTws{} $-$ \armMws{} & 5c & $+3.7$ & $+5.5$ & ties P39; P40, fail \\
+\armTws{} $-$ \armMws{} & 5c & $+3.7$ & $+5.5$ & ties P39, P40 fail \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{Route: looked up against pasted}} \\
-\armCp{} $-$ \armTp{} & 5e & $-2.5$ & $-5.9$ & P58; P59, hold \\
+\armCp{} $-$ \armTp{} & 5e & $-2.5$ & $-5.9$ & bounds P58, P59 hold \\
 \quad official view & 5e & $-2.5$ & $+7.5$ & expl. \\
-\armCws{} $-$ \armTws{} & 5d & $-1.8$ & $-2.2$ & ties P54 holds; P55 fails \\
-\armC{} $-$ \armT{} & 5 & $-0.7$ & $+10.1$ & tie P24 holds; P34 holds \\
+\armCws{} $-$ \armTws{} & 5d & $-1.8$ & $-2.2$ & ties P54 holds, P55 fails \\
+\armC{} $-$ \armT{} & 5 & $-0.7$ & $+10.1$ & tie P24 holds; $>$0 P34 holds \\
 \armC{} $-$ \armT{} & 5e & $+1.5$ & $+7.0$ & expl. \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{The facts added to the governed contract}} \\
-\armCws{} $-$ \armC{} & 5d & $+4.0$ & $+7.0$ & tie P57 fails; P56 holds \\
-\armCp{} $-$ \armC{} & 5e & $+4.5$ & $+4.7$ & ---; P60 fails \\
+\armCws{} $-$ \armC{} & 5d & $+4.0$ & $+7.0$ & tie P57 fails; $>$0 P56 holds \\
+\armCp{} $-$ \armC{} & 5e & $+4.5$ & $+4.7$ & ---; $>$0 P60 fails \\
 \bottomrule
 \end{tabular}}
 \caption{Delivery contrasts on the 199 rule-matching DABStep tasks, in
@@ -47,8 +47,9 @@ marked; each between arms run together. Run: the experiment ID of
 Table~\ref{tab:experiments}. +notes: the two facts as notes in the prompt.
 -edit: the contract edited to state them where each is used, in the
 notes' words, and in no prompt. Registered: the prediction on that
-contrast, luna's (\mLuna{}) before the semicolon, Qwen's (\mQwen{}) after
-(\appref{app:predictions}); a tie fails when the arms differ. Rerun arms stayed within 3 points of
+contrast and its type, luna's (\mLuna{}) first, Qwen's (\mQwen{}) second, after a semicolon where their types differ (\appref{app:predictions}): a tie fails when the arms
+differ; a bound holds when the 90\% interval excludes a lookup lead of 5 points; $>$0 predicts
+$A$ ahead. Rerun arms stayed within 3 points of
 their earlier runs on every subset.}
 \label{tab:contrasts}
 \end{table}
@@ -59,7 +60,7 @@ their earlier runs on every subset.}
 With each fact stated once, in the same words, \armTp{} leads \armMws{} on
 the rule-matching tasks by 6.5 points on \mLuna{} (90\% interval [$+2.0$,
 $+11.5$], shape $p{=}0.014$; $+4.4$ if the answer must equal the gold
-exactly, $p{=}0.012$) and 4.9 on \mQwen{} ([$+0.9$, $+8.4$], $p{=}0.059$;
+string exactly, without the scorer's tolerance, $p{=}0.012$) and 4.9 on \mQwen{} ([$+0.9$, $+8.4$], $p{=}0.059$;
 $+2.2$ if its final paragraph must). It was not registered: a hypothesis supported on
 \mLuna{} and not significant over shapes on \mQwen{}, and what it favours
 is a package of format and SQL definitions, not format alone. An earlier
@@ -69,19 +70,20 @@ but stated each fact twice, in the contract and in a note.
 \subsection{Route: looked up or pasted}
 \label{sec:tools-add}
 
-\textbf{Lookup showed no advantage of 5 points or more.}
+\textbf{Lookup trailed in point estimate; a lead of 5 points or more is
+ruled out.}
 \armCp{} states the two facts only in the contract, so the agent reaches
 them only by lookup: one \texttt{lookup\_domain("fees")} returns both. Against its paste
 \armTp{} it scores $-2.5$ points on \mLuna{} (90\% interval [$-8.3$,
 $+3.1$], shape $p{=}0.61$) and $-5.9$ on \mQwen{} ([$-12.8$, $-0.4$],
-$p{=}0.077$; 5 tasks to 30). The registered non-superiority predictions
-P58 and P59, that lookup does not lead by 5 points or more, hold after
-Holm correction. Neither is an equivalence: both intervals reach past
+$p{=}0.077$; 5 tasks to 30). After Holm correction, the registered
+non-superiority predictions P58 and P59 rule out a lookup lead of 5
+points or more. They do not show equivalence: both intervals reach below
 $-5$. On \mQwen{} the paste also led when both arms carried the facts as
-notes (5d): the registered tie P55 failed, the paste ahead at the task
-level ($p{=}0.071$, below the tie's 0.10; over shapes $p{=}0.46$), which its
-registration reads as the route costing \mQwen{} accuracy once the facts
-are stated plainly.
+notes (5d). The registered tie P55 failed: $-2.2$ points is inside 5, but
+the task-level sign test gave $p{=}0.071$, below the tie's 0.10 (over
+shapes $p{=}0.46$). Its registration reads that as the route costing
+\mQwen{} accuracy once the facts are stated plainly.
 
 \textbf{The lost lookup runs had fetched the facts.} On the tasks \armCp{}
 lost to its paste, all 34 of \mLuna{}'s wrong lookup runs and all 52 of
@@ -98,17 +100,21 @@ the contract lifts the governed arm by 4.5 points on \mLuna{} and 4.7 on
 \mQwen{}'s route moves from $+7.0$ to $-5.9$ (interaction shape
 $p{=}0.016$; expl.). The
 scoring view: of \mQwen{}'s answers right end-to-end with the notes (5d), the governed
-arm gives the value alone, as the prompt asks, in 67\%, the paste in 59\%,
-and the official scorer, which reads the whole message, puts the governed
-arm ahead in point estimate, $+5.4$ with the notes (over shapes [$-7.1$,
-$+18.1$]) and $+7.5$ with the edited contract (shape $p{=}0.19$): largely answer format, not a more
-often correct value (expl.). On LiveSQLBench the two routes do not differ
-detectably (22 tasks to 25 and 22 to 24, governed first), and the
+arm gives the value alone, as the prompt asks, in 67\%, the paste in 59\%.
+The official scorer, which reads the whole message, therefore puts the
+governed arm ahead in point estimate: $+5.4$ with the notes (5d; over
+shapes [$-7.1$, $+18.1$]) and $+7.5$ with the edited contract (5e; shape
+$p{=}0.19$). That is largely answer format, not a more often correct value
+(expl.). On LiveSQLBench the compiled contract looked up and
+the manual with its SQL pasted do not differ detectably (22 tasks to 25
+and 22 to 24 on \mLuna{} and \mQwen{}, lookup first), and the
 registered P6, tools ahead, failed.
 
+\ifextended
 \paragraph{Summary.} With the two facts stated once in the same words,
 \armTp{} leads \armMws{} on the rule-matching tasks (exploratory;
 significant over shapes on \mLuna{} only). Lookup showed no lead of 5
 points or more on either model, the paste was ahead end-to-end on \mQwen{}
 at the task level, and every lost lookup run had fetched the facts. These contrasts vary by model, wording and scoring view; none bounds
 what delivery can do.
+\fi
