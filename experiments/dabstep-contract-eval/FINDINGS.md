@@ -2189,12 +2189,18 @@ checks read only file sizes and the log's `==` lines.
 Job done 2026-11-10 23:00, 31 h. `results/dabstep_fresh/exp5f-{luna,qwen}-r{1,2,3}.jsonl`,
 copied from the archive with sha256 verified; transcripts held off-repo.
 Health: 2,160 units, each stamped `b8bd3a3` and the task file's hash, each
-with its transcript; spend $8.22 ($4.92 luna, $3.30 Qwen). gpt-6-luna: no
+with its transcript; spend $8.23 ($4.92 luna, $3.31 Qwen). gpt-6-luna: no
 error, no forced answer, no corrupted copy. Qwen 3.8: 15 units still errors
-after the retry pass, all request timeouts and all `manual_resolved`;
-forced answers at the turn limit 200 of 360 in `manual_resolved`, 8 in
-`manual_summed`, 6 in `contract`; 7 corrupted copies, all `manual_resolved`
-(mean turns 27.8, 16.9, 11.9). All count as wrong in the primary view.
+after the retry pass, all request timeouts and all `manual_resolved`; 4 more
+hit the turn limit with no answer (1 `manual_resolved`, 2 `manual_summed`,
+1 `contract`); forced answers at the turn limit 200 of 360 in
+`manual_resolved`, 8 in `manual_summed`, 6 in `contract`, mean turns by arm
+27.8, 16.9, 11.9; 7 corrupted copies, all `manual_resolved`. All count as
+wrong in the primary view. `analysis/corruption.py` reads DABStep's own
+tasks only (`results/*.jsonl`, benchmark `dabstep`), so the paper's
+cross-run corruption counts exclude 5f; 5f adds 7 corrupted copies in 1,440
+runs whose prompt did not state the forbidden operations (all Qwen,
+`manual_resolved`) and none in 720 that did.
 
 `uv run python analysis/fresh_note.py`, end-to-end strict, correct runs of
 3 per task, as a share:

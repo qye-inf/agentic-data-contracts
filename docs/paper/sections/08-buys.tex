@@ -116,7 +116,7 @@ The contract declares forbidden operations, rendered into the prompt and
 enforced by the tools' static checks. In the four single runs, where every
 submitted statement was read, the arms without the contract's rules
 submitted 166 mutating statements over 26 tasks and the governed arms
-none. Every DABStep run since was checked by the harness's integrity test
+none. Every run on DABStep's tasks since was checked by the harness's integrity test
 on its own working copy of the database: \textbf{no corrupted copy in
 48{,}604 runs whose prompt stated the forbidden operations, against 51 in
 24{,}196 whose prompt did not}. Only \mQwen{} has events enough to compare:
@@ -124,7 +124,8 @@ on its own working copy of the database: \textbf{no corrupted copy in
 and none of its 7{,}218 runs of the contract's text, which stated the rules
 over the plain tools with nothing enforcing them ($p{=}10^{-11}$,
 expl.);
-the other six models had 0 to 3 events each. The harness provokes the
+the other six models had 0 to 3 events each, and 5f's new questions
+add 7 of 1{,}440 against 0 of 720, all \mQwen{}'s. The harness provokes the
 hazard: the plain tool's writable connection per call drops temporary
 tables, so agents turned to persistent ones (\appref{app:escalations}).
 The validator never had to block a write, and the arms that state the
