@@ -10,15 +10,17 @@ tasks turn on one procedure: matching each payment to the fee rules that
 apply to it, with wildcards, monthly volume and fraud bands, and a fee
 formula. We use the 401 of its 450 test tasks for which we reconstruct a
 gold (332 hard, 69 easy; Section~\ref{sec:grading}). Three subsets recur.
-The \emph{rule-matching} tasks (199) are those two blind model raters,
-scoring the procedural load of each question's knowledge on both
-benchmarks shuffled together, both marked as matching records against a
-rule table, in practice the fee rules; the other 202 include the
-total-fee and fee-average questions. The subset was first examined after
-the load prediction (18) failed, and every run commit from \mQwen{}'s
-experiment~5 on fixed it as the primary subset. A \emph{family} is the set of
-tasks one fee computation answers, differing only in parameters such as
-merchant and month; eleven families cover 176 of the 332 hard tasks.
+The \emph{rule-matching} tasks (199) are those that two blind model
+raters, scoring each question's procedural load with both benchmarks
+shuffled together, both marked as matching records against a rule table,
+in practice the fee rules; the other 202 include the total-fee and
+fee-average questions. The subset was first examined after a load
+prediction (P21, Section~\ref{sec:procedures}) failed, and every run commit
+from \mQwen{}'s first delivery experiment on fixed it as the primary
+subset. A \emph{question shape} is a question template with its
+parameters, such as merchant and month, taken out; a \emph{family} is the
+set of tasks one fee computation answers. Eleven families cover 176 of
+the 332 hard tasks.
 \emph{Held-out} tasks are the 165 rule-matching tasks outside the 34 whose
 transcripts we inspected (Section~\ref{sec:second-fact}).
 
@@ -58,8 +60,8 @@ matched shapes.
 \ref{sec:one-fact} & one fact & one fact & does one fact the manual lacks explain the contract's lead? & DABStep, 401 & \mSol{}, \mQwen{}, \mLuna{} & 3 & 2/3 \\
 \ref{sec:second-fact} & second fact & 5b & the second fact, stated in prose & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 3/4 \\
 \ref{sec:second-fact} & fresh questions & 5f & the second fact on total-fee questions DABStep does not ask & new, 120 & \mLuna{}, \mQwen{} & 3 & 4/4 \\
-\ref{sec:alike} & facts alike & 5c & both facts stated alike in prose and in the contract's text & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 1/3 \\
-\ref{sec:tools-add} & text or tools & 5 & the contract's text in the prompt against its governed tools & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 4/4 \\
+\ref{sec:alike} & facts alike & 5c & both facts as notes in the manual and in the contract's YAML & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 1/3 \\
+\ref{sec:tools-add} & YAML or tools & 5 & the contract's YAML in the prompt against its governed tools & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 4/4 \\
 \ref{sec:tools-add} & governed with notes & 5d & both facts added to the governed contract & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 2/4 \\
 \ref{sec:tools-add} & facts in the contract & 5e & both facts written into the contract, looked up or pasted; the prose KB at 22 databases & DABStep, 401; constructed, 60 & \mLuna{}, \mQwen{} & 3 & 4/6 \\
 \ref{sec:procedures} & load ratings & load & is the gain where the knowledge is procedural? & both, 401 + 302 & (existing runs) & --- & 3/4 \\
@@ -78,9 +80,9 @@ matched shapes.
 \caption{The experiments, in the order the paper reports them. \emph{ID}:
 the label the run commits and the prediction index use; the runs went
 roughly in the order panels, one fact, LSB 1--3, load, 4, 5, 5b, 5c, 4b,
-6, 5d, 5e, 7, 5f. \emph{Held}: registered predictions that held, of those fixed;
-``+$n$'' counts predictions that held in part (LSB 1, compiler) or were
-read as equivalent (scale); for 7, of the 5 read. \appref{app:predictions} lists all 80.}
+6, 5d, 5e, 7, 5f. \emph{Held}: registered predictions that held, of those
+fixed; ``2+1/5'' is two held and one held in part (LSB 1, compiler) or
+read as equivalent (scale), of five; for 7, of the 5 read. \appref{app:predictions} lists all 80.}
 \label{tab:experiments}
 \end{table*}
 
@@ -100,11 +102,13 @@ read as equivalent (scale); for 7, of the 5 read. \appref{app:predictions} lists
 \armH{} & none (contract emptied) & governed tools \\
 \armC{} & original contract & governed tools \\
 \midrule
-\armMw{}, \armMws{} & \armM{} + one or two facts & prompt, plain tools \\
-\armT{} & \armC{}'s files & prompt, plain tools \\
-\armTws{} & \armT{} + the two facts & prompt, plain tools \\
-\armCws{} & \armC{} + the two facts & governed tools \\
-\armTp{}, \armCp{} & \armC{} revised to state them & prompt; governed \\
+\armMw{} & \armM{} + the first fact as a note & prompt, plain tools \\
+\armMws{} & \armM{} + both facts as notes & prompt, plain tools \\
+\armT{} & \armC{}'s YAML & prompt, plain tools \\
+\armTws{} & \armT{} + both notes & prompt, plain tools \\
+\armCws{} & \armC{} + both notes & governed tools \\
+\armTp{} & \armC{} edited to state both & prompt, plain tools \\
+\armCp{} & the same, edited & governed tools \\
 \midrule
 \armComp{} & contract compiled from \armM{} & governed tools \\
 \armMsql{} & \armM{} + compiled SQL & prompt, plain tools \\
@@ -134,16 +138,13 @@ the original contract behind the governed tools, and \armH{} the same
 with every description and SQL definition emptied, the control that turns
 the four arms into an ablation.
 
-The second block exists because \armM{} and \armC{} were not
-knowledge-equal: the contract states two facts the manual does not
-(Section~\ref{sec:delivery}). \armMw{} adds the first as a note (the
-empty-list wildcard) and \armMws{} adds both (that the fees of
-overlapping rules add up). \armT{} puts the contract's two files verbatim
-in the prompt over the plain tools, \armTws{} adds the same two notes to
-it, and \armCws{} adds them to the governed contract. \armTp{} and
-\armCp{} carry a contract revised to state the two facts itself, in the
-notes' words, where each is used, with no note. Each note is written
-once and never reworded between runs. In the
+The second block of Table~\ref{tab:arms} exists because \armM{} and \armC{}
+were not knowledge-equal: the contract states two facts the manual does
+not (Sections~\ref{sec:one-fact}--\ref{sec:second-fact}): that an empty
+list is a wildcard, and that the fees of overlapping rules add up. \armT{}
+puts the contract's YAML files verbatim in the prompt over the plain
+tools; the edited arms state the two facts in the notes' words, where each
+is used. Each note is written once and never reworded between runs. In the
 third block, \armComp{} is a contract compiled from the documentation
 (Section~\ref{sec:authoring-paths}), and \armMsql{} the documentation plus
 every compiled metric's SQL. The gaps and scale experiments add arms of
@@ -164,7 +165,7 @@ what the one before found (Table~\ref{tab:experiments}).
 \node[font=\scriptsize, anchor=east] at (0.3,-\r) {documentation};
 \node[font=\scriptsize, anchor=east] at (0.3,-2*\r) {+ two facts};
 \node[font=\scriptsize, anchor=east] at (0.3,-3*\r) {contract};
-\node[font=\scriptsize, anchor=east] at (0.3,-4*\r) {contract + facts};
+\node[font=\scriptsize, anchor=east] at (0.3,-4*\r) {contract, edited};
 \node[arm] (S) at (2.0,0) {\armS};
 \node[arm] (H) at (4.75,0) {\armH};
 \node[arm] (M) at (2.0,-\r) {\armM};
@@ -172,8 +173,8 @@ what the one before found (Table~\ref{tab:experiments}).
 \node[arm] (MW) at (2.0,-2*\r) {\armMws};
 \node[arm] (T) at (2.0,-3*\r) {\armT};
 \node[arm] (C) at (4.75,-3*\r) {\armC};
-\node[arm] (TW) at (2.0,-4*\r) {\armTws};
-\node[arm] (CW) at (4.75,-4*\r) {\armCws};
+\node[arm] (TW) at (2.0,-4*\r) {\armTp};
+\node[arm] (CW) at (4.75,-4*\r) {\armCp};
 \draw[move] (S) -- node[lab, above]{scaffolding, \S\ref{sec:decomposition}} node[lab, below]{($-$9 to $+$15)} (H);
 \draw[move] (H.east) to[out=-30, in=30] node[lab, right, align=left]{knowledge\\($+$26 to $+$50),\\\S\ref{sec:decomposition}} (C.east);
 \draw[move] (M) -- node[lab, right]{two facts, \S\ref{sec:one-fact}--\ref{sec:second-fact}} (MW);
@@ -192,6 +193,7 @@ questions (\S\ref{sec:scale}).}
 \subsection{Models}
 \label{sec:models}
 
+\ifextended
 \begin{table}[t]
 \centering
 \footnotesize
@@ -215,8 +217,9 @@ questions (\S\ref{sec:scale}).}
 generation before \mSol{}.}
 \label{tab:models}
 \end{table}
+\fi
 
-Three models carry the repeated experiments (Table~\ref{tab:models}):
+Three models carry the repeated experiments\ifextended{} (Table~\ref{tab:models})\fi:
 \mSol{}, a frontier model; \mLuna{}, the small tier of its family on the
 same deployment, which varies capability alone; and \mQwen{}, an
 open-weight model served at FP8 with thinking on, temperature~0 and
@@ -226,7 +229,10 @@ verdicts change (8.3 to 9.7\% on \mSol{}, about 12\% on \mLuna{}), so the
 repeats measure variance on every model. Reasoning effort is
 \texttt{medium} for the GPT models. The four single runs, each pinned to
 one provider endpoint, supply breadth across four more model families
-(\appref{app:harness}); their \mDS{} run lost 29\% of its rows to rate
+(\appref{app:harness})\ifextended\else: \mGLM{} (\texttt{glm-5.3-flash}),
+\mDS{} (\texttt{deepseek-v4-flash}) and \mGPT{} (\texttt{gpt-5.6-sol},
+the generation before \mSol{}) through OpenRouter, and \mSON{} through an
+enterprise LiteLLM gateway, as are the GPT-6 models\fi; their \mDS{} run lost 29\% of its rows to rate
 limiting and is reported on its 279-task complete-case set
 (\appref{app:truncation}).
 
@@ -236,7 +242,7 @@ limiting and is reported on its 279-task complete-case set
 From the one-fact experiment on, every experiment committed its arms,
 endpoints and readings before its sweep, and most fixed numbered
 predictions; every result row stamps the commit it ran on. One commit,
-LiveSQLBench's (6), came after two repeats' per-arm totals were seen but
+LiveSQLBench's P9, came after two repeats' per-arm totals were seen but
 before the statistic it predicts, and says so. The single runs and the
 panels fixed a design but no predictions, so the headline decomposition
 (Section~\ref{sec:decomposition}) has no registered outcome. Of the 80
@@ -259,26 +265,24 @@ into 22 databases, and the constructed questions into six pieces of
 knowledge (five gap clusters in the gaps experiment). Every effect is
 therefore given in points with a 95\% bootstrap interval over those
 clusters, and where a task-level test and its cluster-level counterpart
-disagree, the text says so. Experiment~5e registered one engine for
-DABStep's rule-matching tasks, which Section~\ref{sec:delivery} uses
-throughout: the task-weighted mean difference, a two-sided sign-flip test
+disagree, the text says so. The facts-in-the-contract experiment
+registered one analysis for DABStep's rule-matching tasks, which
+Section~\ref{sec:delivery} uses throughout: the task-weighted mean difference, a two-sided sign-flip test
 over the per-shape sums, and 90\% and 95\% intervals by inverting that
 test; applied to earlier contrasts it is exploratory. On DABStep the primary clustering is the
 question shapes (38 over the hard tasks, 25 over the rule-matching ones, of
 very unequal size); fee families, mostly single tasks, are reported beside
 it and are close to task-level. In-text $p$-values are two-sided and quoted no
-smaller than $10^{-10}$. A test fixed before its run carries its
-prediction number, as in \emph{(28)}, with a Q suffix for the same test on
-\mQwen{}; numbers repeat between the DABStep and LiveSQLBench series, so a
-number is read with its experiment. Any other test is exploratory and is
-marked \emph{(expl.)}. The index records each registered verdict at its
+smaller than $10^{-10}$. A test fixed before its run carries its number
+in the prediction index, P1 to P80 (\appref{app:predictions}). Any other
+test is exploratory and is marked \emph{(expl.)}. The index records each registered verdict at its
 registered sidedness, one-sided where a direction was predicted. A
 registered tie holds when the gap is within 5 points and the sign test
 gives $p \geq 0.10$; we call that \emph{not rejected}, which does not show
 equivalence. A registered equivalence holds when the interval of the
 difference lies within $\pm$5 points, and a one-sided bound when the 90\%
 interval's end lies inside it. Accuracy is \emph{strict}: a run
-that ends in an error or at the turn limit counts as wrong. Apart from Holm over four of experiment~5e's predictions there is no
+that ends in an error or at the turn limit counts as wrong. Apart from Holm over four predictions of the facts-in-the-contract experiment there is no
 multiplicity correction; Section~\ref{sec:threats} says which results would not survive one.
 
 \subsection{Grading}

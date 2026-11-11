@@ -72,35 +72,37 @@ coverage diagnostic.
 Emptying the contract's descriptions and SQL definitions while keeping its
 tools, instruction and rules costs 26 to 50 DABStep hard-task points on
 six models, nearly all of it in the fee procedure. The empty scaffolding is
-worth $-9$ to $+15$, and at most $+0.2$ on the repeated panels.
+worth $-9$ to $+15$ on the four models run once, and at most $+0.2$ on
+the two run three times.
 
 \textbf{Two omitted data semantics} (Sections~\ref{sec:panel-gaps}
 to~\ref{sec:plain}). The contract leads the manual pasted into the prompt
-by 20 to 43 hard-task points on the three repeated models (14 to 45 on
-the four single runs), which looks like delivery. On GPT-6 luna and
+by 20 to 43 hard-task points on the three models run three times (14 to 45
+on the four run once), which looks like delivery. On GPT-6 luna and
 Qwen~3.8 it is mostly two pieces of data semantics the manual omits. The
 manual says a null fee field means ``all''; the data stores that as an
 empty list. And when several fee rules match one payment their fees add
-up, which the manual never says. Stated in prose, the two recover most of
-the lead on luna and, end-to-end, all of it on Qwen, whose prose with both
-facts outscores the governed contract. The second lifts accuracy by 19 and
-34 points on tasks outside the transcripts we read to find it, by 4 and
-11 on question shapes no one read (exploratory), and by 58 to 93 on 120
-new total-fee questions (registered). How plainly
-they are stated matters too: on Qwen the prose beats the contract's own
-text, which carries both semantics less plainly, by 16.6 points.
+up, which the manual never says. Stated as notes in the manual, the two
+recover most of the lead on luna and all of it on Qwen \emph{end-to-end}
+(crediting an answer given as a last paragraph), where the noted manual
+outscores the governed contract. The second lifts accuracy by 19 and 34
+points on tasks outside the 34 whose transcripts we read to find it, by 4
+and 11 on \emph{question shapes} (templates) no one read (exploratory), and
+by 58 to 93 on 120 new total-fee questions (registered). How plainly they
+are stated matters too: on Qwen the noted manual beats the original
+contract pasted as YAML, which states both less plainly, by 16.6 points.
 
 \textbf{Delivery at equal knowledge} (Section~\ref{sec:delivery}). With the
-two semantics stated once, in the same words, the contract's text leads
-prose on the rule-matching tasks by 6.5 points on luna and 4.9 on Qwen
-(exploratory; over question shapes significant on luna only). Written
-into the contract and reachable only by lookup, the two semantics showed no
-lookup advantage of 5 points or more over pasting the same contract:
-$-2.5$ points on luna and $-5.9$ on Qwen, where the paste led at the task
-level here and when both arms carried the facts as notes. Lookup did not lose them by failing
+contract edited to state the two semantics in the notes' words, its YAML
+pasted in the prompt leads the noted manual on the rule-matching tasks by
+6.5 points on luna and 4.9 on Qwen (exploratory; over question shapes
+significant on luna only). Looked up from that contract, the two semantics
+showed no advantage of 5 points or more over pasting it: $-2.5$ points on
+luna and $-5.9$ on Qwen, where the paste led at the task level, as it did
+when both arms carried the facts as notes. Lookup did not lose by failing
 to fetch: every losing lookup run had fetched both before its first fee
-query. Qwen's official scorer, which also grades answer format, puts lookup
-ahead in point estimate.
+query. DABStep's official scorer, which also grades answer format, puts
+lookup ahead on Qwen in point estimate.
 
 \textbf{Secondary results} (Sections~\ref{sec:authoring}
 and~\ref{sec:buys}). An author model with the data open recovered the
@@ -119,28 +121,23 @@ of enforcement.
 \itemsep0pt
 \item Before crediting a context layer's machinery, check that the
       comparison holds its semantics equal.
-\item State encodings (a wildcard stored as an empty list, units,
-      \texttt{NULL}s) plainly and check them against the data; an author
-      model with read access recovered those the data settles.
-\item Decide and state conventions, such as how matching rules combine or
-      which takes precedence; neither the data nor an author model settled
-      them.
-\item Log lookups. Our losing lookup runs had fetched the rule and still
-      answered wrong; only a log tells that from a failure to fetch.
-\item Where the routes are within a few points on your models and tasks,
-      choose the delivery for cost, capacity and the consultation log; a
-      prose KB in the prompt held its accuracy at 22 databases' worth, but
-      used about seven times the input of looking the contract up.
+\item State encodings (an empty-list wildcard, units, \texttt{NULL}s)
+      plainly; an author model with read access recovered those the data
+      settles. Decide and state conventions, which neither settled.
+\item Log lookups: our losing lookup runs had fetched the rule, and only
+      the log shows it.
+\item Where the routes are within a few points, choose for cost, capacity
+      and the log; a prose KB in the prompt held its accuracy at 22
+      databases' worth, for about seven times lookup's input.
 \item State the forbidden operations, and serve the agent through a
       read-only role regardless.
 \end{itemize}
 
-\textbf{Contributions.} (1)~The finding: on DABStep an apparent delivery
-advantage of a context layer is mostly two omitted data semantics,
-supported by a six-model knowledge control and, on two models, a held-out
-lift. (2)~A knowledge-equal protocol: the hollow control, facts as
-identical notes, and the same knowledge by two routes, read as conditional
-contrasts rather than an additive decomposition. (3)~Benchmark properties:
-DABStep's manual omits both semantics; by model raters, LiveSQLBench's KB
-leaves 132 of 302 primary tasks open. (4)~The harness, contracts, result
-rows, predictions and transcripts.
+\textbf{Contributions.} (1)~The finding above, with a six-model knowledge
+control and a registered held-out lift on two models. (2)~A knowledge-equal
+protocol: the hollow control (the contract emptied of its knowledge),
+facts as identical notes, and the same knowledge pasted or looked up, read
+as conditional contrasts. (3)~Benchmark properties: DABStep's manual omits
+both semantics; by model raters, LiveSQLBench's KB leaves 132 of 302
+primary tasks open. (4)~The harness, contracts, result rows, predictions
+and transcripts.

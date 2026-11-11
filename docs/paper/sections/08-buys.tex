@@ -23,25 +23,25 @@ rules, however they are delivered.
 \multicolumn{7}{@{}l}{\emph{\$ per run ($\times 10^{-3}$), at the route's price}} \\
 \mSol{} & lookup & 42.0 & 42.3 & 44.3 & 46.4 & 57.4 \\
         & YAML   & 40.3 & 67.4 & 104.2 & -- & -- \\
-        & prose  & 32.6 & & 48.4 & & \\
+        & prose KB & 32.6 & & 48.4 & & \\
 \mLuna{} & lookup & 2.22 & 2.23 & 2.34 & 2.44 & 2.97 \\
         & YAML   & 1.75 & 2.93 & 4.05 & 7.57 & 19.10 \\
-        & prose  & 1.96 & & 2.64 & & \\
+        & prose KB & 1.96 & & 2.64 & & \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{\mQwen{}, input tokens per run (thousands)}} \\
         & lookup & 72 & 73 & 83 & 89 & 134 \\
         & YAML   & 86 & 168 & 279 & -- & -- \\
-        & prose  & 206 & & 321 & & 920$^\dagger$ \\
+        & prose KB & 206 & & 321 & & 920$^\dagger$ \\
 \bottomrule
 \end{tabular}
 \caption{The scale experiment, $k{=}3$ on 60 questions, as the contract
-grows from one database to 22. \emph{Lookup}: the merged contract behind
+grows from one database to 22; columns count the databases' contracts it holds. \emph{Lookup}: the merged contract behind
 the governed tools (prompt index 8k to 20k tokens). \emph{YAML}: the same
-files in the prompt over plain tools (26k to 551k tokens). \emph{Prose}:
+files in the prompt over plain tools (26k to 551k tokens). \emph{Prose KB}:
 the same knowledge as a prose KB in the prompt. \mSol{}'s YAML arm at 8x
-and 22x was dropped for cost by a recorded amendment; \mQwen{}'s does not
-fit its window beyond 4x. \mQwen{} is billed for output only. $^\dagger$
-Experiment 5e, co-run with lookup, which took 71k and 133k there.
+and 22x was dropped for cost; \mQwen{}'s does not fit. \mQwen{} is billed
+for output only. $^\dagger$
+The facts-in-the-contract run, co-run with lookup, which took 71k and 133k there.
 Accuracy is 96 to 100\% in every cell.}
 \label{tab:scale}
 \end{table}
@@ -58,32 +58,32 @@ window does not fit the YAML arm beyond 4x.
 \textbf{Pasting the contract's YAML at 4x, about 92k tokens, met the
 registered equivalence margin, in an easy regime.} The YAML arm at 4x lost
 3 of 540 runs against itself at 1x, all on \mLuna{}, inside the registered
-$\pm$5-point bound (37); at most 1.6\% for these 60 questions, which share
+$\pm$5-point bound (P49); at most 1.6\% for these 60 questions, which share
 six pieces of knowledge. \mLuna{}'s YAML arm with all 22 databases (551k
 tokens) still scores 98.3\% (unregistered), and \mQwen{}'s lookup arm 100\%
 at 22 databases, where its YAML arm does not fit. With no drop to hold, the
 predictions that the lookup arm's drop is smaller, or that it drops at
-all, both fail. The regime is the easy
-one for long contexts: each question names its metric, the padding is
-other databases under distinct names, and the questions sit at the
-ceiling, whereas long contexts lose most on low lexical overlap, similar
-distractors or harder tasks~\cite{nolima,context-rot,ruler}, and some from
-length alone~\cite{context-rot,length-alone-hurts}. It is not a test of
-context rot.
+all, both fail. This is the easy regime for long contexts: each question
+names its metric, the padding is other databases under distinct names,
+and accuracy sits at the ceiling, whereas long contexts lose most on low
+lexical overlap, similar distractors, harder tasks and length
+alone~\cite{nolima,context-rot,ruler,length-alone-hurts}. It is not a test
+of context rot.
 
 \textbf{Cost and capacity are where the deliveries differ}
 (Table~\ref{tab:scale}). At one database the YAML arm is as cheap or
 cheaper: its prompt is cached, and it takes fewer turns (2.7 to 4.1,
 against lookup's 5.1). From 2x lookup is cheaper on the GPT models, on 58 of 60 tasks
-at 4x on \mLuna{} and all 60 on \mSol{} (39), $p{<}10^{-10}$ on each, and
+at 4x on \mLuna{} and all 60 on \mSol{} (P52), $p{<}10^{-10}$ on each, and
 6.4 times cheaper on \mLuna{} at 22 databases, cached or uncached. The same
 knowledge as a prose KB costs about 1.1 times lookup's at 4x on the GPT
-models and less at 1x, and it fits \mQwen{}'s window even at 22 databases
-(about 99k tokens). Experiment~5e ran it there, co-run with the governed
-contract. \textbf{The prose KB lost no accuracy at 22 databases}: 100\%
-against 97.2\% at 1x, no run of 180 lost, as registered in (52) (exact
-upper bound 2.0\%). It paid in input, 920k tokens a run against 133k for
-lookup, which used fewer on all 60 questions, as registered in (53)
+models and less at 1x, and at 22 databases, about 99k tokens, it still fits
+\mQwen{}'s window. The facts-in-the-contract experiment ran it there,
+co-run with lookup. \textbf{The prose KB lost no accuracy at 22 databases}: 100\%
+against 97.2\% at 1x, no run of 180 lost, as registered in P62 (exact
+upper bound 2.0\%). It paid in input, 920k tokens a run summed over its
+turns against 133k for lookup, which used fewer on all 60 questions, as
+registered in P63
 ($p{=}9{\times}10^{-19}$): \$1.91 a run against \$0.29 at one fixed
 reference price (\$2 per million input tokens). Lookup's cost grows
 slowly: padding reaches its context through its index, and through an
@@ -121,10 +121,10 @@ on its own working copy of the database: \textbf{no corrupted copy in
 48{,}604 runs whose prompt stated the forbidden operations, against 51 in
 24{,}196 whose prompt did not}. Only \mQwen{} has events enough to compare:
 45 of its 9{,}624 runs without the rules, none of its 18{,}045 with them,
-and none of its 7{,}218 runs of the contract's text, which stated the rules
+and none of its 7{,}218 runs of \armT{}, whose pasted YAML stated the rules
 over the plain tools with nothing enforcing them ($p{=}10^{-11}$,
 expl.);
-the other six models had 0 to 3 events each, and 5f's new questions
+the other six models had 0 to 3 events each, and the fresh questions
 add 7 of 1{,}440 against 0 of 720, all \mQwen{}'s. The harness provokes the
 hazard: the plain tool's writable connection per call drops temporary
 tables, so agents turned to persistent ones (\appref{app:escalations}).
