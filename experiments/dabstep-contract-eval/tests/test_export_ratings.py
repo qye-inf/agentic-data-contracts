@@ -121,3 +121,47 @@ def test_the_cross_family_export_follows_the_same_cut(tmp_path):
         "c01.jsonl",
         "det-c1.jsonl",
     ]
+
+
+def test_the_human_export_reads_the_returned_sheet_and_keeps_only_labels(tmp_path):
+    src, dst = tmp_path / "src", tmp_path / "dst"
+    src.mkdir()
+    (src / "colleague-answers.csv").write_text(
+        "id,kb_clarity,decisive,what_is_open,,\r\r\n"
+        "K01,clear,FALSE,,,\r\r\n"
+        'K02,ambiguos,TRUE,"the gold drops NULL rows, unasked",,\r\r\n'
+        "K03, Misleading ,true,,,\r\r\n"
+        "K04,,,,,\r\r\n",
+        encoding="utf-8",
+    )
+    _write(
+        src / "clarity-key.json",
+        {"K01": "shop_1", "K02": "shop_2", "K03": "shop_3", "K04": "shop_4"},
+    )
+
+    ex.export_human(src, dst)
+
+    rows = (dst / "human-rater.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(r) for r in rows] == [
+        {"id": "K01", "kb_clarity": "clear", "decisive": False},
+        {"id": "K02", "kb_clarity": "ambiguous", "decisive": True},
+        {"id": "K03", "kb_clarity": "misleading", "decisive": True},
+    ]
+    assert json.loads((dst / "human-key.json").read_text(encoding="utf-8")) == {
+        "K01": "shop_1",
+        "K02": "shop_2",
+        "K03": "shop_3",
+    }
+
+
+def test_the_human_export_rejects_a_label_it_cannot_read(tmp_path):
+    import pytest
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "colleague-answers.csv").write_text(
+        "id,kb_clarity,decisive\nK01,unsure,TRUE\n", encoding="utf-8"
+    )
+    _write(src / "clarity-key.json", {"K01": "shop_1"})
+    with pytest.raises(ValueError):
+        ex.export_human(src, tmp_path / "dst")

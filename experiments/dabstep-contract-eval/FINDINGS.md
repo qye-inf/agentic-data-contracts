@@ -4905,7 +4905,25 @@ Results that were not significant in the paper get no claim either way:
 
 **What this does and does not show.**
 - The paper's subsets, and the results computed on them, do not depend on the rater coming from the Claude family.
-- It is still model agreement. A human check of a sample (the packet in `~/data/dce-held-results/human-rating/`) remains the stronger test.
+- It is still model agreement. A human check of a sample follows.
+
+### A human check of the determinacy labels (2026-11-23, unregistered)
+
+One person who is not an author, blind to every label, rated 20 of the 302 tasks from the raters' packets, without the raters' access to the data: 8 the Opus raters both call settled, 8 they both call open and 4 they split on, drawn at random within each group (40 were prepared; the rater finished the first 20). The comparison uses the labels' own rule, settled or not, and no plan was committed first. `analysis/human_check.py` prints it from the released labels (`ratings/lsb-determinacy/human-rater.jsonl`).
+
+| Compared with | Agree on settled or not | kappa |
+|---|---|---|
+| the Opus pair, on the 16 tasks where it agrees | 14 of 16 | 0.75 |
+| Opus first rater, all 20 | 17 | 0.69 |
+| Opus second rater, all 20 | 15 | 0.52 |
+| GPT, all 20 | 15 | 0.43 |
+| Gemini, all 20 | 15 | 0.52 |
+| the Opus raters with each other, all 20 (by construction) | 16 | 0.60 |
+
+- The human matched all 8 tasks the pair calls settled and 6 of the 8 it calls open, and called the 4 split tasks settled. The exact 95% interval on 14 of 16 is 62% to 98%.
+- Every disagreement runs one way: the human settles 14 of the 20, the Opus raters 11 and 9, GPT 13 and Gemini 9.
+- This supports the split into settled and open at about the level of agreement between models. It does not pin the count of 132 open tasks: 6 of 8 is a wide interval, and the human's leaning suggests a somewhat lower count.
+- No human has rated the procedural-load labels.
 
 ## What these runs do not show
 

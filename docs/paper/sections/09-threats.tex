@@ -19,14 +19,16 @@ Opus~5.5 sessions. The determinacy raters read the gold, so
 ``determined'' is partly ``a reader of the KB would reach this gold''
 (Section~\ref{sec:lsb-knowledge}); their plan was written before any
 rating was read but committed only with the results, the procedural-load
-plan before. One rater each from two other families, GPT-6.1~sol and
-Gemini~4~Argon, sandboxed, re-rated every item under a plan committed
-first. Their agreement with the Opus raters matches the Opus raters' own
+plan before. Raters from two other families, GPT-6.1~sol and
+Gemini~4~Argon, re-rated every item under a plan committed
+first. Their agreement with the Opus raters matches the Opus pair's own
 on DABStep ($\kappa$ 0.84 to 0.97) and is lower on determinacy (0.64 to
 0.75, against 0.79); every significant subset result holds on their
 subsets but one on Gemini's, \mQwen{}'s lookup step on the rule-matching
 tasks, which keeps its sign
-(\appref{app:cross-family}). No human has checked any rater.
+(\appref{app:cross-family}). A human rater, a non-author blind to the
+labels, matched the Opus pair on 14 of 16 sampled determinacy tasks
+(unregistered); none rated load.
 
 \ifextended
 \paragraph{Ceilings and the scale regime.} The constructed questions sit at
@@ -87,7 +89,7 @@ arms of the officially graded pair.
 official DABStep scorer marks \mQwen{}'s answer wrong when it follows its
 working, hence the end-to-end view, and it ignores a number's sign;
 enforcing the sign, or not stripping \texttt{DISTINCT} on LiveSQLBench,
-changes no prediction's outcome.
+changes no outcome.
 \fi
 
 \paragraph{Dependence, variance and multiplicity.}\label{sec:power} Tasks
@@ -120,9 +122,9 @@ benchmarks' schemas fit in a context window; where they do not, retrieval
 is needed and the delivery result may not
 transfer~\cite{death-schema-linking,spider2}. No arm retrieves from the
 original documentation. The two-fact attribution and the delivery
-experiments ran on \mLuna{} and \mQwen{} only; \mSol{} was given only the
-first fact. Every arm writes SQL, so what an executable semantic layer's
-pre-computed metrics add is not measured.
+experiments ran on \mLuna{} and \mQwen{} only; \mSol{} got only the
+first fact. Every arm writes SQL, so an executable semantic
+layer's precomputed metrics are untested.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report
 where it does not help: its tools without knowledge cost \mSol{}
