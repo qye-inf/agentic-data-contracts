@@ -2384,6 +2384,52 @@ Fixed before computing, how the outcomes read:
 - No multiplicity correction; the four tests are read one by one, and the
   paper reports all four.
 
+**Results (2026-11-23, `analysis/disagreement.py` at `e6d2130`).** All four
+predictions hold.
+
+| | DABStep, luna | DABStep, Qwen | LiveSQLBench, luna | LiveSQLBench, Qwen |
+|---|---:|---:|---:|---:|
+| tasks | 401 | 401 | 270 | 270 |
+| target tasks | 65 | 105 | 132 | 132 |
+| flagged | 39% | 37% | 46% | 41% |
+| recall | 77% | 88% | 64% | 58% |
+| precision | 32% | 62% | 69% | 70% |
+| base rate | 16% | 26% | 49% | 49% |
+| reference, with gold answers | 41% | 62% | 69% | 67% |
+| Fisher p, one-sided | 1e-11 | 2.5e-36 | 8.6e-10 | 6.4e-09 |
+| prediction | (58) holds | (58Q) holds | (59) holds | (59Q) holds |
+| usable locator, as fixed | no | yes | no | no |
+| wrong three times, one repeated value: target | 15 of 40 | 13 of 94 | 38 of 108 | 40 of 104 |
+| the same, other tasks | 42 of 76 | 39 of 58 | 25 of 48 | 29 of 51 |
+
+- **Flagged tasks are enriched in the target on both benchmarks and both
+  models.** On DABStep, three repeats that do not agree catch 77% and 88% of
+  the tasks the summing note fixes, among 39% and 37% of all tasks.
+- **Against the bar fixed in advance, only Qwen on DABStep is a usable
+  locator.** gpt-6-luna on DABStep misses it narrowly: its precision, 50 of 156
+  flagged tasks, is 1.98 times the base rate where the bar is twice. On LiveSQLBench the bar
+  could not be met: with a base rate of 49%, twice the base rate is 98%.
+  That is a defect of the bar as written, seen only after the run, and the
+  verdict stands as registered.
+- **Disagreement is about as precise as choosing failures with gold
+  answers.** Its precision against the reference is 62% against 62% (Qwen,
+  DABStep), 69% against 69% and 70% against 67% (LiveSQLBench), and 32%
+  against 41% (luna, DABStep).
+- **With no gold in the target either:** flagged tasks hold 42 of the 45
+  total-fee tasks on gpt-6-luna and 44 on Qwen (recall 93% and 98%;
+  precision 27% and 30% against a base rate of 11%).
+- **A missing fact mostly makes the answers scatter.** Among tasks wrong in
+  all three repeats, the target tasks give one repeated value in 38%, 14%,
+  35% and 38% of cases, the other tasks in 55%, 67%, 52% and 57%. By the
+  reading fixed in advance (a repeated value in at least half), a missing
+  fact does not mostly produce a repeatable wrong answer; it does so in a
+  minority of tasks, and those are the ones agreement between repeats
+  cannot see.
+- Limits: a task right in every repeat cannot be flagged, so part of the
+  enrichment is that target tasks are wrong more often; flagging says where
+  to look, and a person still has to read the flagged tasks to find the
+  fact. One benchmark's one convention, and one set of model labels.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
