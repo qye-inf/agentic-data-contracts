@@ -25,6 +25,7 @@ Run:  uv run python analysis/export_ratings.py
 from __future__ import annotations
 
 import csv
+import difflib
 import json
 import os
 import shutil
@@ -80,9 +81,14 @@ def export_determinacy(src: Path, dst: Path) -> None:
 
 
 def _clarity(text: str) -> str:
-    """A hand-typed label, forgiving case, spaces and a misspelt ending."""
+    """A hand-typed label, forgiving case, spaces and a slip of the hand:
+    the one label it is close to, not merely one that starts alike."""
     word = text.strip().lower()
-    hits = [name for name in CLARITY if word and name[:3] == word[:3]]
+    hits = [
+        name
+        for name in CLARITY
+        if difflib.SequenceMatcher(None, word, name).ratio() >= 0.8
+    ]
     if len(hits) != 1:
         raise ValueError(f"not a kb_clarity label: {text!r}")
     return hits[0]

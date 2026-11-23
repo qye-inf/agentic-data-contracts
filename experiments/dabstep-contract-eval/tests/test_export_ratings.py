@@ -185,3 +185,13 @@ def test_the_human_export_rejects_a_sheet_that_would_lose_or_replace_a_rating(tm
         )
         with pytest.raises(ValueError):
             ex.export_human(src, tmp_path / "dst")
+
+
+def test_a_typed_label_must_be_close_to_one_label_not_share_a_prefix():
+    import pytest
+
+    assert ex._clarity("ambiguos") == "ambiguous"
+    assert ex._clarity(" Misleading ") == "misleading"
+    for text in ("missing", "clearly ambiguous", "abs", ""):
+        with pytest.raises(ValueError):
+            ex._clarity(text)

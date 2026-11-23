@@ -31,7 +31,7 @@ least twice the base rate.
 LiveSQLBench needs the private databases (`$LSB_PRIVATE`, default
 ~/data/livesqlbench) to re-run the stored SQL. Prints aggregates only.
 
-Run:  uv run python analysis/disagreement.py [--skip-lsb]
+Run:  uv run python analysis/disagreement.py [--skip-lsb] [--empty-agrees]
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dce.benchmarks import lsb_grade  # noqa: E402
 from dce.grade import final_paragraph, score  # noqa: E402
-from dce.stats import _as_e2e, _graded, load  # noqa: E402
+from dce.stats import ANSWER_VERDICTS, _as_e2e, _graded, load  # noqa: E402
 
 REPEATS = (1, 2, 3)
 RUNS = len(REPEATS)
@@ -79,13 +79,18 @@ def flagged(vals: Iterable[object], agree: Agree) -> bool:
 def values(
     repeats: Iterable[list[dict]], arm: str, value: Callable[[dict], object]
 ) -> dict[str, list]:
-    """task -> its value in each repeat (None where the run is missing)."""
+    """task -> its value in each repeat. None where the run is missing or
+    ended at an error or the turn limit: such a run gave no answer, whatever
+    text its row carries."""
     repeats = list(repeats)
     out: dict[str, list] = {}
     for i, rows in enumerate(repeats):
         for r in rows:
             if r["arm"] == arm:
-                out.setdefault(str(r["task_id"]), [None] * len(repeats))[i] = value(r)
+                answered = r.get("verdict") in ANSWER_VERDICTS
+                out.setdefault(str(r["task_id"]), [None] * len(repeats))[i] = (
+                    value(r) if answered else None
+                )
     return out
 
 
@@ -289,8 +294,14 @@ def lsb_value(row: dict, db_path: Path) -> list[tuple] | None:
         con.close()
 
 
-def lsb_agree(*, ordered: bool) -> Agree:
+def lsb_agree(*, ordered: bool, empty_agrees: bool = False) -> Agree:
+    """The grader's table match, either way round. It never accepts an empty
+    table, so two empty results do not agree; `empty_agrees` lets them, for
+    the sensitivity reading only."""
+
     def agree(a, b) -> bool:
+        if empty_agrees and a == [] and b == []:
+            return True
         if not a or not b:
             return False
         left, right = [tuple(r) for r in a], [tuple(r) for r in b]
@@ -301,7 +312,13 @@ def lsb_agree(*, ordered: bool) -> Agree:
     return agree
 
 
-def report_lsb(results: Path, *, group: Mapping[str, str], db_dir: Path) -> None:
+def report_lsb(
+    results: Path,
+    *,
+    group: Mapping[str, str],
+    db_dir: Path,
+    empty_agrees: bool = False,
+) -> None:
     for label, (model, pattern) in LSB.items():
         got = _repeats(results, pattern, e2e=False)
         if got is None:
@@ -322,7 +339,10 @@ def report_lsb(results: Path, *, group: Mapping[str, str], db_dir: Path) -> None
         vals = values(
             got, LSB_ARM, lambda r: lsb_value(r, db_dir / f"{r['db']}.duckdb")
         )
-        agree = {t: lsb_agree(ordered=bool(meta[t]["order"])) for t in vals}
+        agree = {
+            t: lsb_agree(ordered=bool(meta[t]["order"]), empty_agrees=empty_agrees)
+            for t in vals
+        }
         tasks = {t for t in vals if group.get(t) in ("determined", "undetermined")}
         target = {t for t in tasks if group[t] == "undetermined"}
         right = right_counts(got, LSB_ARM)
@@ -364,7 +384,12 @@ def main() -> None:
 
     first, second = kb.all_ratings()
     group = {t: kb.consensus(first[t], second[t]) for t in first if t in second}
-    report_lsb(ROOT / "results/livesqlbench", group=group, db_dir=PRIVATE / "duckdb")
+    report_lsb(
+        ROOT / "results/livesqlbench",
+        group=group,
+        db_dir=PRIVATE / "duckdb",
+        empty_agrees="--empty-agrees" in sys.argv[1:],
+    )
 
 
 if __name__ == "__main__":

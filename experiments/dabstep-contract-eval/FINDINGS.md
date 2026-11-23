@@ -2314,8 +2314,8 @@ earlier `manual_resolved` run cost $11.40 a repeat). The job's
 not a forecast.
 
 **Amendment, 2026-11-23, while the job was running and before any result
-row was read.** A code review of `analysis/sol_notes.py` by a model of
-another family, given the script, its tests and this plan and no rows,
+row was read.** A code review of `analysis/sol_notes.py` by two models of
+other families, given the script, its tests and this plan and no rows,
 found cases the plan did not settle. They are settled here, and the script
 changed to match, before the results are opened:
 - *Incomplete rows.* Nothing is reported unless every repeat holds each of
@@ -2473,7 +2473,17 @@ predictions hold.
   no value, each a SQL error of the kind the grader itself grades wrong.
   The script now stops at an incomplete roster, counts as "no value" only
   the failures the grader counts, and prints a dash where a share has no
-  denominator. None of this changes a number.
+  denominator. A run that ended at an error or the turn limit now has no
+  value whatever text its row carries, as the plan says (three Qwen DABStep
+  rows carried an error message). None of this changes a number.
+- **Empty results, a sensitivity reading (2026-11-23).** The benchmark's
+  matcher never accepts an empty table, so by the registered rule two runs
+  that both return no rows do not agree. On gpt-6-luna three open tasks
+  return an empty table in all three repeats and are flagged for that
+  reason alone; Qwen has no such task. Letting two empty tables agree
+  (`--empty-agrees`) gives gpt-6-luna: flagged 44%, recall 62%, precision
+  68%, p = 8.1e-09, and 41 of 108 target tasks with one repeated value;
+  Qwen is unchanged. The registered figures stay in the table.
 - **A replay that was not repeatable, corrected (2026-11-23).** Rerunning
   the script moved the Qwen LiveSQLBench column by one task. The cause is
   the replay, not the runs: where a result must come back in order and the

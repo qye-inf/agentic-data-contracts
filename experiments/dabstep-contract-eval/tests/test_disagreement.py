@@ -43,12 +43,12 @@ def test_the_dabstep_value_is_the_final_paragraph():
 
 def test_values_are_kept_per_repeat_and_a_missing_run_is_none():
     r1 = [
-        {"task_id": 1, "arm": "a", "answer": "5"},
-        {"task_id": 2, "arm": "a", "answer": "6"},
+        {"task_id": 1, "arm": "a", "answer": "5", "verdict": "incorrect"},
+        {"task_id": 2, "arm": "a", "answer": "6", "verdict": "correct"},
     ]
     r2 = [
-        {"task_id": 1, "arm": "a", "answer": "5"},
-        {"task_id": 1, "arm": "b", "answer": "9"},
+        {"task_id": 1, "arm": "a", "answer": "5", "verdict": "incorrect"},
+        {"task_id": 1, "arm": "b", "answer": "9", "verdict": "incorrect"},
     ]
     got = dg.values([r1, r2], "a", dg.dabstep_value)
     assert got == {"1": ["5", "5"], "2": ["6", None]}
@@ -279,3 +279,25 @@ def test_the_replay_runs_on_one_thread_so_tied_rows_come_back_in_one_order(
     db = _db(tmp_path / "shop.duckdb")
     row = {"answer": "```sql\nSELECT current_setting('threads') AS n\n```"}
     assert dg.lsb_value(row, db) == [(1,)]
+
+
+def test_a_run_that_ended_at_an_error_or_the_limit_has_no_value():
+    rows = [
+        {"task_id": "1", "arm": "a", "verdict": "error", "answer": "the call failed"},
+        {"task_id": "2", "arm": "a", "verdict": "hit_limit", "answer": "5"},
+        {"task_id": "3", "arm": "a", "verdict": "incorrect", "answer": "5"},
+    ]
+    assert dg.values([rows], "a", dg.dabstep_value) == {
+        "1": [None],
+        "2": [None],
+        "3": ["5"],
+    }
+
+
+def test_two_empty_tables_agree_only_in_the_sensitivity_reading():
+    assert not dg.lsb_agree(ordered=False)([], [])
+    lenient = dg.lsb_agree(ordered=False, empty_agrees=True)
+    assert lenient([], [])
+    assert not lenient([], [(1,)])
+    assert not lenient(None, [])
+    assert lenient([(1,)], [(1,)])
