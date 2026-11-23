@@ -2430,12 +2430,35 @@ pattern match, which is approximate):
   The contract arm answers with a card scheme in 65 of 75 runs (its fee
   queries group by scheme in 50) and with a wrong ACI in the other 10.
   `manual_summed` answers with an ACI in 52 of 75, the gold's in 33.
-- Reading: on these questions the contract arm does not lack a fact. It
-  has the summing convention and sums over matched pairs. It reuses a
-  definition written for fees as charged where the question asks for
-  fees under a change, and with the manual and the notes the agent builds
-  the hypothetical itself. One model, one run, read after the result;
-  not tested on gpt-6-luna or Qwen 3.8.
+- Reading, revised the same evening after reading the reasoning of all 27
+  steering runs of the contract arm: the contract does not stop the agent
+  from posing the hypothetical. The reasoning weighs "actual fees per
+  scheme" against "hypothetical rerouting" in 15 of 27 runs and settles on
+  the first. What it cites, by a pattern match over the reasoning
+  summaries (a count of mentions, not a causal test):
+  - *Payments that match no rule*, 23 of 27 runs (8 of 27 in
+    `manual_summed`). Under another scheme most payments match no rule
+    (NexPay: 364 of 1,212 in task 2644), and the run calls the
+    hypothetical total "invalid due to incomplete coverage". The summing
+    note says "A transaction that no rule matches adds nothing"; the
+    contract says only "sum only over matched (transaction, rule) pairs".
+  - *A time budget that does not exist*, 21 of 27 runs (6 of 27 in
+    `manual_summed`). Every governed query result carries
+    `"session": {"remaining": {"elapsed_seconds": ...}}`: the library's
+    `remaining()` reports the seconds elapsed under a key named
+    `remaining`, with no limit set. The runs read it as a deadline ("about
+    11 seconds left", "a time budget with 10 remaining"). The plain tools
+    return no such field. This field is in every governed arm of every
+    experiment here.
+  - *The declared definitions*, 7 of 27 runs: "adhere strictly to the
+    governing match predicates without any adaptations", "avoid
+    introducing any fabricated fee metrics", "comparing against existing
+    schemes seems easier". The contract's warning-level rule
+    `use_declared_fee_definitions` asks for that; the validator raised it
+    in none of these runs.
+  Which of the three decides the outcome is not separated; a rerun of the
+  contract arm on these tasks with each changed in turn would. One model,
+  one run, read after the result; not tested on gpt-6-luna or Qwen 3.8.
 
 ### Does disagreement between repeats point to the missing fact? Predictions (58)-(59Q)
 
