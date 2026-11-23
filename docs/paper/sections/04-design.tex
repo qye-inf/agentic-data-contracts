@@ -50,7 +50,9 @@ matched shapes.
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lllL{5.5cm}lL{3.0cm}cr@{}}
+% The extended version's text block is narrower, so its question column is too.
+\ifextended\newcommand{\expqw}{3.9cm}\else\newcommand{\expqw}{5.5cm}\fi
+\begin{tabular}{@{}lllL{\expqw}lL{3.0cm}cr@{}}
 \toprule
 \tabhead{\S} & \tabhead{Experiment} & \tabhead{ID} & \tabhead{Question} & \tabhead{Benchmark, tasks} & \tabhead{Models} & $k$ & \tabhead{Held} \\
 \midrule
@@ -58,7 +60,7 @@ matched shapes.
 \ref{sec:decomposition} & panels & panel & the same, repeated & DABStep, 401 & \mSol{}, \mQwen{} & 3 & --- \\
 \midrule
 \ref{sec:one-fact} & one fact & one fact & does one fact the manual lacks explain the contract's lead? & DABStep, 401 & \mSol{}, \mQwen{}, \mLuna{} & 3 & 2/3 \\
-\ref{sec:second-fact} & second fact & 5b & the second fact, stated in prose & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 3/4 \\
+\ref{sec:second-fact} & second fact & 5b; 5g & the second fact, stated in prose; on the third repeated model & DABStep, 401 & \mLuna{}, \mQwen{}; \mSol{} & 3 & 3/4; 1/1 \\
 \ref{sec:second-fact} & fresh questions & 5f & the second fact on total-fee questions DABStep does not ask & new, 120 & \mLuna{}, \mQwen{} & 3 & 4/4 \\
 \ref{sec:alike} & facts alike & 5c & both facts as notes in the manual and in the contract's YAML & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 1/3 \\
 \ref{sec:tools-add} & YAML or tools & 5 & the contract's YAML in the prompt against its governed tools & DABStep, 401 & \mLuna{}, \mQwen{} & 3 & 4/4 \\
@@ -70,6 +72,7 @@ matched shapes.
 \ref{sec:lsb-knowledge} & LSB compile & LSB 1 & compiled knowledge, delivered three ways & LiveSQLBench, 302 & \mLuna{}, \mQwen{} & 3 & 2+1/5 \\
 \ref{sec:lsb-knowledge} & LSB author & LSB 2 & a stronger compile and a whole-contract author & LiveSQLBench, 55 & \mLuna{} & 3 & 0/3 \\
 \ref{sec:lsb-knowledge} & LSB oracle & LSB 3 & corrections from training golds, tested on held-out tasks & LiveSQLBench, 55 & \mLuna{} & 3 & 1/3 \\
+\ref{sec:disagreement} & disagreement & disagr. & do repeats that disagree point to the tasks a missing fact breaks? & both, 401 + 270 & (existing runs) & --- & 4/4 \\
 \ref{sec:procedures} & load ratings & load & is the gain where the knowledge is procedural? & both, 401 + 302 & (existing runs) & --- & 3/4 \\
 \ref{sec:procedures} & constructed procedures & 4 & a rule-matching procedure and a composite, plain and styled & constructed, 60 & \mLuna{}, \mSol{}; \mQwen{} & 3 & 2/8 \\
 \midrule
@@ -80,10 +83,10 @@ matched shapes.
 \caption{The experiments, in the order the paper reports them. \emph{ID}:
 the label the run commits and the prediction index use; the runs went
 roughly in the order panels, one fact, LSB 1--3, load, 4, 5, 5b, 5c, 4b,
-6, 5d, 5e, 7, 5f. \emph{Held}: registered predictions that held, of those
+6, 5d, 5e, 7, 5f, 5g. \emph{Held}: registered predictions that held, of those
 fixed; ``$a$+$b$/$n$'' is $a$ held and $b$ held in part (LSB 1,
 compiler) or read as equivalent (scale), of $n$; for 7, $n$ counts those
-read. All 80 are listed in \appref{app:predictions}.}
+read. All 85 are listed in \appref{app:predictions}.}
 \label{tab:experiments}
 \end{table*}
 
@@ -244,13 +247,14 @@ limiting and is reported on its 279-task complete-case set (226 hard)
 \label{sec:prereg}
 
 From the one-fact experiment on, every experiment committed its arms,
-endpoints and readings before its sweep, and most fixed numbered
+endpoints and readings before its sweep (before its analysis, for the
+two that reuse existing runs), and most fixed numbered
 predictions; every result row stamps the commit it ran on. One commit,
 LiveSQLBench's P9, came after two repeats' per-arm totals were seen but
 before the statistic it predicts, and says so. The single runs and the
 panels fixed a design but no predictions, so the headline decomposition
-(Section~\ref{sec:decomposition}) has no registered outcome. Of the 80
-predictions, fixed in 19 commits, 29 directional ones held (21 by a
+(Section~\ref{sec:decomposition}) has no registered outcome. Of the 85
+predictions, fixed in 21 commits, 34 directional ones held (26 by a
 significance test, 8 by a count or a point estimate), 7 ties were
 not rejected, 4 one-sided bounds held, one was read as equivalent as its
 commit allowed, 3 held in part, 28 failed and 8 were not read because a
@@ -278,7 +282,7 @@ question shapes (38 over the hard tasks, 25 over the rule-matching ones, of
 very unequal size); fee families, mostly single tasks, are reported beside
 it and are close to task-level. In-text $p$-values are two-sided and quoted no
 smaller than $10^{-10}$. A test fixed before its run carries its number
-in the prediction index, P1 to P80 (\appref{app:predictions}). Any other
+in the prediction index, P1 to P85 (\appref{app:predictions}). Any other
 test is exploratory and is marked \emph{(expl.)}. The index records each registered verdict at its
 registered sidedness, one-sided where a direction was predicted. A
 registered tie holds when the gap is within 5 points and the sign test
@@ -288,7 +292,7 @@ interval lies within $\pm$5 points; a one-sided bound (non-inferiority or
 non-superiority) holds when the 90\% interval's end on the bounded side
 lies inside it. Accuracy is \emph{strict}: a run
 that ends in an error or at the turn limit counts as wrong. Apart from Holm over four predictions of the facts-in-the-contract experiment there is no
-multiplicity correction; Section~\ref{sec:threats} says which results would not survive one.
+multiplicity correction; Section~\ref{sec:threats} says which results would fail one.
 
 \subsection{Grading}
 \label{sec:grading}
@@ -329,7 +333,7 @@ grade that way.
 Within a run everything but the arm is fixed: the row limit (50 rows per
 result), the request and token budgets, the model, its settings and
 endpoint, the tasks, golds and scorer. Arms ran together within each
-repeat, except \armMw{} on \mSol{} and \armMws{} on \mLuna{}, which pair by
-task and repeat. An agent that exhausts its budget is forced to a final
+repeat, except \armMw{} in \mSol{}'s one-fact run and \armMws{} on \mLuna{},
+which pair by task and repeat. An agent that exhausts its budget is forced to a final
 answer, a retry pass reruns transient errors once, and harness defects are
 recorded with the rows they affected (\appref{app:harness}).

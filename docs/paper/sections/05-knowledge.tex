@@ -27,7 +27,7 @@
 tasks of its complete-case set). \armS{} to \armH{} adds the governed tools,
 the retrieval instruction and the rules with every description and SQL
 definition emptied; \armH{} to \armC{} restores them. \mQwen{}'s
-end-to-end row also credits an answer given as its final paragraph
+end-to-end row credits a final-paragraph answer too
 (Section~\ref{sec:grading}).}
 \label{tab:decomposition}
 \end{table}
@@ -74,7 +74,7 @@ $+34$]) and by 22.7 (official) or 23.2 (end-to-end) on \mQwen{}, on the two
 panels. On \mLuna{}, which did not run \armH{} and so is not in
 Table~\ref{tab:decomposition}, it leads by 42.9 (79.6\% against 36.7\%). Both arms hold one domain, so this looks like a delivery
 advantage: the rule one lookup away, against the rule somewhere in a long
-prompt. The rest of this section shows that on \mLuna{} and \mQwen{} it is
+prompt. The rest of this section shows that it is
 mostly two pieces of data semantics the manual omits.
 
 \subsection{The first fact: a wildcard stored as an empty list}
@@ -103,25 +103,25 @@ all values of that field.''}
  & \multicolumn{2}{c}{\mLuna{}} & \multicolumn{2}{c}{\mQwen{}, e2e} & \multicolumn{2}{c}{\mSol{}} \\
 \tabhead{Arm} & RM & all & RM & all & RM & all \\
 \midrule
-\armM{} & 43.6 & 45.3 & 45.1$^\dagger$ & 48.2$^\dagger$ & 68.5 & 65.1 \\
-\armMw{} & 52.6 & 58.8 & 43.4 & 56.7 & 69.3$^\dagger$ & 77.3$^\dagger$ \\
-\armMws{} & 82.4$^\dagger$ & 74.8$^\dagger$ & 86.1 & 80.0 & -- & -- \\
-\armC{} & 82.2 & 81.1 & 79.6 & 67.7 & 79.4 & 81.0 \\
+\armM{} & 43.6 & 45.3 & 45.1$^\dagger$ & 48.2$^\dagger$ & 68.3 & 65.0 \\
+\armMw{} & 52.6 & 58.8 & 43.4 & 56.7 & 69.0 & 77.6 \\
+\armMws{} & 82.4$^\dagger$ & 74.8$^\dagger$ & 86.1 & 80.0 & 89.3 & 88.8 \\
+\armC{} & 82.2 & 81.1 & 79.6 & 67.7 & 78.9 & 81.0 \\
 \bottomrule
 \end{tabular}
 \caption{The manual, the manual with one and with both facts as notes, and
 the contract: accuracy (\%) on the 199 rule-matching tasks (RM) and all 401
 tasks, easy ones included, $k{=}3$. Each column is one co-run block except the cells marked $\dagger$,
 which come from a separate run of the same model. \mQwen{} end-to-end; its
-official view is in the text. \mSol{} was not given the second fact.}
+official view is in the text. \mSol{}'s block is its last run (5g); its
+earlier runs, quoted in the text, are within 0.5 points of it.}
 \label{tab:facts}
 \end{table}
 
 \textbf{The fact fixes which rules match, not how their fees combine.} On \mSol{} it
 recovers 8\% of the manual-to-contract gap on the 199 rule-matching tasks,
-those that match each payment against the table of fee rules (68.5\% to
-69.3\%, against the contract's 79.4\%), and 112\% on the other 202 (expl.:
-the subset was defined after this run). Over all 401 tasks that is 77\% of
+those that match each payment against the table of fee rules\ifextended, and 112\% on the other 202 (expl.:
+the subset was defined after this run)\fi. Over all 401 tasks that is 77\% of
 the gap (90 tasks to 28 over \armM{}; over shapes [0.16, 1.01]), against
 41\% on \mQwen{} in its one-fact run and 38\% on \mLuna{}; the shares' intervals overlap
 widely, so their order across models is not established. On the three
@@ -158,21 +158,21 @@ alone, which played no part in choosing them, it is $+28.6$. Without the
 is $+19.2$ points on \mLuna{} (64 tasks to 4) and $+33.9$ on \mQwen{} (78
 to 4). Without every shape a read task belongs to, 105 remain, held out by
 shape: $+4.1$ (14 to 4) and $+10.8$ (23 to 3). Both are exploratory. The fact acts mostly in the summing shapes. The fresh-questions experiment asks 120 new total-fee questions, their golds computed before any run by
-the contract's compiled views, which reproduce all 45 DABStep total-fee golds.
+the contract's views, which sum as the note says and reproduce all 45 of
+DABStep's.
 End-to-end, \armMws{} leads \armMw{} by 58 and 93 points (\mLuna{},
 \mQwen{}) on new instances of read shapes and by 68 and 92 in four new
-shapes, in every shape: the registered task-level sign tests P64--P67
-hold. \armC{} stays 6 to 9 points ahead of \armMws{} (on \mQwen{}'s official view 1.7
-and 8.3, both intervals spanning zero). One \mQwen{} repeat's summary was seen after the analysis
-was committed and before it ran.
-This extends the claim to new total-fee questions only.
+ones, in every shape: the registered task-level sign tests P64--P67
+hold. \armC{} stays 6 to 9 points ahead of \armMws{} (1.7 and 8.3 on \mQwen{}'s official
+view; both intervals span zero). One \mQwen{} repeat's summary was seen after the analysis
+was committed, before it ran.
+The claim extends to new total-fee questions only.
 
 \textbf{Stated as notes, the two facts recover most of the contract's
-lead on \mLuna{}, and on \mQwen{} all of it end-to-end}
+lead on \mLuna{}, and all of it on \mSol{} and, end-to-end, on \mQwen{}}
 (Table~\ref{tab:facts}). On \mLuna{}'s rule-matching tasks \armMws{}
 reaches 82.4\% against the contract's 82.2\% (separate runs); over all 401
-it recovers 82\% of the lead (74.8\% against 45.3\% and 81.1\%, across
-runs). Run together in the facts-in-the-contract experiment, the two score
+it recovers 82\% of the lead (across runs). Run together in the facts-in-the-contract experiment, the two score
 82.4\% and 81.9\% ($+0.5$, 90\% interval over shapes [$-6.9$, $+8.2$]):
 level in estimate, but too wide for the registered non-inferiority P61,
 which fails; over all 401 tasks of that run the contract leads, 79.9\%
@@ -180,7 +180,24 @@ against 75.4\% (\appref{app:leniency}). On \mQwen{}, in one co-run block, \armMw
 86.1\% against 79.6\% on the rule-matching tasks and 80.0\% against 67.7\%
 over all 401. On the official view the contract keeps a lead on the
 rule-matching tasks, 51.6\% against 45.6\%, and trails over all 401,
-51.0\% against 54.4\%.
+51.0\% against 54.4\%. On \mSol{}, the four arms run together, the
+second note lifts \armMw{} by 20.3 rule-matching points (registered P81;
+75 tasks to 1) and \armMws{} passes the contract by 10.4 (95\% interval
+over shapes [$+0.6$, $+22.0$]; a registered estimate), all of it in four
+counterfactual shapes: the contract is right in 0 of 102 runs,
+\armMws{} in 58 (expl.).
+\ifextended
+On \mSol{}'s hard tasks the second note's lift is 13.7 points and over
+all 401 tasks 11.2 (expl.); scored on the exact answer it is 14.2 on the
+rule-matching tasks, and \armMws{} leads the contract by 5.0 (over
+shapes $p{=}0.09$). The four shapes ask what a merchant would pay after
+moving its fraudulent transactions to another ACI, or which card scheme
+it should steer traffic to; the contract's fee definitions are a
+building block for them and not the answer. On the other 165
+rule-matching tasks the two arms are level, 475 and 471 of 495 runs. No
+transcript of this run was read, so why the contract arm scores zero
+there is open.
+\fi
 
 \subsection{How plainly the facts are stated}
 \label{sec:plain}
@@ -229,8 +246,8 @@ stays inside its domain: on the hard tasks that do not concern fees it
 holds no detectable advantage in any of the four runs
 (\appref{app:domain}).
 \else
-Compiling the contract's own SQL into two views reproduces the gold on all
-176 hard tasks whose shape they cover; the four single runs miss 5.1 to
-39.2 points of those, less as capability grows. This is a coverage
+Compiling the contract's SQL into two views reproduces the gold on all
+176 hard tasks whose shape they cover; the single runs miss 5.1 to
+39.2 points there, less with capability. It is a coverage
 diagnostic, not a test of executable layers (\appref{app:buckets}).
 \fi

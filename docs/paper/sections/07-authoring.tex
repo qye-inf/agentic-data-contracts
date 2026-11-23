@@ -1,11 +1,10 @@
 \section{Where the Facts Came From}
 \label{sec:authoring}
 
-Two facts decided the DABStep result, so the practical question is how
-such facts are found. One came from checking documentation against the
-data, the other from reading failures. This section measures what each
-route finds, for the three ways to author a contract of
-Section~\ref{sec:authoring-paths}.
+Two facts decided the DABStep result. One came from checking
+documentation against the data, the other from reading failures. This
+section measures what each route finds, for the three ways to author a
+contract (Section~\ref{sec:authoring-paths}).
 
 \subsection{Data inspection grounds encodings}
 \label{sec:compiled}
@@ -121,9 +120,9 @@ quantity.
 
 \ifextended\else
 On 55 tasks of three databases, on \mLuna{}, neither a stronger compile
-nor an author that explored the data helped detectably over the first
+nor a data-exploring author detectably beat the first
 compile; corrections
-written from half the tasks' golds lift those tasks by about 21 points
+written from half the tasks' golds lift those by about 21 points
 but not detectably the other half~\cite{extended}.
 \fi
 \ifextended
@@ -157,8 +156,9 @@ flagged tasks are enriched in the tasks the summing note fixes, as
 registered (P82, P83). With \armMw{}, flagging marks 39\% of DABStep's
 tasks on \mLuna{} and 37\% on \mQwen{} and catches 77\% and 88\% of those
 the note fixes, at a precision of 32\% and 62\%; choosing failures with
-the golds gives 41\% and 62\%. Of the 45 total-fee tasks, a target that
-uses no gold, it catches 42 and 44. On LiveSQLBench the flagged tasks are
+the golds gives 41\% and 62\%. On \mSol{}, added later and outside the
+predictions, it marks 22\% and catches 71\%, at a precision of 39\%. Of the 45 total-fee tasks, a target that
+uses no gold, it catches 42 and 44 (\mSol{}: 28). On LiveSQLBench the flagged tasks are
 enriched in those the KB leaves open (P84, P85): 69\% and 71\% of them are
 open, against a base rate of 49\% and 69\% and 67\% with the golds.
 \textbf{A missing fact makes the answers scatter}: among tasks wrong in
@@ -167,7 +167,8 @@ all three repeats, those missing the fact give one repeated value in 14 to
 locator, half the target at twice the base rate, is met on \mQwen{}'s
 DABStep runs only: \mLuna{} misses it at 1.98 times, and at
 LiveSQLBench's base rate it is out of reach. Flagging says where to read,
-not what is missing, and no task right in every repeat was flagged.
+not what is missing, and no task right in every repeat was flagged
+(\appref{app:disagreement}).
 
 \subsection{Complete prose carries a procedure}
 \label{sec:procedures}
