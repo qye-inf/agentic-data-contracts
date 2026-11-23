@@ -2403,10 +2403,39 @@ Exploratory, read after the analysis (verdicts only, no transcript):
   questions, for which the contract's fee definitions are a building block
   and not the answer (`DERIVED` in `analysis/coverage.py`). With the summing
   convention stated, gpt-6-sol works them out from the manual, and with the
-  contract it does not. Why the contract arm scores zero there on this
-  model is not established; no transcript was read. Over the same shapes
-  without the rule-matching restriction (39 tasks, 117 runs) gpt-6-luna's
-  contract arm was right in 29 runs in experiment 5.
+  contract it does not. Over the same shapes without the rule-matching
+  restriction (39 tasks, 117 runs) gpt-6-luna's contract arm was right in
+  29 runs in experiment 5.
+
+Exploratory, transcripts read after the analysis was recorded (2026-11-23;
+the `contract` and `manual_summed` runs of the 34 tasks, three repeats:
+five read in full, the rest classified by their SQL and answers with a
+pattern match, which is approximate):
+- *Card-scheme steering, 9 tasks, 27 runs an arm.* The gold prices all of
+  the merchant's payments under each scheme's rules and takes the
+  cheapest. The contract arm copies the contract's matching predicate as
+  written. That predicate ties a fee rule to the payment's own card
+  scheme, so the query totals what each scheme charged on the payments
+  that already used it. The last fee query has that form in 21 of 27 runs
+  (26 of 27 ran one), and the answer names the gold's scheme in 18 of 27
+  with a fee about a third of the gold's (task 2644: `NexPay:108.50`
+  against `NexPay:347.81`); none gives the gold's fee. The runs say why:
+  "adhere strictly to the governing match predicates without any
+  adaptations"; "the theoretical costs are invalid due to incomplete
+  coverage, I should focus on the observed scheme cost". `manual_summed`
+  writes its own matching, applies each scheme's rules to every payment
+  and is right in 25 of 27.
+- *Moving fraud to another ACI, 25 tasks, 75 runs an arm.* The task's
+  answer guideline asks for an ACI in the format `{card_scheme}:{fee}`.
+  The contract arm answers with a card scheme in 65 of 75 runs (its fee
+  queries group by scheme in 50) and with a wrong ACI in the other 10.
+  `manual_summed` answers with an ACI in 52 of 75, the gold's in 33.
+- Reading: on these questions the contract arm does not lack a fact. It
+  has the summing convention and sums over matched pairs. It reuses a
+  definition written for fees as charged where the question asks for
+  fees under a change, and with the manual and the notes the agent builds
+  the hypothetical itself. One model, one run, read after the result;
+  not tested on gpt-6-luna or Qwen 3.8.
 
 ### Does disagreement between repeats point to the missing fact? Predictions (58)-(59Q)
 

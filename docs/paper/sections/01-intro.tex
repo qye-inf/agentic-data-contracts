@@ -43,7 +43,8 @@ documentation~\cite{bird,kaggledbqa,sequeda-kg} and compared long context
 with retrieval for the same
 material~\cite{chung-long-context,death-schema-linking,rag-or-long-context}
 (Section~\ref{sec:prior}). None removes the knowledge while holding its
-delivery fixed, or holds the knowledge equal while varying its delivery,
+delivery fixed, and the same-material comparisons do not ask whether a
+layer and its baseline state the same things,
 so none can tell a delivery effect from knowledge one layer states and the
 other omits.
 
@@ -115,7 +116,7 @@ of it on GPT-6 sol, and all of it on Qwen~3.8 \emph{end-to-end}
 (crediting an answer given as a last paragraph). The second, found by reading 34 failures, lifts accuracy
 by 19 and 34 points on tasks whose transcripts were not read, by 4 and 11
 on \emph{question shapes} (templates) no one read (both exploratory), and
-by 58 and 93 points on 120 new total-fee questions (registered).
+by 58 to 93 points on 120 new total-fee questions (registered).
 
 \textbf{With the facts worded alike, delivery adds little}
 (Section~\ref{sec:delivery}). The original contract held both facts, yet
@@ -127,7 +128,8 @@ significant on luna only), and looking the facts up trailed pasting in
 point estimate, by 2.5 and 5.9 points. Qwen's lookup lead of 7.0 points
 under the original wording became that deficit in the same run
 (exploratory). Registered bounds rule out a lookup lead of 5 points or
-more, and every losing lookup run had fetched both facts; DABStep's
+more, and on the tasks lookup lost, every wrong lookup run had fetched
+both facts; DABStep's
 official scorer, which also grades answer format, still puts lookup ahead
 on Qwen in point estimate.
 
@@ -141,8 +143,7 @@ summing note fixes, and on LiveSQLBench, whose documentation leaves the
 reference answer open on 132 of 302 tasks by gold-aware model raters,
 flagged tasks are open as often as failures chosen with the golds.
 
-\textbf{What lookup still buys} (Section~\ref{sec:buys}). At four times a
-database's size it is 1.7 to 2.4 times cheaper than the pasted YAML on the
+\textbf{What lookup still buys} (Section~\ref{sec:buys}). With four databases' contracts it is 1.7 to 2.4 times cheaper than the pasted YAML on the
 GPT models, it fits where the YAML does not, and it logs what each answer
 consulted.
 
@@ -168,5 +169,5 @@ control and a held-out lift registered on new questions. (2)~A
 knowledge-equal protocol: the hollow control, facts as identical notes,
 and the same knowledge pasted or looked up. (3)~Benchmark properties: what
 DABStep's manual and LiveSQLBench's KB leave open, and a signal that
-locates it without reference answers. (4)~The harness, contracts, result
-rows, predictions and transcripts.
+points to the affected tasks without reference answers. (4)~The harness, contracts, result
+rows, predictions and, except for LiveSQLBench's own tasks, transcripts.

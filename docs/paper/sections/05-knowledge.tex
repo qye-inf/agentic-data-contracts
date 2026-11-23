@@ -125,8 +125,8 @@ the subset was defined after this run)\fi. Over all 401 tasks that is 77\% of
 the gap (90 tasks to 28 over \armM{}; over shapes [0.16, 1.01]), against
 41\% on \mQwen{} in its one-fact run and 38\% on \mLuna{}; the shares' intervals overlap
 widely, so their order across models is not established. On the three
-families that need only the right set of fee rules \armMw{} reaches the
-contract (180 of 180 task-runs, against 42 for \armM{}); on the three
+families that need only the right fee rules \armMw{} reaches the
+contract (180 of 180 runs, against \armM{}'s 42); on the three
 total-fee families it does nothing.
 
 \subsection{The second fact: matching fees add up}
@@ -183,9 +183,12 @@ rule-matching tasks, 51.6\% against 45.6\%, and trails over all 401,
 51.0\% against 54.4\%. On \mSol{}, the four arms run together, the
 second note lifts \armMw{} by 20.3 rule-matching points (registered P81;
 75 tasks to 1) and \armMws{} passes the contract by 10.4 (95\% interval
-over shapes [$+0.6$, $+22.0$]; a registered estimate), all of it in four
-counterfactual shapes: the contract is right in 0 of 102 runs,
-\armMws{} in 58 (expl.).
+over shapes [$+0.6$, $+22.0$]; a registered estimate). Nearly all of
+that lead is in four counterfactual shapes, which ask what card scheme
+or ACI would cost a merchant least: the contract is right in 0 of 102
+runs, \armMws{} in 58. In its transcripts the contract arm reuses the
+contract's matching predicate as written, pricing each scheme's
+payments as they ran, or names a scheme where an ACI is asked (expl.).
 \ifextended
 On \mSol{}'s hard tasks the second note's lift is 13.7 points and over
 all 401 tasks 11.2 (expl.); scored on the exact answer it is 14.2 on the
@@ -194,9 +197,25 @@ shapes $p{=}0.09$). The four shapes ask what a merchant would pay after
 moving its fraudulent transactions to another ACI, or which card scheme
 it should steer traffic to; the contract's fee definitions are a
 building block for them and not the answer. On the other 165
-rule-matching tasks the two arms are level, 475 and 471 of 495 runs. No
-transcript of this run was read, so why the contract arm scores zero
-there is open.
+rule-matching tasks the two arms are level, 475 and 471 of 495 runs.
+We read the two arms' transcripts on the 34 tasks after the analysis
+was recorded, five in full and the rest by a pattern match over their
+SQL and answers. On the nine steering tasks the gold prices all of a
+merchant's payments under each scheme's rules. The contract's matching
+predicate ties a fee rule to the payment's own scheme, and the contract
+arm keeps it: its last fee query has that form in 21 of 27 runs, so it
+totals what each scheme charged on the payments that already used it.
+It names the gold's scheme in 18 of 27 runs, never with the gold's fee
+(for one task 108.50 against 347.81). One run says it will ``adhere
+strictly to the governing match predicates without any adaptations''.
+\armMws{} writes its own matching, applies each scheme's rules to every
+payment and is right in 25 of 27. On the 25 ACI tasks, whose answer
+guideline asks for an ACI in the format \texttt{\{card\_scheme\}:\{fee\}},
+the contract arm answers with a card scheme in 65 of 75 runs and
+\armMws{} with an ACI in 52, the gold's in 33. So the contract arm does
+not lack a fact here: it sums over matched pairs, and it reuses a
+definition written for fees as charged where the question asks for fees
+under a change. This is one model's one run, read after the result.
 \fi
 
 \subsection{How plainly the facts are stated}
