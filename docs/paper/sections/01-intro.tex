@@ -43,10 +43,9 @@ documentation~\cite{bird,kaggledbqa,sequeda-kg} and compared long context
 with retrieval for the same
 material~\cite{chung-long-context,death-schema-linking,rag-or-long-context}
 (Section~\ref{sec:prior}). None removes the knowledge while holding its
-delivery fixed, and the same-material comparisons do not ask whether a
-layer and its baseline state the same things,
-so none can tell a delivery effect from knowledge one layer states and the
-other omits.
+delivery fixed, and the same-material comparisons do not check that a layer and its
+baseline say the same things, so none separates a delivery effect from
+knowledge only one of them states.
 
 \subsection*{What we did, and what we found}
 
@@ -59,7 +58,7 @@ three manipulations; on questions we constructed over three
 LiveSQLBench~\cite{livesqlbench} databases, the added facts and the two
 routes; on LiveSQLBench's own tasks, the routes. We ran seven models, three of them
 repeated three times, and fixed 85 predictions in commits before
-their runs, with the exceptions Section~\ref{sec:prereg} lists; 45 held and 28 failed. The study attributes what the first two
+their runs, with the exceptions Section~\ref{sec:prereg} lists; 45 held, 26 of them by a directional significance test, and 28 failed. The study attributes what the first two
 parts of a layer do and compares two routes for the same content. It does
 not rank a contract against retrieval over the original documentation,
 which no arm runs, and gives the third part, pre-computed views, only a
@@ -81,6 +80,8 @@ coverage diagnostic.
 \addplot[mark=*, black] coordinates {(1,43.6) (2,52.6) (3,82.4)};
 \addplot[mark=square*, black, dashed] coordinates {(1,45.1) (2,43.4) (3,86.1)};
 \addplot[mark=triangle*, gray] coordinates {(1,68.3) (2,69.0) (3,89.3)};
+\node[font=\tiny, anchor=north, inner sep=2.5pt] at (axis cs:3,82.4) {$\dagger$};
+\node[font=\tiny, anchor=south, inner sep=2.5pt] at (axis cs:1,45.1) {$\dagger$};
 \addplot[only marks, mark=o, black] coordinates {(3.88,82.2)};
 \addplot[only marks, mark=square, black] coordinates {(4,79.6)};
 \addplot[only marks, mark=triangle, gray] coordinates {(4.12,78.9)};
@@ -89,8 +90,8 @@ coverage diagnostic.
 \end{tikzpicture}
 \caption{Two notes added to DABStep's manual against the whole contract,
 on the 199 rule-matching tasks, $k{=}3$ (Table~\ref{tab:facts} gives the
-runs behind each point). Hollow marks: the contract. \mQwen{} is scored
-end-to-end; on its official view the contract stays ahead.}
+runs behind each point). Hollow marks: the contract. $\dagger$: a separate run. \mQwen{} is scored end-to-end; on its official view the contract
+stays ahead.}
 \label{fig:reveal}
 \end{figure}
 
@@ -111,9 +112,10 @@ $+0.2$ on the two run three times.
 Figure~\ref{fig:reveal}). The manual says a null fee field means ``all'';
 the data stores that as an empty list. And when several fee rules match
 one payment their fees add up, which the manual never says. Stated as
-notes in the manual, the two recover most of the lead on GPT-6 luna, all
-of it on GPT-6 sol, and all of it on Qwen~3.8 \emph{end-to-end}
-(crediting an answer given as a last paragraph). The second, found by reading 34 failures, lifts accuracy
+notes in the manual, the two recover most of the lead on GPT-6 luna. On GPT-6 sol the noted
+manual passes the contract by 10 rule-matching points, and on Qwen~3.8 by
+6.5 \emph{end-to-end} (crediting an answer given as a last paragraph),
+both in point estimate. The second, found by reading 34 failures, lifts accuracy
 by 19 and 34 points on tasks whose transcripts were not read, by 4 and 11
 on \emph{question shapes} (templates) no one read (both exploratory), and
 by 58 to 93 points on 120 new total-fee questions (registered).
@@ -122,10 +124,8 @@ by 58 to 93 points on 120 new total-fee questions (registered).
 (Section~\ref{sec:delivery}). The original contract held both facts, yet
 on Qwen the noted manual beat it pasted as YAML by 16.6 points: how
 plainly a fact is stated matters. With the contract edited to the notes'
-words, its pasted YAML leads the noted manual on the rule-matching tasks
-by 6.5 points on luna and 4.9 on Qwen (exploratory; over question shapes
-significant on luna only), and looking the facts up trailed pasting in
-point estimate, by 2.5 and 5.9 points. Qwen's lookup lead of 7.0 points
+words, looking the facts up trailed pasting it in point estimate, by 2.5
+points on luna and 5.9 on Qwen. Qwen's lookup lead of 7.0 points
 under the original wording became that deficit in the same run
 (exploratory). Registered bounds rule out a lookup lead of 5 points or
 more, and on the tasks lookup lost, every wrong lookup run had fetched
@@ -141,7 +141,9 @@ reference answers, the agent's disagreement with itself points to the
 gap: three repeats that do not agree catch 77 and 88\% of the tasks the
 summing note fixes, and on LiveSQLBench, whose documentation leaves the
 reference answer open on 132 of 302 tasks by gold-aware model raters,
-flagged tasks are open as often as failures chosen with the golds.
+flagged tasks are open as often as failures chosen with the golds. Our
+preset bar for a usable locator was met in one of the four registered
+analyses.
 
 \textbf{What lookup still buys} (Section~\ref{sec:buys}). With four databases' contracts it is 1.7 to 2.4 times cheaper than the pasted YAML on the
 GPT models, it fits where the YAML does not, and it logs what each answer

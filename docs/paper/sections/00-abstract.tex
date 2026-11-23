@@ -9,13 +9,16 @@ leads the benchmark's pasted manual by 20 to 43 such points on the three models
 run three times. On all three, most
 of that lead is two things the manual never states: an empty list that
 means ``all'', which the data shows, and fees that add up when several
-rules match, a convention no data shows. The second, found by reading
+rules match, a convention no data shows. With both stated, the manual
+passes the contract in point estimate on GPT-6 sol and, when an answer in
+a last paragraph is credited, on Qwen~3.8. The second, found by reading
 failures, lifts accuracy on 120 new questions by 58 to 93 points
-(registered). With the facts worded alike in the contract, the delivery
-advantage disappears or reverses: Qwen's 7-point lead for lookup over
+(registered). With the facts worded alike in the contract, on the two models run that
+way (GPT-6 luna, Qwen), the delivery advantage disappears or reverses:
+Qwen's 7-point lead for lookup over
 pasting becomes a 6-point deficit (exploratory), and registered bounds rule
 out a lookup lead of 5 points or more, though DABStep's format-strict
-scorer still favours lookup on Qwen in point estimate. Where documentation
+scorer still favours lookup on Qwen by 7.5 points in point estimate. Where documentation
 is silent, repeated runs disagree, which points to the affected tasks without
 reference answers on DABStep and on LiveSQLBench, whose documentation
 leaves the reference answer open on 132 of 302 tasks. What lookup does buy
