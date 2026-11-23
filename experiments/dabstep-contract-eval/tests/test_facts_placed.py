@@ -335,6 +335,11 @@ def test_the_report_runs_end_to_end_on_synthetic_files(tmp_path: Path, capsys):
     assert "Holm" in out
     assert "drift" in out
     assert "rule-matching" in out and "all" in out
+    # every view's accuracy is printed, the end-to-end one first
+    assert "accuracy, end-to-end strict" in out
+    assert "accuracy, official strict" in out
+    first, second = "accuracy, end-to-end strict", "accuracy, official strict"
+    assert out.index(first) < out.index(second)
 
 
 def test_the_report_says_when_there_are_no_results_yet(tmp_path: Path, capsys):

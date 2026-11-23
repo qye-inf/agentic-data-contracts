@@ -2430,6 +2430,30 @@ predictions hold.
   to look, and a person still has to read the flagged tasks to find the
   fact. One benchmark's one convention, and one set of model labels.
 
+### Experiment 5e arm by arm, under both scoring views (2026-11-23)
+
+The registered analysis printed each arm's accuracy end-to-end only.
+`analysis/facts_placed.py` now prints it under every view, so `manual_summed`
+can be set beside the contract within one run. Descriptive; no new test.
+Accuracy (%), k=3, the six arms run together.
+
+| arm | luna RM | luna rest | luna all | Qwen e2e RM | rest | all | Qwen official RM | rest | all |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `manual_summed` | 82.4 | 68.5 | 75.4 | 84.8 | 74.8 | 79.7 | 46.4 | 64.7 | 55.6 |
+| `contract_text` | 80.4 | 71.9 | 76.1 | 72.0 | 62.2 | 67.1 | 40.4 | 54.5 | 47.5 |
+| `contract_plain_text` | 88.9 | 73.6 | 81.2 | 89.6 | 69.8 | 79.6 | 51.4 | 62.5 | 57.0 |
+| `contract` | 81.9 | 77.9 | 79.9 | 79.1 | 55.1 | 67.0 | 47.6 | 51.0 | 49.3 |
+| `contract_plain` | 86.4 | 77.7 | 82.0 | 83.8 | 61.7 | 72.7 | 59.0 | 56.9 | 57.9 |
+| `contract_noted` | 85.3 | 77.4 | 81.3 | 87.4 | 76.6 | 82.0 | 57.3 | 64.9 | 61.1 |
+
+- gpt-6-luna's two views are identical. `manual_summed` is level with the
+  governed `contract` on the 199 rule-matching tasks and 9.4 points behind
+  on the other 202, so over all 401 the contract leads by 4.5.
+- On Qwen 3.8 `manual_summed` is ahead of `contract` on every subset
+  end-to-end. On the official view it is 1.2 points behind on the
+  rule-matching tasks and ahead on the rest and over all tasks.
+- This is the co-run comparison the paper's cross-run cells stood in for.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
