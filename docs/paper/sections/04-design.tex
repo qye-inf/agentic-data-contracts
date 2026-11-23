@@ -124,7 +124,7 @@ add arms of their own, defined where they are used.}
 
 Every arm sees the same tasks, database, model, answer-format instruction
 and scorer, and differs in what it knows and how that reaches the agent
-(Table~\ref{tab:arms}, Figure~\ref{fig:ladder}). The \emph{plain tools}
+(Table~\ref{tab:arms}\ifextended, Figure~\ref{fig:ladder}\fi). The \emph{plain tools}
 are three ungoverned ones (\texttt{list\_tables}, \texttt{describe\_table},
 \texttt{execute\_sql}). The \emph{governed tools} are the contract's nine
 (Section~\ref{sec:tools}): lookups that deliver the knowledge, and a
@@ -153,6 +153,7 @@ every compiled metric's SQL. The gaps and scale experiments add arms of
 their own, defined where they are used. Most experiments were designed from
 what the one before found (Table~\ref{tab:experiments}).
 
+\ifextended
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{%
@@ -191,6 +192,7 @@ section that measures it; scale and cost are measured on the constructed
 questions (\S\ref{sec:scale}).}
 \label{fig:ladder}
 \end{figure}
+\fi
 
 \subsection{Models}
 \label{sec:models}
@@ -230,7 +232,7 @@ for \mQwen{}: between any two repeats 12.5 to 14.2\% of its task-arm
 verdicts change (8.3 to 9.7\% on \mSol{}, about 12\% on \mLuna{}), so the
 repeats measure variance on every model. Reasoning effort is
 \texttt{medium} for the GPT models. The four single runs, each pinned to
-one provider endpoint, supply breadth across four more model families
+one provider endpoint, supply breadth across four more models
 (\appref{app:harness})\ifextended\else: \mGLM{} (\texttt{glm-5.3-flash}),
 \mDS{} (\texttt{deepseek-v4-flash}) and \mGPT{} (\texttt{gpt-5.6-sol},
 the generation before \mSol{}) through OpenRouter, and \mSON{} through an

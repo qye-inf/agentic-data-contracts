@@ -6,11 +6,13 @@ tasks governed by a rule-matching procedure, and the only natural one is
 DABStep's fee matching; the constructed questions add three, but they are
 ours, and complete prose carries them at the ceiling. EntSQL, DataSpace and
 BI-Bench give nearly every task its own document, leaving no rules to state
-once~\cite{entsql,dataspace,bi-bench}. DataAgentBench's hints hold for many
+once~\cite{entsql,dataspace,bi-bench}. \ifextended DataAgentBench's hints hold for many
 queries, so we registered a test on 40 of them (\appref{app:dab}), but its
 own hints did not detectably help either model ($-0.5$ and $+8.0$ points,
 $p{=}0.12$), so the predictions resting on them, the route's among them,
-are reported and not read (Section~\ref{sec:prereg}).
+are reported and not read (Section~\ref{sec:prereg}).\else A registered test on DataAgentBench, whose hints hold for many
+queries, could not be read: its own hints did not detectably help either
+model (\appref{app:dab}, Section~\ref{sec:prereg}).\fi
 
 \paragraph{The raters are models.} The gap raters were \mSol{} and
 Opus~5.5; the raters of determinacy and procedural load, the failure
@@ -101,7 +103,8 @@ five with one tied (one-sided $p{=}0.06$); \mQwen{}'s form gain, the one-fact sh
 the Qwen scaffolding step's sign are not established over shapes.
 A near-replicate of \mGLM{}'s contract arm disagreed with the original on
 94 of 401 tasks, so the four single runs are read only through paired
-tests. Apart from Holm over four predictions of the facts-in-the-contract
+tests. \ifextended
+Apart from Holm over four predictions of the facts-in-the-contract
 experiment, no multiplicity correction is applied across the 80. A
 Bonferroni correction over the 57 predictions fixed before the
 facts-in-the-contract experiment keeps every directional one that held by
@@ -116,6 +119,20 @@ $\pm$5 points, \mQwen{}'s tie of \armT{} and \armMws{} (P38) different, and
 the other six inconclusive. Exploratory
 $p$-values between 0.001 and 0.05 would not survive a correction and are
 hypotheses.
+\else
+Apart from Holm over four predictions of the facts-in-the-contract
+experiment, no multiplicity correction is applied. A Bonferroni
+correction over the 57 predictions fixed before that experiment keeps
+every directional one that held by a task-level test except P22,
+marginally, and the gaps experiment's P47 over its five clusters; the
+later token and fresh-question tests survive one over all 80. Over
+shapes (expl.), \mQwen{}'s second-fact lift survives on the 165 unread
+tasks but not on the 105 in unread shapes, nor does its original-wording
+route gain; of the eight DABStep ties one reads equivalent within
+$\pm$5 points, one different and six inconclusive
+(\appref{app:predictions}). Exploratory $p$-values between 0.001 and
+0.05 are hypotheses.
+\fi
 
 \paragraph{Scope.} One harness, ours, runs every arm, and both
 benchmarks' schemas fit in a context window; where they do not, retrieval

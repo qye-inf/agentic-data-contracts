@@ -112,6 +112,7 @@ produced it, to be fixed once for every later answer.
 \subsection{No observed write where the rules were stated}
 \label{sec:governance}
 
+\ifextended
 The contract declares forbidden operations, rendered into the prompt and
 enforced by the tools' static checks. In the four single runs, where every
 submitted statement was read, the arms without the contract's rules
@@ -131,3 +132,16 @@ in 1{,}440 runs without the rules, all \mQwen{}'s, and none in 720 with them.
 The validator never had to block a write, and the arms that state the
 rules also hold the contract's knowledge, so this is an association, not
 enforcement. A read-only role removes the hazard and remains the baseline.
+\else
+The contract declares forbidden operations, rendered into the prompt and
+enforced by the tools' static checks. Every run on DABStep's tasks after
+the four single runs was checked by an integrity test on its own working
+copy of the database: \textbf{no corrupted copy in 48{,}604 runs whose
+prompt stated the forbidden operations, against 51 in 24{,}196 runs whose
+prompt did not}, 45 of them \mQwen{}'s; 7{,}218 of the clean runs pasted
+the rules over plain tools with nothing enforcing them. The harness
+provokes such writes (\appref{app:escalations}), the validator never had
+to block one, and the arms that state the rules also hold the contract's
+knowledge, so this is an association, not enforcement. A read-only role
+removes the hazard and remains the baseline.
+\fi

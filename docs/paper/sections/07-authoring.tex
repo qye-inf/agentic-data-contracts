@@ -1,10 +1,11 @@
-\section{Where the Knowledge Comes From}
+\section{Where the Facts Came From}
 \label{sec:authoring}
 
-If the contract's value is the knowledge it states, its value is its
-author's. This section, secondary to Sections~\ref{sec:knowledge}
-and~\ref{sec:delivery}, asks where that knowledge came from, for the three
-ways to author a contract of Section~\ref{sec:authoring-paths}.
+Two facts decided the DABStep result, so the practical question is how
+such facts are found. One came from checking documentation against the
+data, the other from reading failures. This section measures what each
+route finds, for the three ways to author a contract of
+Section~\ref{sec:authoring-paths}.
 
 \subsection{Data inspection grounds encodings}
 \label{sec:compiled}
@@ -143,10 +144,36 @@ tasks use an entry a correction names; two training golds already used one
 entry differently. The oracle rows are not released.
 \fi
 
+\subsection{Disagreement points to the missing fact}
+\label{sec:disagreement}
+
+The summing rule was found by reading the transcripts of 34 tasks chosen
+with reference answers (Section~\ref{sec:second-fact}), which a team in
+production does not have. A signal that needs none is the agent
+disagreeing with itself: a task is \emph{flagged} when its three repeats
+do not all submit the same value under the benchmark's own scorer. On
+existing runs, under a plan committed before anything was computed,
+flagged tasks are enriched in the tasks the summing note fixes, as
+registered (P82, P83). With \armMw{}, flagging marks 39\% of DABStep's
+tasks on \mLuna{} and 37\% on \mQwen{} and catches 77\% and 88\% of those
+the note fixes, at a precision of 32\% and 62\%; choosing failures with
+the golds gives 41\% and 62\%. Of the 45 total-fee tasks, a target that
+uses no gold, it catches 42 and 44. On LiveSQLBench the flagged tasks are
+enriched in those the KB leaves open (P84, P85): 69\% and 70\% of them are
+open, against a base rate of 49\% and 69\% and 67\% with the golds.
+\textbf{A missing fact makes the answers scatter}: among tasks wrong in
+all three repeats, those missing the fact give one repeated value in 14 to
+38\% of cases, the others in 52 to 67\%. Our preset bar for a usable
+locator, half the target at twice the base rate, is met on \mQwen{}'s
+DABStep runs only: \mLuna{} misses it at 1.98 times, and at
+LiveSQLBench's base rate it cannot be met. Flagging says where to read,
+not what is missing, and a task right in every repeat is never flagged.
+
 \subsection{Complete prose carries a procedure}
 \label{sec:procedures}
 \label{sec:account}
 
+\ifextended
 By two blind model raters' scores of procedural load, the contract's
 gain over \armMw{} on DABStep, pooled over three models, sits on the high-load tasks (119 tasks to 20,
 none on the rest; P19), also outside the fee families (P20), and such
@@ -159,3 +186,14 @@ the length. Where the knowledge is complete, prose suffices: every
 knowledge arm, prose or contract, in either style, scores 95.6 to 100\% on
 \mLuna{}, \mSol{} and \mQwen{}. That ceiling means these questions cannot
 rank representations or procedure types.
+\else
+By two blind model raters' scores of procedural load, the contract's
+gain over \armMw{} on DABStep sits on the high-load tasks (119 tasks to
+20, none on the rest; P19); on the LiveSQLBench tasks the KB settles, the
+high-load ones gain nothing (P21 fails). DABStep's high-load tasks are
+mostly one procedure, fee matching, so the constructed questions state
+new procedures completely, and there every knowledge arm, prose or
+contract, scores 95.6 to 100\% on \mLuna{}, \mSol{} and \mQwen{}: where
+the knowledge is complete, prose suffices, and that ceiling cannot rank
+representations (\appref{app:predictions}).
+\fi
