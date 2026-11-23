@@ -2239,6 +2239,80 @@ or neither, over 360 runs: luna 109 / 60 / 173 (18 gave no number); Qwen
 a third of runs; Qwen applies neither convention and mostly runs to the
 turn limit.
 
+### Both notes on gpt-6-sol: predictions (56S)-(57S)
+
+**Registered before any row; results follow when the run is in.**
+
+gpt-6-sol is the one repeated model that never got the second note. Its
+`manual_resolved` scored 69.3% on the rule-matching tasks in a run of its
+own, against the panel's `manual_prompt` 68.5% and `contract` 79.4%: the
+first note recovered 77% of the contract's lead over all tasks and almost
+none of it on these. So the paper's attribution of the lead to two facts
+rests on gpt-6-luna and Qwen 3.8, and its table has an empty column.
+
+Experiment 5g runs four arms together in each repeat, gpt-6-sol, k=3,
+`--retry-pass`, the 401 golded DABStep tasks: `manual_prompt`,
+`manual_resolved`, `manual_summed` and `contract`. Nothing is new in the
+harness: the arms, the two notes (`DATA_NOTE`, `SUM_NOTE`, never reworded)
+and the contract are those of experiments 5 and 5b. 4,812 runs.
+Analysis: `analysis/sol_notes.py`, committed in `0485b35` and tested on
+synthetic rows only.
+
+Inference is the engine registered for experiment 5e (`dce.inference`): the
+task scored as its mean over the three repeats; the task-weighted mean
+difference; a two-sided sign-flip test over the per-shape sums of the 25
+rule-matching shapes; 90% and 95% intervals by inverting the same test. The
+shape bootstrap and the task-level sign test are reported beside and decide
+nothing. Primary view: end-to-end on the 199 rule-matching tasks. The hard
+tasks, all 401, and the official and exact views are reported and are
+exploratory. On gpt-6-sol the official and end-to-end views have so far
+agreed exactly.
+
+- **(56S)** `manual_summed` beats `manual_resolved`: shape-level p < 0.05
+  and a positive estimate. It is the one confirmatory test, so no
+  multiplicity correction applies.
+- **(57S)**, an estimate with no verdict: `manual_summed` - `contract`,
+  with its 90% and 95% intervals.
+- Reported beside, in point estimate: the share of the contract's lead over
+  `manual_prompt` that the first note and both notes recover.
+- **Drift check:** `manual_prompt` and `contract` against the panel
+  (`gpt6-panel-r*`), `manual_resolved` against `gpt6-resolved-r*`, each
+  within 3 points on every subset; a larger drift is reported and that
+  arm's cross-run comparisons are not made.
+
+Fixed before the run, how the outcomes read:
+- (56S) fails: the two-fact attribution is not extended to gpt-6-sol, and
+  the paper says it holds on two of the three repeated models.
+- (56S) holds and both notes recover more than half of the contract's lead
+  on the rule-matching tasks: most of the lead there is the two facts, on
+  this model too.
+- "Level with the contract" is said only if, besides, the 90% interval of
+  (57S) lies within -5 and +5 points. Said in advance: under this engine
+  gpt-6-luna's interval for the same contrast was [-6.9, +8.2], so a
+  repeat of that spread leaves it an estimate, and it is reported as one.
+- (56S) holds and the notes recover half of the lead or less: the second
+  note lifts the manual, and most of gpt-6-sol's lead is something else.
+  That is a result about this model, reported as such.
+- Why the outcome is open: on gpt-6-sol the first note moved the families
+  that need only the right set of rules and left the total-fee families
+  where they were (`total_fees_month` 40 of 60 against the contract's 60).
+  The summing note addresses those families, but its effect on a model
+  that already scores 69% is not known.
+
+Run health: a run that ends at an error or the turn limit counts as wrong;
+`--retry-pass` gives each such unit one more attempt. No result line is
+read before all three repeats are archived: health is checked from the
+job's `==` lines, file sizes and row counts, never from a log tail. No
+transcript is read before the analysis is run and recorded.
+Smoke: `results/exp5g-smoke6.jsonl`, six tasks from the runner's own
+order, four arms, 24 runs, all answered; health only, used in no result,
+and its scores were not read.
+
+Expected cost: $45 to $65 a repeat (the smoke's 24 runs cost $0.94; the
+earlier `manual_resolved` run cost $11.40 a repeat). The job's
+`--max-spend` is an authorisation ceiling sized off the ledger's reserve,
+not a forecast.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
