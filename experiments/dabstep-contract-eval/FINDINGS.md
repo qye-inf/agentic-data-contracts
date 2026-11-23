@@ -2313,6 +2313,33 @@ earlier `manual_resolved` run cost $11.40 a repeat). The job's
 `--max-spend` is an authorisation ceiling sized off the ledger's reserve,
 not a forecast.
 
+**Amendment, 2026-11-23, while the job was running and before any result
+row was read.** A code review of `analysis/sol_notes.py` by a model of
+another family, given the script, its tests and this plan and no rows,
+found cases the plan did not settle. They are settled here, and the script
+changed to match, before the results are opened:
+- *Incomplete rows.* Nothing is reported unless every repeat holds each of
+  the 401 tasks exactly once in each of the four arms, with the 199
+  rule-matching tasks in their 25 shapes. Before, a missing run would have
+  counted as wrong without notice. The drift check likewise skips an
+  earlier run that lacks the arm.
+- *Exactly half.* The shares of the lead are exact fractions of run counts.
+  "More than half" is read exactly, so a share of exactly one half is "half
+  of the lead or less", as the plan says; float accuracies could round it
+  the other way.
+- *No lead.* If the contract does not lead `manual_prompt` on the
+  rule-matching tasks, no share is defined, and the reading is: the second
+  note lifts the manual, and the contract has no lead on these tasks to
+  attribute. The plan had no line for this case.
+- *(56S) fails.* The printed reading now carries the plan's second half,
+  that the attribution holds on two of the three repeated models.
+- *Level within 5.* The engine finds an interval end to 1e-7, from the
+  inside. An end within that distance of the 5-point bound is not counted
+  as inside it.
+
+The contrasts, the test, the primary view and subset, and the readings of
+the cases the plan did name are unchanged.
+
 ### Does disagreement between repeats point to the missing fact? Predictions (58)-(59Q)
 
 **Registered before anything was computed; results follow.**
@@ -2384,23 +2411,24 @@ Fixed before computing, how the outcomes read:
 - No multiplicity correction; the four tests are read one by one, and the
   paper reports all four.
 
-**Results (2026-11-23, `analysis/disagreement.py` at `e6d2130`).** All four
+**Results (2026-11-23, `analysis/disagreement.py` at `e6d2130`; the Qwen
+LiveSQLBench column corrected the same day, see the last bullet).** All four
 predictions hold.
 
 | | DABStep, luna | DABStep, Qwen | LiveSQLBench, luna | LiveSQLBench, Qwen |
 |---|---:|---:|---:|---:|
 | tasks | 401 | 401 | 270 | 270 |
 | target tasks | 65 | 105 | 132 | 132 |
-| flagged | 39% | 37% | 46% | 41% |
+| flagged | 39% | 37% | 46% | 40% |
 | recall | 77% | 88% | 64% | 58% |
-| precision | 32% | 62% | 69% | 70% |
+| precision | 32% | 62% | 69% | 71% |
 | base rate | 16% | 26% | 49% | 49% |
 | reference, with gold answers | 41% | 62% | 69% | 67% |
-| Fisher p, one-sided | 1e-11 | 2.5e-36 | 8.6e-10 | 6.4e-09 |
+| Fisher p, one-sided | 1e-11 | 2.5e-36 | 8.6e-10 | 1.3e-09 |
 | prediction | (58) holds | (58Q) holds | (59) holds | (59Q) holds |
 | usable locator, as fixed | no | yes | no | no |
 | wrong three times, one repeated value: target | 15 of 40 | 13 of 94 | 38 of 108 | 40 of 104 |
-| the same, other tasks | 42 of 76 | 39 of 58 | 25 of 48 | 29 of 51 |
+| the same, other tasks | 42 of 76 | 39 of 58 | 25 of 48 | 31 of 51 |
 
 - **Flagged tasks are enriched in the target on both benchmarks and both
   models.** On DABStep, three repeats that do not agree catch 77% and 88% of
@@ -2408,27 +2436,59 @@ predictions hold.
 - **Against the bar fixed in advance, only Qwen on DABStep is a usable
   locator.** gpt-6-luna on DABStep misses it narrowly: its precision, 50 of 156
   flagged tasks, is 1.98 times the base rate where the bar is twice. On LiveSQLBench the bar
-  could not be met: with a base rate of 49%, twice the base rate is 98%.
-  That is a defect of the bar as written, seen only after the run, and the
-  verdict stands as registered.
+  was out of practical reach: with a base rate of 49%, twice the base rate
+  is 98%, which only a flag set made up almost wholly of target tasks would
+  meet. That is a defect of the bar as written, seen only after the run,
+  and the verdict stands as registered. The two misses differ: gpt-6-luna
+  on DABStep catches most of the target (50 of 65) and misses on precision;
+  on LiveSQLBench recall passes and the precision bar is the one out of
+  reach.
 - **Disagreement is about as precise as choosing failures with gold
   answers.** Its precision against the reference is 62% against 62% (Qwen,
-  DABStep), 69% against 69% and 70% against 67% (LiveSQLBench), and 32%
+  DABStep), 69% against 69% and 71% against 67% (LiveSQLBench), and 32%
   against 41% (luna, DABStep).
 - **With no gold in the target either:** flagged tasks hold 42 of the 45
   total-fee tasks on gpt-6-luna and 44 on Qwen (recall 93% and 98%;
   precision 27% and 30% against a base rate of 11%).
 - **A missing fact mostly makes the answers scatter.** Among tasks wrong in
   all three repeats, the target tasks give one repeated value in 38%, 14%,
-  35% and 38% of cases, the other tasks in 55%, 67%, 52% and 57%. By the
+  35% and 38% of cases, the other tasks in 55%, 67%, 52% and 61%. By the
   reading fixed in advance (a repeated value in at least half), a missing
   fact does not mostly produce a repeatable wrong answer; it does so in a
   minority of tasks, and those are the ones agreement between repeats
   cannot see.
-- Limits: a task right in every repeat cannot be flagged, so part of the
-  enrichment is that target tasks are wrong more often; flagging says where
-  to look, and a person still has to read the flagged tasks to find the
-  fact. One benchmark's one convention, and one set of model labels.
+- Limits: no task right in every repeat was flagged, in any of the four
+  analyses, so part of the enrichment is that target tasks are wrong more
+  often; flagging says where to look, and a person still has to read the
+  flagged tasks to find the fact. One benchmark's one convention, and one
+  set of model labels.
+- **Corrections after a code review (2026-11-23).** The plan says a task
+  right in every repeat cannot be flagged. That does not follow: the
+  scorers match within a tolerance, so three answers can each match the
+  gold while the two outermost do not match each other. It did not happen
+  here (0 such tasks in each of the four analyses). The review also asked
+  what the script does with incomplete rows and with a replay that fails
+  for a reason of its own. Checked on these rows: every task has one run in
+  every repeat (401 and 302 tasks); of 1,812 LiveSQLBench replays, 10 gave
+  no value, each a SQL error of the kind the grader itself grades wrong.
+  The script now stops at an incomplete roster, counts as "no value" only
+  the failures the grader counts, and prints a dash where a share has no
+  denominator. None of this changes a number.
+- **A replay that was not repeatable, corrected (2026-11-23).** Rerunning
+  the script moved the Qwen LiveSQLBench column by one task. The cause is
+  the replay, not the runs: where a result must come back in order and the
+  submitted query sorts with ties or does not sort, the database returns
+  the tied rows in a different order from one replay to the next when it
+  uses several threads, and the ordered comparison then passes or fails by
+  chance (18 Qwen runs in 10 tasks and 4 gpt-6-luna runs in 3 tasks varied
+  between replays; no query came near the time limit). The script now
+  replays on one thread, and two full runs print the same output. On one
+  thread the gpt-6-luna column and both DABStep columns are as first
+  recorded. The Qwen column first read: flagged 41%, precision 70%, p =
+  6.4e-09, other tasks 29 of 51; another multi-threaded replay gave 69%,
+  1.4e-08 and 28 of 51. Two or three settled tasks had been flagged only
+  because the same answer was replayed in two orders. (59Q) holds in every
+  version.
 
 ### Experiment 5e arm by arm, under both scoring views (2026-11-23)
 
@@ -5136,7 +5196,7 @@ One person who is not an author, blind to every label, rated 20 of the 302 tasks
 | the Opus raters with each other, all 20 (by construction) | 16 | 0.60 |
 
 - The human matched all 8 tasks the pair calls settled and 6 of the 8 it calls open, and called the 4 split tasks settled. The exact 95% interval on 14 of 16 is 62% to 98%.
-- Every disagreement runs one way: the human settles 14 of the 20, the Opus raters 11 and 9, GPT 13 and Gemini 9.
+- Against the Opus raters and Gemini every disagreement runs one way: the human settles 14 of the 20, the Opus raters 11 and 9 and Gemini 9, and each of their disagreements is a task the human settles. Against GPT, which settles 13, the five disagreements run three one way and two the other. (Corrected 2026-11-23: this line first said every disagreement ran one way.)
 - This supports the split into settled and open at about the level of agreement between models. It does not pin the count of 132 open tasks: 6 of 8 is a wide interval, and the human's leaning suggests a somewhat lower count.
 - No human has rated the procedural-load labels.
 

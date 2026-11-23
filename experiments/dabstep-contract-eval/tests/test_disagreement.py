@@ -218,3 +218,64 @@ def test_the_livesqlbench_report_runs_on_synthetic_files(tmp_path: Path, capsys)
     assert "recall 100%" in out and "precision 100%" in out
     assert "wrong in all three, target: 0 of 10" in out
     assert "qwen: no files" in out
+
+
+def test_an_unexpected_replay_failure_is_not_turned_into_no_value(
+    tmp_path: Path, monkeypatch
+):
+    db = _db(tmp_path / "shop.duckdb")
+
+    def broken(sqls):
+        raise ValueError("cleaning broke")
+
+    monkeypatch.setattr(dg.lsb_grade, "clean", broken)
+    with pytest.raises(ValueError):
+        dg.lsb_value({"answer": "```sql\nSELECT a FROM t\n```"}, db)
+
+
+def test_precision_and_recall_are_undefined_on_empty_groups():
+    tasks = {str(i) for i in range(10)}
+    none_flagged = dg.locator(set(), {"1", "2"}, tasks)
+    assert none_flagged["precision"] is None
+    assert none_flagged["holds"] is False and none_flagged["usable"] is False
+    no_target = dg.locator({"1", "2"}, set(), tasks)
+    assert no_target["recall"] is None
+    assert no_target["holds"] is False and no_target["usable"] is False
+    assert "precision -" in dg._line("x", none_flagged)
+    assert "recall -" in dg._line("x", no_target)
+
+
+def test_the_reference_is_undefined_when_no_task_is_mostly_wrong():
+    assert dg.reference({"1"}, {"1": 3, "2": 2}, ["1", "2"], 3) is None
+
+
+def test_tasks_without_one_run_in_every_repeat_are_counted():
+    rows = [{"task_id": "1", "arm": "a"}, {"task_id": "2", "arm": "a"}]
+    assert dg.incomplete([rows, rows, rows], "a") == set()
+    assert dg.incomplete([rows, rows[:1], rows], "a") == {"2"}
+    assert dg.incomplete([rows, rows + rows[:1], rows], "a") == {"1"}
+
+
+def test_the_dabstep_report_stops_at_an_incomplete_roster(tmp_path: Path, capsys):
+    for i in (1, 2, 3):
+        tasks = ["1", "2", "3"] if i != 2 else ["1", "2"]
+        for name, arm in (
+            ("exp5-luna-r{}.jsonl", "manual_resolved"),
+            ("exp5b-luna-r{}.jsonl", "manual_summed"),
+        ):
+            (tmp_path / name.format(i)).write_text(
+                "".join(json.dumps(_dab_row(t, arm, "5", "5")) + "\n" for t in tasks),
+                encoding="utf-8",
+            )
+    dg.report_dabstep(tmp_path, total_fee=set())
+    out = capsys.readouterr().out
+    assert "luna: 1 tasks lack one run in every repeat; not reported" in out
+    assert "(58)" not in out
+
+
+def test_the_replay_runs_on_one_thread_so_tied_rows_come_back_in_one_order(
+    tmp_path: Path,
+):
+    db = _db(tmp_path / "shop.duckdb")
+    row = {"answer": "```sql\nSELECT current_setting('threads') AS n\n```"}
+    assert dg.lsb_value(row, db) == [(1,)]

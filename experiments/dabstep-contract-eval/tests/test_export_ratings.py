@@ -165,3 +165,23 @@ def test_the_human_export_rejects_a_label_it_cannot_read(tmp_path):
     _write(src / "clarity-key.json", {"K01": "shop_1"})
     with pytest.raises(ValueError):
         ex.export_human(src, tmp_path / "dst")
+
+
+def test_the_human_export_rejects_a_sheet_that_would_lose_or_replace_a_rating(tmp_path):
+    import pytest
+
+    src = tmp_path / "src"
+    src.mkdir()
+    _write(src / "clarity-key.json", {"K01": "shop_1", "K02": "shop_2"})
+    bad_sheets = (
+        "K01,clear\n",  # a label with no decisive column
+        "K01,,TRUE\n",  # decisive with no label
+        "K09,clear,TRUE\n",  # a rating under an id the key lacks
+        "K01,clear,TRUE\nK01,ambiguous,TRUE\n",  # one task rated twice
+    )
+    for body in bad_sheets:
+        (src / "colleague-answers.csv").write_text(
+            "id,kb_clarity,decisive\n" + body, encoding="utf-8"
+        )
+        with pytest.raises(ValueError):
+            ex.export_human(src, tmp_path / "dst")

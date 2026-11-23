@@ -41,6 +41,14 @@ subset (`manual_prompt` and `contract` against the panel, `manual_resolved`
 against its own run); a larger drift is flagged, and that arm's cross-run
 comparisons are not made.
 
+Amended before any row was read (see FINDINGS, the amendment under this
+experiment's plan): nothing is reported unless every repeat holds each of
+the 401 tasks once in each arm, with 199 rule-matching tasks in 25 shapes;
+the shares are exact fractions of run counts, so exactly half is "half or
+less"; without a positive lead no share is named; an interval end within
+the engine's resolution of the bound is not inside it; and an earlier run
+that lacks an arm gives no drift baseline.
+
 Files (results/): `exp5g-sol-r{1,2,3}.jsonl`. Prints aggregates only; the
 rule-matching ratings are public (`ratings/procedural-load`).
 
@@ -50,7 +58,9 @@ Run:  uv run python analysis/sol_notes.py [--views all]
 from __future__ import annotations
 
 import sys
+from collections import Counter
 from collections.abc import Iterable, Mapping
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,6 +94,8 @@ EARLIER = {
     "manual_resolved": "gpt6-resolved-r{}.jsonl",
 }
 DRIFT_POINTS = 0.03
+#: Golded tasks, rule-matching tasks among them, and their shapes.
+EXPECT = (401, 199, 25)
 #: The end-to-end view first: it is the primary one.
 VIEW_ORDER = ("end-to-end", "official", "exact, full message", "exact, final paragraph")
 
@@ -109,35 +121,100 @@ def prediction(
     return {"label": label, "contrast": name, "kind": kind, "result": c, "holds": holds}
 
 
+def _right(score: Mapping[str, int], among: Iterable[str]) -> int:
+    return sum(score.get(t, 0) for t in among)
+
+
 def _acc(score: Mapping[str, int], among: Iterable[str]) -> float:
     among = list(among)
-    return sum(score.get(t, 0) for t in among) / (RUNS * len(among))
+    return _right(score, among) / (RUNS * len(among))
 
 
 def share_recovered(score: Score, tasks: Iterable[str]) -> dict:
     """The contract's lead over the manual on `tasks`, and the share of it
-    the first note and both notes recover (None without a positive lead)."""
+    the first note and both notes recover: exact fractions of run counts
+    (None without a positive lead)."""
     tasks = list(tasks)
-    base = _acc(score["manual_prompt"], tasks)
-    lead = _acc(score["contract"], tasks) - base
-    if lead <= 0:
+    base = _right(score["manual_prompt"], tasks)
+    gap = _right(score["contract"], tasks) - base
+    lead = gap / (RUNS * len(tasks))
+    if gap <= 0:
         return {"lead": lead, "first": None, "both": None}
     return {
         "lead": lead,
-        "first": (_acc(score["manual_resolved"], tasks) - base) / lead,
-        "both": (_acc(score["manual_summed"], tasks) - base) / lead,
+        "first": Fraction(_right(score["manual_resolved"], tasks) - base, gap),
+        "both": Fraction(_right(score["manual_summed"], tasks) - base, gap),
     }
 
 
-def reading(*, holds: bool, both: float | None, level: bool) -> str:
+def level(ci90: tuple[float, float]) -> bool:
+    """Both ends of the 90% interval inside the bound. The engine finds an
+    end to `inf.TOLERANCE`, from the inside, so an end that close to the
+    bound is not counted as inside it."""
+    return bool(
+        -inf.BOUND + inf.TOLERANCE < ci90[0] and ci90[1] < inf.BOUND - inf.TOLERANCE
+    )
+
+
+def reading(*, holds: bool, both: Fraction | float | None, level: bool) -> str:
     """How the outcome reads, as fixed in the run commit."""
     if not holds:
-        return "not extended: the two-fact attribution is not shown on gpt-6-sol"
-    if both is None or both <= 0.5:
+        return (
+            "not extended: the two-fact attribution is not shown on gpt-6-sol; "
+            "it holds on two of the three repeated models"
+        )
+    if both is None:
+        return (
+            "the second note lifts the manual; the contract has no lead over "
+            "the manual on these tasks, so no share is named"
+        )
+    if both <= Fraction(1, 2):
         return "the second note lifts the manual; most of the lead is something else"
     if level:
         return "most of the lead is the two facts, and level with the contract within 5"
     return "most of the lead is the two facts; the residual is an estimate"
+
+
+def roster_problems(
+    repeats: Iterable[list[dict]],
+    *,
+    rated: set[str],
+    shapes: Mapping[str, str],
+    expect: tuple[int, int, int] = EXPECT,
+    arms: tuple[str, ...] = ARMS,
+) -> list[str]:
+    """What keeps the rows from being the planned grid: every task once in
+    each arm of each repeat, and the expected number of tasks, rule-matching
+    tasks and shapes. Empty when the grid is complete."""
+    n_tasks, n_rated, n_shapes = expect
+    seen = [
+        Counter((str(r["task_id"]), r["arm"]) for r in rows if r["arm"] in arms)
+        for rows in repeats
+    ]
+    tasks = {t for count in seen for t, _ in count}
+    out = []
+    if len(tasks) != n_tasks:
+        out.append(f"{len(tasks)} tasks, expected {n_tasks}")
+    for i, count in enumerate(seen, start=1):
+        for arm in arms:
+            missing = sum((t, arm) not in count for t in tasks)
+            twice = sum(n > 1 for (_, a), n in count.items() if a == arm)
+            if missing or twice:
+                out.append(
+                    f"repeat {i}, {arm}: {missing} tasks missing, "
+                    f"{twice} more than once"
+                )
+    rm = rated & tasks
+    if len(rm) != n_rated:
+        out.append(f"{len(rm)} rule-matching tasks, expected {n_rated}")
+    unshaped = sum(t not in shapes for t in rm)
+    kinds = len({shapes[t] for t in rm if t in shapes})
+    if unshaped or kinds != n_shapes:
+        out.append(
+            f"{unshaped} rule-matching tasks without a shape; "
+            f"{kinds} shapes, expected {n_shapes}"
+        )
+    return out
 
 
 def drift(now: Mapping[str, int], before: Mapping[str, int], among: set[str]) -> dict:
@@ -164,10 +241,17 @@ def report(
     shapes: Mapping[str, str],
     rated: set[str],
     views: tuple[str, ...] = VIEW_ORDER,
+    expect: tuple[int, int, int] = EXPECT,
 ) -> None:
     got = _repeats(results, FILES)
     if got is None:
         print("no experiment 5g results yet")
+        return
+    problems = roster_problems(got, rated=rated, shapes=shapes, expect=expect)
+    if problems:
+        print("the rows are not the planned grid; nothing is reported:")
+        for problem in problems:
+            print("   " + problem)
         return
     tasks = {str(r["task_id"]) for rows in got for r in rows}
     hard = {str(r["task_id"]) for rows in got for r in rows if r.get("level") == "hard"}
@@ -196,13 +280,18 @@ def report(
         else:
             print(
                 f"   {label}: lead {inf.points(s['lead'])} pts; first note "
-                f"{s['first']:.0%}, both notes {s['both']:.0%}"
+                f"{float(s['first']):.0%}, both notes {float(s['both']):.0%}"
             )
     print("== drift, each rerun arm against its earlier run (end-to-end)")
     for arm, pattern in EARLIER.items():
         earlier = _repeats(results, pattern)
         if earlier is None:
             print(f"   {arm}: no earlier files ({pattern.format('*')})")
+            continue
+        if roster_problems(
+            earlier, rated=rated, shapes=shapes, expect=expect, arms=(arm,)
+        ):
+            print(f"   {arm}: earlier run incomplete; no drift baseline")
             continue
         before = scores_from(earlier, (arm,), VIEWS["end-to-end"])[arm]
         for label, among in subsets:
@@ -225,12 +314,14 @@ def report(
             f"{inf.points(c.estimate)} pts, 90% {inf.interval(c.ci90)}, "
             f"95% {inf.interval(c.ci95)}, shape p = {inf.p_text(c.p)}"
         )
-    h = outcomes["(57S)"]["result"]
-    level = -inf.BOUND < h.ci90[0] and h.ci90[1] < inf.BOUND
     both = share_recovered(e2e, rm)["both"]
     print(
         "reading: "
-        + reading(holds=bool(outcomes["(56S)"]["holds"]), both=both, level=level)
+        + reading(
+            holds=bool(outcomes["(56S)"]["holds"]),
+            both=both,
+            level=level(outcomes["(57S)"]["result"].ci90),
+        )
     )
 
 

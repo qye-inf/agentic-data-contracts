@@ -96,20 +96,27 @@ def _truth(text: str) -> bool:
 
 
 def export_human(src: Path, dst: Path) -> None:
-    """The human rater's answer sheet cut to its labels; rows left empty are
-    tasks not rated and are dropped from the key too."""
+    """The human rater's answer sheet cut to its labels; rows with neither
+    answer filled are tasks not rated and are dropped from the key too. A
+    half-filled row, a rating under an unknown id or a task rated twice is
+    an error, so no rating is lost or replaced silently."""
     dst.mkdir(parents=True, exist_ok=True)
     key = json.loads((src / "clarity-key.json").read_text(encoding="utf-8"))
-    rows = []
+    rows: list[dict] = []
     with (src / "colleague-answers.csv").open(encoding="utf-8", newline="") as f:
         for row in csv.reader(f):
-            if len(row) < 3 or row[0].strip() not in key or not row[1].strip():
+            ident, label, decisive = ([c.strip() for c in row] + ["", "", ""])[:3]
+            if ident.lower() == "id" or not (label or decisive):
                 continue
+            if ident not in key:
+                raise ValueError(f"a rating under an unknown id: {ident!r}")
+            if any(r["id"] == ident for r in rows):
+                raise ValueError(f"rated twice: {ident!r}")
             rows.append(
                 {
-                    "id": row[0].strip(),
-                    "kb_clarity": _clarity(row[1]),
-                    "decisive": _truth(row[2]),
+                    "id": ident,
+                    "kb_clarity": _clarity(label),
+                    "decisive": _truth(decisive),
                 }
             )
     _write_jsonl(dst / "human-rater.jsonl", rows)

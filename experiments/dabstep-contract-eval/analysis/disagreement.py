@@ -43,6 +43,7 @@ from collections.abc import Callable, Iterable, Mapping
 from itertools import combinations
 from pathlib import Path
 
+import duckdb
 from scipy.stats import fisher_exact
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +89,15 @@ def values(
     return out
 
 
+def incomplete(repeats: Iterable[list[dict]], arm: str) -> set[str]:
+    """Tasks that do not have exactly one `arm` run in every repeat."""
+    seen = [
+        Counter(str(r["task_id"]) for r in rows if r["arm"] == arm) for rows in repeats
+    ]
+    tasks = set().union(*seen) if seen else set()
+    return {t for t in tasks if any(count[t] != 1 for count in seen)}
+
+
 def right_counts(repeats: Iterable[list[dict]], arm: str) -> Counter:
     """task -> repeats in which `arm` is right (the rows' own verdicts)."""
     count: Counter = Counter()
@@ -107,27 +117,28 @@ def locator(flag: set[str], target: set[str], tasks: set[str]) -> dict:
         [len(target) - both, len(tasks) - len(flag) - len(target) + both],
     ]
     base = len(target) / len(tasks)
-    precision = both / len(flag) if flag else 0.0
-    recall = both / len(target) if target else 0.0
+    precision = both / len(flag) if flag else None
+    recall = both / len(target) if target else None
     p = float(fisher_exact(table, alternative="greater")[1])
+    defined = precision is not None and recall is not None
     return {
         "flagged": len(flag) / len(tasks),
         "recall": recall,
         "precision": precision,
         "base": base,
         "p": p,
-        "holds": precision > base and p < 0.05,
-        "usable": recall >= 0.5 and precision >= 2 * base,
+        "holds": defined and precision > base and p < 0.05,
+        "usable": defined and recall >= 0.5 and precision >= 2 * base,
     }
 
 
 def reference(
     target: set[str], right: Mapping[str, int], tasks: Iterable[str], runs: int
-) -> float:
+) -> float | None:
     """The target's share among tasks wrong in at least two repeats: what a
-    team with reference answers would be reading."""
+    team with reference answers would be reading (None without such tasks)."""
     wrong = [t for t in tasks if runs - right.get(t, 0) >= 2]
-    return sum(t in target for t in wrong) / len(wrong) if wrong else 0.0
+    return sum(t in target for t in wrong) / len(wrong) if wrong else None
 
 
 def repeated_share(
@@ -172,10 +183,14 @@ def _repeats(results: Path, pattern: str, *, e2e: bool) -> list[list[dict]] | No
     return [_as_e2e(r) for r in rows] if e2e else rows
 
 
+def _share(x: float | None) -> str:
+    return "-" if x is None else f"{x:.0%}"
+
+
 def _line(label: str, o: dict) -> str:
     return (
-        f"   {label}: flagged {o['flagged']:.0%}, recall {o['recall']:.0%}, "
-        f"precision {o['precision']:.0%}, base rate {o['base']:.0%}, "
+        f"   {label}: flagged {o['flagged']:.0%}, recall {_share(o['recall'])}, "
+        f"precision {_share(o['precision'])}, base rate {o['base']:.0%}, "
         f"Fisher p = {o['p']:.2g}"
     )
 
@@ -209,6 +224,13 @@ def _dabstep_model(label, model, before, after, results, total_fee) -> None:
     if got is None or noted is None:
         print(f"== DABStep, {model}: no files")
         return
+    gaps = incomplete(got, BEFORE) | incomplete(noted, AFTER)
+    if gaps:
+        print(
+            f"== DABStep, {model}: {len(gaps)} tasks lack one run in every repeat; "
+            "not reported"
+        )
+        return
     vals = values(got, BEFORE, dabstep_value)
     tasks = set(vals)
     right = right_counts(got, BEFORE)
@@ -222,7 +244,7 @@ def _dabstep_model(label, model, before, after, results, total_fee) -> None:
     print(_line("note-fixable", o))
     print(
         "   reference (among tasks wrong at least twice): "
-        f"{reference(fixable, right, tasks, RUNS):.0%}"
+        f"{_share(reference(fixable, right, tasks, RUNS))}"
     )
     if label:
         print(_verdict(label, o))
@@ -252,10 +274,16 @@ def lsb_value(row: dict, db_path: Path) -> list[tuple] | None:
         return None
     con = lsb_grade.connect_readonly(db_path)
     try:
+        # One thread: with more, rows tied in the sort order (or not sorted)
+        # come back in a different order from one replay to the next, and an
+        # ordered result then disagrees with itself.
+        con.execute("SET threads = 1")
         return lsb_grade.run_sql(
             con, lsb_grade.clean([sql]), seconds=lsb_grade.GRADE_SECONDS
         )
-    except Exception:  # noqa: BLE001 -- any failure is "no value", as the grader grades it wrong
+    except (lsb_grade.GradeTimeout, lsb_grade.GradeTooLarge, duckdb.Error):
+        # The failures the grader itself grades wrong; anything else is a
+        # fault of this replay and must not pass for a disagreement.
         return None
     finally:
         con.close()
@@ -283,6 +311,13 @@ def report_lsb(results: Path, *, group: Mapping[str, str], db_dir: Path) -> None
             [r for r in rows if r["subset"] == "primary" and r["arm"] == LSB_ARM]
             for rows in got
         ]
+        gaps = incomplete(got, LSB_ARM)
+        if gaps:
+            print(
+                f"== LiveSQLBench, {model}: {len(gaps)} tasks lack one run in every "
+                "repeat; not reported"
+            )
+            continue
         meta = {str(r["task_id"]): r for rows in got for r in rows}
         vals = values(
             got, LSB_ARM, lambda r: lsb_value(r, db_dir / f"{r['db']}.duckdb")
@@ -300,7 +335,7 @@ def report_lsb(results: Path, *, group: Mapping[str, str], db_dir: Path) -> None
         print(_line("undetermined", o))
         print(
             "   reference (among tasks wrong at least twice): "
-            f"{reference(target, right, tasks, RUNS):.0%}"
+            f"{_share(reference(target, right, tasks, RUNS))}"
         )
         print(_verdict(label, o))
         for line in _repeated_lines(vals, right, target, tasks, agree):
