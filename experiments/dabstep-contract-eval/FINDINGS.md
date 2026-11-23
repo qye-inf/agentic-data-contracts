@@ -2442,14 +2442,15 @@ pattern match, which is approximate):
     hypothetical total "invalid due to incomplete coverage". The summing
     note says "A transaction that no rule matches adds nothing"; the
     contract says only "sum only over matched (transaction, rule) pairs".
-  - *A time budget that does not exist*, 21 of 27 runs (6 of 27 in
-    `manual_summed`). Every governed query result carries
-    `"session": {"remaining": {"elapsed_seconds": ...}}`: the library's
-    `remaining()` reports the seconds elapsed under a key named
-    `remaining`, with no limit set. The runs read it as a deadline ("about
-    11 seconds left", "a time budget with 10 remaining"). The plain tools
-    return no such field. This field is in every governed arm of every
-    experiment here.
+  - *The session's time report*, 21 of 27 runs (6 of 27 in `manual_summed`
+    mention a budget of some kind). Every governed query result carries
+    the contract session's state, here `"session": {"remaining":
+    {"elapsed_seconds": ...}}`: the seconds elapsed, with no limit set in
+    this contract. The timer is correct and is part of the governed route
+    as designed; the plain tools return no such field. Of the 27 runs, 8
+    read it as time elapsed and 9 as time left ("about 11 seconds left",
+    "a time budget with 10 remaining"), and 11 say they should hurry or
+    keep queries light.
   - *The declared definitions*, 7 of 27 runs: "adhere strictly to the
     governing match predicates without any adaptations", "avoid
     introducing any fabricated fee metrics", "comparing against existing
