@@ -3,7 +3,7 @@
 
 Two facts decided the DABStep result. One came from checking
 documentation against the data, the other from reading failures. This
-section measures what each route finds, for the three ways to author a
+section measures what each finds, for the three ways to author a
 contract (Section~\ref{sec:authoring-paths}).
 
 \subsection{Data inspection grounds encodings}
@@ -108,7 +108,7 @@ Observed accuracy is low. Two gold-aware Opus~5.5 raters
 each task's question, gold SQL and result and the KB entries the gold uses
 whether the question and KB settle every result-changing choice. They agree
 on 89\% of tasks ($\kappa{=}0.79$) and both find a choice left open on 132
-of the 302 (112 to 146 across four labelings: the Opus pair, GPT, Gemini, and GPT with Gemini).
+of the 302 (112 to 146 across four labellings: the Opus pair, GPT, Gemini, and GPT with Gemini).
 The knowledge arms solve about 60\% of the tasks the KB
 settles and 14\% of those it leaves open, but the bare schema differs too
 (39\% against 6\%). The knowledge's gain over the schema, $+20.8$ points
@@ -130,7 +130,7 @@ an author session that read the whole KB and explored the data showed a
 detectable gain over the first compile: $+1.8$ points [$-3.0$, $+7.3$]
 and $-1.8$ [$-9.1$, $+5.5$].
 Each database's primary tasks were split in half before anything was
-written. From the gold of the 27 training tasks only, 35 corrections were
+written. From the golds of the 27 training tasks only, 35 corrections were
 written as general facts about KB entries (a scale, a threshold, how a
 missing value counts, a grain), never a question's filter or output form,
 and applied both to the manual and to the Opus contract. They lift the
@@ -157,7 +157,7 @@ the note fixes, at a precision of 32\% and 62\%; choosing failures with
 the golds gives 41\% and 62\%. On \mSol{}, added later and unregistered, it marks 22\% and catches 71\%, at a precision of 39\%. Of the 45 total-fee tasks, a target that
 uses no gold, it catches 42 and 44 (\mSol{}: 28). On LiveSQLBench the flagged tasks are
 enriched in those the KB leaves open (P84, P85): 69\% and 71\% of them are
-open, against a base rate of 49\% and 69\% and 67\% with the golds.
+open, against a 49\% base rate, and 69\% and 67\% with the golds.
 \textbf{A missing fact makes the answers scatter}: among tasks wrong in
 all three repeats, those missing the fact give one repeated value in 14 to
 38\% of cases (\mSol{}: 42\%), the others in 52 to 67\%. Of the four

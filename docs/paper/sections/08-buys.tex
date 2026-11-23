@@ -52,8 +52,7 @@ databases (60 questions in all) has its own contract, and each is padded
 with real but irrelevant ones (the other two constructed databases', then
 19 the author wrote for other LiveSQLBench databases, each namespaced,
 the original in the middle), in five levels up to all 22
-(Table~\ref{tab:scale}). \mQwen{}'s
-window does not fit the YAML arm beyond 4x.
+(Table~\ref{tab:scale}). The YAML arm does not fit \mQwen{}'s window beyond 4x.
 
 \textbf{Pasting the contract's YAML at 4x, about 92k tokens, met the
 registered equivalence margin, in an easy regime.} The YAML arm at 4x lost
@@ -61,7 +60,7 @@ registered equivalence margin, in an easy regime.} The YAML arm at 4x lost
 $\pm$5-point bound (P49); the exact 95\% upper bound on runs lost is 1.6\%
 for these 60 questions, which share six pieces of knowledge. \mLuna{}'s YAML arm with all 22 databases (551k
 tokens) still scores 98.3\% (unregistered), and \mQwen{}'s lookup arm 100\%
-at 22 databases, where its YAML arm does not fit. With no drop to hold, the
+at 22 databases, where its YAML arm does not fit. With no drop, the
 predictions that the lookup arm's drop is smaller, or that it drops at
 all, both fail. This is the easy regime for long contexts: each question
 names its metric, the padding is other databases under distinct names,
@@ -100,9 +99,9 @@ against 23 on \mSol{} and 37 against 45 on \mQwen{}.\fi
 Every governed lookup names the definition it returns, so the trace logs
 the definitions consulted before a query was written. It is not provenance
 in the database sense~\cite{buneman-provenance}: it records what was read,
-not what the answer was derived from (expl.). In the scale experiment the final SQL
+not what the answer was derived from. In the scale experiment the final SQL
 contains a looked-up metric's expression verbatim in 91\% of \mLuna{}'s
-lookup runs, 98\% of \mSol{}'s and 87\% of \mQwen{}'s runs with a lookup.
+lookup runs, 98\% of \mSol{}'s and 87\% of \mQwen{}'s runs with a lookup (expl.).
 A departure does not mark a wrong answer: there every run that departed
 from its looked-up formula was right. What the record does is locate an
 error's source. Of the gaps experiment's 175 wrong governed answers, 174

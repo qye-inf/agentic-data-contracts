@@ -142,8 +142,7 @@ with every description and SQL definition emptied, the control that turns
 the four arms into an ablation.
 
 The second block of Table~\ref{tab:arms} exists because \armM{} and \armC{}
-were not knowledge-equal: the contract states two facts the manual does
-not (Sections~\ref{sec:one-fact}--\ref{sec:second-fact}): that an empty
+were not knowledge-equal: the contract states two facts the manual does not (Sections~\ref{sec:one-fact}--\ref{sec:second-fact}), that an empty
 list is a wildcard, and that the fees of overlapping rules add up. \armT{}
 puts the original contract's YAML files verbatim in the prompt over the
 plain tools; \armTp{} and \armCp{} instead edit a copy of the contract to
@@ -151,8 +150,7 @@ state the two facts in the notes' words, where each is used. No note's
 wording changes between runs. In the
 third block, \armComp{} is a contract compiled from the documentation
 (Section~\ref{sec:authoring-paths}), and \armMsql{} the documentation plus
-every compiled metric's SQL. The gaps and scale experiments add arms of
-their own, defined where they are used. Most experiments were designed from
+every compiled metric's SQL. Most experiments were designed from
 what the one before found (Table~\ref{tab:experiments}).
 
 \ifextended
@@ -212,8 +210,8 @@ questions (\S\ref{sec:scale}).}
 \mLuna{} & \texttt{gpt-6-luna} & gateway & 3 \\
 \mQwen{} & \texttt{qwen3.8-27b} & self-hosted, FP8 & 3 \\
 \midrule
-\mGLM{} & \texttt{glm-5.3-flash} & OpenRouter, fp8 & 1 \\
-\mDS{} & \texttt{deepseek-v4-flash} & OpenRouter, fp8 & 1 \\
+\mGLM{} & \texttt{glm-5.3-flash} & OpenRouter, FP8 & 1 \\
+\mDS{} & \texttt{deepseek-v4-flash} & OpenRouter, FP8 & 1 \\
 \mSON{} & Claude Sonnet~5 & gateway & 1 \\
 \mGPT{} & \texttt{gpt-5.6-sol} & OpenRouter & 1 \\
 \bottomrule
@@ -238,7 +236,7 @@ one provider endpoint, supply breadth across four more models
 (\appref{app:harness})\ifextended\else: \mGLM{} (\texttt{glm-5.3-flash}),
 \mDS{} (\texttt{deepseek-v4-flash}) and \mGPT{} (\texttt{gpt-5.6-sol},
 the generation before \mSol{}) through OpenRouter, and \mSON{} through an
-enterprise LiteLLM gateway, as are the GPT-6 models\fi; the \mDS{} run lost 29\% of its rows to rate
+enterprise LiteLLM gateway, like the GPT-6 models\fi; the \mDS{} run lost 29\% of its rows to rate
 limiting and is reported on its 279-task complete-case set (226 hard)
 (\appref{app:truncation}).
 
@@ -289,7 +287,7 @@ gives $p \geq 0.10$; we call that \emph{not rejected}, which does not show
 equivalence. A registered equivalence holds when the difference's
 interval lies within $\pm$5 points; a one-sided bound (non-inferiority or
 non-superiority) holds when the 90\% interval's end on the bounded side
-lies inside it. Accuracy is \emph{strict}: a run
+lies within the margin. Accuracy is \emph{strict}: a run
 that ends in an error or at the turn limit counts as wrong. Apart from Holm over four predictions of experiment 5e there is no
 multiplicity correction; Section~\ref{sec:threats} says which results would fail one.
 

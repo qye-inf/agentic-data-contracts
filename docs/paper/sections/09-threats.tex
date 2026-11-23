@@ -11,7 +11,7 @@ queries, so we registered a test on 40 of them (\appref{app:dab}), but its
 own hints did not detectably help either model ($-0.5$ and $+8.0$ points,
 $p{=}0.12$), so the predictions resting on them, the route's among them,
 are reported and not read (Section~\ref{sec:prereg}).\else A registered test on DataAgentBench, whose hints hold for many
-queries, could not be read: its own hints did not detectably help either
+queries, was mostly not read: its own hints did not detectably help either
 model (\appref{app:dab}, Section~\ref{sec:prereg}).\fi
 
 \paragraph{The raters are models.} The gap raters were \mSol{} and
@@ -99,8 +99,7 @@ cluster, and effects are reported with intervals over clusters
 (Section~\ref{sec:prereg}). The knowledge step, \mSol{}'s scaffolding
 deficit, the facts' lift and \mLuna{}'s form gain survive clustering by
 question shape; the gaps experiment's registered gain is four gaps of
-five with one tied (one-sided $p{=}0.06$); \mQwen{}'s form gain, the one-fact shares' ordering and
-the Qwen scaffolding step's sign are not established over shapes.
+five with one tied (one-sided $p{=}0.06$); \mQwen{}'s form gain, the one-fact shares' ordering and the sign of its scaffolding step are not established over shapes.
 A near-replicate of \mGLM{}'s contract arm disagreed with the original on
 94 of 401 tasks, so the four single runs are read only through paired
 tests. \ifextended
@@ -143,7 +142,7 @@ transfer~\cite{death-schema-linking,spider2}. No arm retrieves from the
 original documentation. The delivery
 experiments ran on \mLuna{} and \mQwen{} only; \mSol{}'s contract was
 never reworded. Every arm writes SQL, so an executable semantic
-layer's precomputed metrics are untested.
+layer's pre-computed metrics are untested.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report
 where it does not help: its tools without knowledge cost \mSol{}

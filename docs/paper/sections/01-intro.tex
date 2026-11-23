@@ -90,7 +90,7 @@ coverage diagnostic.
 \end{tikzpicture}
 \caption{Two notes added to DABStep's manual against the whole contract,
 on the 199 rule-matching tasks, $k{=}3$ (Table~\ref{tab:facts} gives the
-runs behind each point). Hollow marks: the contract. $\dagger$: a separate run. \mQwen{} is scored end-to-end; on its official view the contract
+runs behind each point). Open marks: the contract. $\dagger$: a separate run. \mQwen{} is scored end-to-end; on its official view the contract
 stays ahead.}
 \label{fig:reveal}
 \end{figure}
@@ -124,7 +124,7 @@ by 58 to 93 points on 120 new total-fee questions (registered).
 (Section~\ref{sec:delivery}). The original contract held both facts, yet
 on Qwen the noted manual beat it pasted as YAML by 16.6 points: how
 plainly a fact is stated matters. With the contract edited to the notes'
-words, looking the facts up trailed pasting it in point estimate, by 2.5
+words, lookup trailed the paste in point estimate, by 2.5
 points on luna and 5.9 on Qwen. Qwen's lookup lead of 7.0 points
 under the original wording became that deficit in the same run
 (exploratory). Registered bounds rule out a lookup lead of 5 points or
@@ -139,13 +139,12 @@ open recovered encodings of that kind. The second is a convention: no
 author recovered one, and each filled it with a silent default. Without
 reference answers, the agent's disagreement with itself points to the
 gap: three repeats that do not agree catch 77 and 88\% of the tasks the
-summing note fixes, and on LiveSQLBench, whose documentation leaves the
-reference answer open on 132 of 302 tasks by gold-aware model raters,
-flagged tasks are open as often as failures chosen with the golds. Our
+summing note fixes, and on LiveSQLBench, where gold-aware model raters find the reference
+answer left open on 132 of 302 tasks, flagged tasks are open as often as failures chosen with the golds. Our
 preset bar for a usable locator was met in one of the four registered
 analyses.
 
-\textbf{What lookup still buys} (Section~\ref{sec:buys}). With four databases' contracts it is 1.7 to 2.4 times cheaper than the pasted YAML on the
+\textbf{What lookup still buys} (Section~\ref{sec:buys}). With four databases' contracts lookup is 1.7 to 2.4 times cheaper than the pasted YAML on the
 GPT models, it fits where the YAML does not, and it logs what each answer
 consulted.
 
