@@ -32,8 +32,7 @@ change data and are out of scope. We port it from PostgreSQL to DuckDB:
 the grader runs an answer's final SQL on a read-only copy with
 PostgreSQL's NULL ordering and integer division, and compares the result
 with the frozen PostgreSQL gold. Executing each gold query 20 times in
-DuckDB, 302 reproduce exactly (the \emph{primary} tasks), 73 reproduce only as a set
-and are reported apart, and 36 are excluded, as not reproducible or
+DuckDB, 302 reproduce exactly (the \emph{primary} tasks), 73 reproduce only as a set and are set aside, and 36 are excluded, as not reproducible or
 because they read the clock.
 
 \textbf{Constructed questions,} a third test bed. Three experiments
@@ -333,7 +332,7 @@ grade that way.
 Within a run everything but the arm is fixed: the row limit (50 rows per
 result), the request and token budgets, the model, its settings and
 endpoint, the tasks, golds and scorer. Arms ran together within each
-repeat, except \armMw{} in \mSol{}'s one-fact run and \armMws{} on \mLuna{},
-which pair by task and repeat. An agent that exhausts its budget is forced to a final
+repeat, except \armMw{} in \mSol{}'s one-fact run, \armMws{} on \mLuna{} and
+\armM{} on \mQwen{} in Table~\ref{tab:facts}, which pair by task and repeat. An agent that exhausts its budget is forced to a final
 answer, a retry pass reruns transient errors once, and harness defects are
 recorded with the rows they affected (\appref{app:harness}).
