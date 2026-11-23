@@ -2241,7 +2241,7 @@ turn limit.
 
 ### Both notes on gpt-6-sol: predictions (56S)-(57S)
 
-**Registered before any row; results follow when the run is in.**
+**Registered before any row; results follow.**
 
 gpt-6-sol is the one repeated model that never got the second note. Its
 `manual_resolved` scored 69.3% on the rule-matching tasks in a run of its
@@ -2340,6 +2340,74 @@ changed to match, before the results are opened:
 The contrasts, the test, the primary view and subset, and the readings of
 the cases the plan did name are unchanged.
 
+#### Results (2026-11-23): (56S) holds; (57S), an estimate, puts the noted manual ahead
+
+Job done 2026-11-23 20:25, 10 h, three repeats of about 3 h each.
+`results/exp5g-sol-r{1,2,3}.jsonl`, copied from the archive with sha256
+verified; transcripts held off-repo. Health: 4,812 units, each stamped
+`17f362f` and the golds' hash, each with its transcript; no error, no
+forced answer, no empty answer, no corrupted copy; spend $155.11 ($51.42,
+$51.95, $51.74 by repeat; $35.13 `manual_prompt`, $34.75
+`manual_resolved`, $27.97 `manual_summed`, $57.26 `contract`). No result
+line was read before the third repeat was held.
+
+`uv run python analysis/sol_notes.py` at `a222b09`, end-to-end strict,
+k=3. On gpt-6-sol the official view gives the same numbers throughout.
+
+| | `manual_prompt` | `manual_resolved` | `manual_summed` | `contract` |
+|---|---:|---:|---:|---:|
+| rule-matching (199) | 68.3% | 69.0% | 89.3% | 78.9% |
+| hard (332) | 59.3% | 74.3% | 88.0% | 79.1% |
+| all (401) | 65.0% | 77.6% | 88.8% | 81.0% |
+
+- **(56S) holds.** `manual_summed` beats `manual_resolved` on the
+  rule-matching tasks by 20.3 points: 90% [+11.6, +29.5], 95% [+9.7,
+  +31.5], shape p = 6.1e-05 (15 of 25 shapes non-zero); shape bootstrap 95%
+  [+11.0, +30.4]; tasks 75 to 1, p = 2.0e-21. Hard tasks +13.7 (shape p =
+  0.006), all tasks +11.2 (p = 0.0069), both exploratory.
+- **(57S), estimate, no verdict.** `manual_summed` - `contract` on the
+  rule-matching tasks: +10.4 points, 90% [+1.6, +19.6], 95% [+0.6, +22.0],
+  shape p = 0.031 (10 of 25 shapes non-zero); tasks 33 to 2. The noted
+  manual is ahead of the contract in estimate. The 90% interval does not
+  lie within -5 and +5, so "level with the contract" is not said. Hard
+  tasks +8.8, all tasks +7.8.
+- **Shares of the contract's lead over `manual_prompt`, point estimates.**
+  Rule-matching: lead 10.6 points, first note 6%, both notes 198%. Hard:
+  lead 19.8, 76% and 145%. All: lead 16.0, 79% and 149%.
+- **Drift check passes.** Each rerun arm is within 0.5 points of its
+  earlier run on every subset (`manual_prompt` -0.2, -0.2, -0.1; `contract`
+  -0.5, -0.3, -0.1; `manual_resolved` -0.3, 0.0, +0.2).
+- **Exact views, exploratory.** Scored on the exact answer, the second
+  note's lift is +14.2 on the rule-matching tasks (shape p = 2.4e-04) and
+  the noted manual's lead over the contract +5.0 (95% [0.0, +13.3], shape p
+  = 0.086).
+
+Read as fixed before the run: (56S) holds and both notes recover more than
+half of the contract's lead on the rule-matching tasks, so most of the lead
+there is the two facts, on this model too. The paper's attribution now
+covers all three repeated models. The first note alone does almost nothing
+on gpt-6-sol's rule-matching tasks (+0.7, shape p = 0.83), as in its
+earlier run; the second note carries the lift.
+
+Exploratory, read after the analysis (verdicts only, no transcript):
+- The three total-fee families (45 tasks, 135 runs per arm):
+  `manual_prompt` 98, `manual_resolved` 93, `manual_summed` 134, `contract`
+  134. The note takes the manual to the contract there, as the plan asked.
+- The noted manual's lead over the contract is in four what-if shapes, 34
+  of the 199 tasks: moving a merchant's fraudulent transactions to another
+  ACI (20 tasks), and which card scheme a merchant should steer traffic to
+  (5, 5 and 4 tasks). On them `contract` is right in 0 of 102 runs and
+  `manual_summed` in 58; `manual_prompt` 1, `manual_resolved` 2. On the
+  other 165 rule-matching tasks the two are level (`manual_summed` 475 of
+  495 runs, `contract` 471). These are counterfactual and optimisation
+  questions, for which the contract's fee definitions are a building block
+  and not the answer (`DERIVED` in `analysis/coverage.py`). With the summing
+  convention stated, gpt-6-sol works them out from the manual, and with the
+  contract it does not. Why the contract arm scores zero there on this
+  model is not established; no transcript was read. Over the same shapes
+  without the rule-matching restriction (39 tasks, 117 runs) gpt-6-luna's
+  contract arm was right in 29 runs in experiment 5.
+
 ### Does disagreement between repeats point to the missing fact? Predictions (58)-(59Q)
 
 **Registered before anything was computed; results follow.**
@@ -2429,6 +2497,21 @@ predictions hold.
 | usable locator, as fixed | no | yes | no | no |
 | wrong three times, one repeated value: target | 15 of 40 | 13 of 94 | 38 of 108 | 40 of 104 |
 | the same, other tasks | 42 of 76 | 39 of 58 | 25 of 48 | 31 of 51 |
+
+**gpt-6-sol, added with the same definitions when experiment 5g was in
+(2026-11-23); not part of the predictions.** DABStep, `manual_resolved`
+before the note and `manual_summed` for the target, both from the 5g
+co-run: 401 tasks, 48 note-fixable. Flagged 22%, recall 71% (34 of 48),
+precision 39%, base rate 12%, one-sided Fisher p = 3.6e-15; reference with
+gold answers 56%. The bar for a usable locator is met: recall is above
+half and precision is about 3.2 times the base rate. No verdict was
+registered for this model. Wrong in all three repeats with one repeated value: 14 of 33
+target tasks (42%), 20 of 30 others (67%). The 45 total-fee tasks, no gold
+used: recall 62% (28 of 45), precision 32% against a base rate of 11%, p =
+3.2e-10. gpt-6-sol disagrees with itself less often than the other two
+models (22% of tasks against 39% and 37%), so the flag set is smaller and
+catches fewer of the total-fee tasks; the reading of the repeated-value
+estimate is unchanged (under half).
 
 - **Flagged tasks are enriched in the target on both benchmarks and both
   models.** On DABStep, three repeats that do not agree catch 77% and 88% of
