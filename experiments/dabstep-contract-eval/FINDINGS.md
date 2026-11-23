@@ -2313,6 +2313,77 @@ earlier `manual_resolved` run cost $11.40 a repeat). The job's
 `--max-spend` is an authorisation ceiling sized off the ledger's reserve,
 not a forecast.
 
+### Does disagreement between repeats point to the missing fact? Predictions (58)-(59Q)
+
+**Registered before anything was computed; results follow.**
+
+The summing rule was found by reading the transcripts of 34 tasks chosen
+with the reconstructed golds (*The prose lacked a second fact*). A team
+without reference answers cannot choose that way. This analysis asks
+whether a signal that needs no reference answer, the agent disagreeing with
+itself across repeats, points to the same tasks. It uses rows already in
+`results/`; no new run. Nothing about this relationship had been computed
+or looked at when this plan was committed, and the analysis
+(`analysis/disagreement.py`) was tested on synthetic rows only.
+
+**Definitions.**
+- *Value.* What a run submitted. DABStep: the final paragraph of its
+  answer, the text the end-to-end view grades; none if the run gave no
+  answer. LiveSQLBench: the result table of its graded SQL, run read-only
+  on the task's database under the grader's own cleaning; none if there is
+  no SQL or it fails or times out.
+- *Agree.* Two runs agree when both have a value and the benchmark's own
+  scorer accepts one against the other, in either order (DABStep's scorer;
+  LiveSQLBench's table match under the task's order flag).
+- *Flagged.* A task is flagged on a model and arm when its three repeats do
+  not all agree with each other.
+- *Target, DABStep.* A task is note-fixable on a model when `manual_summed`
+  is right in at least two more repeats than `manual_resolved`,
+  end-to-end. These are the tasks whose transcripts would show the missing
+  convention. Beside it, a target that uses no gold: the 45 total-fee tasks
+  (the three total-fee families of `analysis/coverage.py`).
+- *Target, LiveSQLBench.* The tasks the two Opus raters both call
+  undetermined (132), against those both call determined (138); the 32 they
+  split on are dropped.
+
+**Runs.** DABStep, the 401 golded tasks, the arm before the summing note,
+`manual_resolved`: gpt-6-luna (`exp5-luna-r*`) and Qwen 3.8
+(`exp5-qwen-r*`), with `manual_summed` from `exp5b-luna-r*` and
+`exp5-qwen-r*` for the target. gpt-6-sol is added with the same
+definitions when experiment 5g is in, and is not part of the predictions.
+LiveSQLBench, the 302 primary tasks, `manual_prompt`: gpt-6-luna
+(`luna-r*`) and Qwen 3.8 (`qwen38-r*`).
+
+**Reported per model.** The share of tasks flagged; recall (the share of
+target tasks flagged); precision (the share of flagged tasks in the
+target); the base rate (the target's share of all tasks); and, as the
+reference a team with gold answers would have, the target's share among
+tasks the arm gets wrong in at least two repeats.
+
+- **(58)** gpt-6-luna and **(58Q)** Qwen 3.8, DABStep: flagged tasks are
+  enriched in note-fixable tasks: precision above the base rate, one-sided
+  Fisher exact p < 0.05.
+- **(59)** gpt-6-luna and **(59Q)** Qwen 3.8, LiveSQLBench: flagged tasks
+  are enriched in undetermined tasks among the 270: the same test.
+- Estimates, no verdict: among tasks an arm gets wrong in all three
+  repeats, the share where the three repeats agree (one repeated wrong
+  value), for target and other tasks, on each benchmark and model.
+
+Fixed before computing, how the outcomes read:
+- Disagreement is called a usable locator on a benchmark and model only if
+  it flags at least half of the target tasks (recall of 0.5 or more) at a
+  precision of at least twice the base rate. A prediction that holds
+  without that is reported as enrichment that misses most of the target.
+- If at least half of the target tasks that are wrong in all three repeats
+  give one repeated value, the reading is that the missing fact mostly
+  produces a repeatable wrong answer, which agreement between repeats
+  cannot see, and reference answers are needed to find it.
+- A task right in every repeat cannot be flagged, and target tasks are
+  right less often, so enrichment says where to look and not why. The
+  repeated-value estimate is the one that bears on why.
+- No multiplicity correction; the four tests are read one by one, and the
+  paper reports all four.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format
