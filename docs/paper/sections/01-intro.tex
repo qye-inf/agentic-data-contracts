@@ -2,18 +2,17 @@
 \label{sec:intro}
 
 An analytics agent pointed at a warehouse it does not understand fails in a
-characteristic way. It reads the schema, writes plausible SQL, and returns a
+characteristic way. It reads the schema, writes plausible SQL that runs, and returns a
 number that is wrong for a reason no column name records: a code whose values
 mean something specific to the business, a join whose cardinality depends on a
 convention, a \texttt{NULL} that means \emph{applies to everything} rather than
-\emph{unknown}. The query runs and the answer is confidently wrong.
+\emph{unknown}.
 
 The industry's answer is the \emph{context layer}: curated documentation
 stored alongside the data and fetched by the agent at query time. The reported
 gains are large. MotherDuck's Guides raise DABStep accuracy by 72 percentage
 points while cutting cost by roughly 55\%~\cite{motherduck-guides}, and
-similar claims accompany every semantic-layer and context-layer product now
-shipping.
+similar claims accompany other semantic-layer and context-layer products.
 
 These results share a shape: system with the layer against system without
 it, two accuracy numbers, a large difference. That establishes \emph{that}
