@@ -5379,7 +5379,7 @@ One person who is not an author, blind to every label, rated 20 of the 302 tasks
 - This supports the split into settled and open at about the level of agreement between models. It does not pin the count of 132 open tasks: 6 of 8 is a wide interval, and the human's leaning suggests a somewhat lower count.
 - No human has rated the procedural-load labels.
 
-## The hard tasks in two parts, the request limit and abstentions (2026-11-24, exploratory)
+## The hard tasks in two parts, the tool-call cap and abstentions (2026-11-24, exploratory)
 
 Four internal reviews of the paper asked for three things no table showed. `analysis/hard_split.py` computes them from existing rows. Nothing here was registered and no run was made for it. Accuracies are end-to-end and strict unless marked; contrasts use the shape-level engine (`dce.inference`), and "tasks a / b" counts tasks each arm leads.
 
@@ -5439,9 +5439,9 @@ What it says:
 - On Qwen the contract is weak on the 133: 37.6 to 38.8% end-to-end, below the manual with the wildcard note alone (57.9 to 59.6%), though the contract holds the wildcard. This is the "present and not used" pattern of the pasted YAML, on the looked-up contract.
 - Lookup against paste differs on the 133 in opposite directions: gpt-6-luna +8.3 to +8.8 in three contrasts (task counts 34 to 10, 34 to 8, 29 to 12), Qwen -9.8 to -13.5 end-to-end. None is significant over shapes.
 
-### The request limit
+### The cap on tool calls
 
-Every run has a limit of 50 model requests (`dce.agent.REQUEST_LIMIT`); a run that reaches it is made to answer and the row records `forced_answer`. Share of runs at the limit, on the 199 rule-matching tasks:
+Every run may make 40 tool calls (`dce.agent.MAX_TOOL_CALLS`) and 50 model requests (`REQUEST_LIMIT`); a run that exceeds a cap is asked once more, without tools, for its answer, and the row records `forced_answer`. The cap that binds is the tool calls: of the 1,478 forced runs in the blocks this script reads, 1,467 had made 40 or more tool calls and fewer than 50 requests, 6 reached 50 requests, and 5 (DeepSeek) hit a token cap. (Corrected 2026-11-24: this section first named the 50-request limit; the counts are unchanged.) Share of runs capped, on the 199 rule-matching tasks:
 
 | Model | schema | emptied contract | manual | contract |
 |---|---|---|---|---|
@@ -5452,9 +5452,9 @@ Every run has a limit of 50 model requests (`dce.agent.REQUEST_LIMIT`); a run th
 | glm | 20.6 | 0.0 | 9.0 | 0.0 |
 | deepseek | 27.6 | 7.5 | 21.1 | 0.0 |
 
-gpt-6-luna never reaches the limit in any arm of any block (at most 0.2%). On the other 133 hard tasks no arm of any model exceeds 2%.
+gpt-6-luna never reaches the cap in any arm of any block (at most 0.2%). On the other 133 hard tasks no arm of any model exceeds 2%.
 
-On Qwen the limit falls where the contract's lead is. Splitting the 199 by whether either arm had a forced run on the task:
+On Qwen the cap falls where the contract's lead is. Splitting the 199 by whether either arm had a forced run on the task:
 
 | Contrast (qwen3.8, end-to-end) | neither arm ran out | an arm ran out |
 |---|---|---|
@@ -5462,9 +5462,9 @@ On Qwen the limit falls where the contract's lead is. Splitting the 199 by wheth
 | contract against manual, first-note run | 113 tasks: 74.6 against 72.6, +2.1 | 86 tasks: 81.8 against 8.9, +72.9 |
 | second note (both notes against wildcard note) | 116 tasks: 90.8 against 70.1, +20.7 | 83 tasks: 79.5 against 6.0, +73.5 |
 
-With the second note Qwen's manual arm reaches the limit on 3.7% of rule-matching runs, down from 27.1%.
+With the second note Qwen's manual arm reaches the cap on 3.7% of rule-matching runs, down from 27.1%.
 
-This split locates the effects; it does not separate two causes. Running out of requests is partly a symptom of not knowing the procedure, and the tasks where no arm ran out are the ones the baseline found easier. It does not show that a larger limit would close the gap. It does show that on Qwen the contract's lead on these tasks, and most of the second note's lift, are on tasks where the baseline did not finish. On gpt-6-sol and gpt-6-luna no arm ran out, and the second note lifts gpt-6-sol by 20.3 points.
+This split locates the effects; it does not separate two causes. Running out of tool calls is partly a symptom of not knowing the procedure, and the tasks where no arm ran out are the ones the baseline found easier. It does not show that a larger cap would close the gap. It does show that on Qwen the contract's lead on these tasks, and most of the second note's lift, are on tasks where the baseline did not finish. On gpt-6-sol and gpt-6-luna no arm ran out, and the second note lifts gpt-6-sol by 20.3 points.
 
 ### The emptied contract makes gpt-6-sol abstain
 
@@ -5485,7 +5485,7 @@ Share of runs answering "Not Applicable":
 | deepseek | emptied contract | 5.5 | 0.0 |
 
 - On gpt-6-sol the step from the schema to the emptied contract is -16.9 points on the 199 (95% [-28.9, -7.7]; tasks 2 to 56) and +4.0 on the other 133 ([-4.4, +10.3]; 21 to 10). Of the 107 rule-matching runs the schema got right and the emptied contract did not, 90 are "Not Applicable".
-- So gpt-6-sol's deficit with the emptied contract is a refusal that the kept rule invites, and its 50.0-point knowledge step on the hard tasks starts from an abstaining baseline. The contract against the bare schema does not pass through that arm: +34.5 on the 199 ([+11.7, +55.4]) and +51.9 on the 133 ([-9.5, +84.1]; tasks 80 to 11), 41.4 on the hard tasks.
+- So gpt-6-sol's deficit with the emptied contract is a refusal that the kept rule invites, and its 50.0-point knowledge step on the hard tasks starts from an abstaining baseline. The contract against the bare schema does not pass through that arm: +34.5 on the 199 ([+11.7, +55.4]) and +51.9 on the 133 ([-9.5, +84.1]; tasks 80 to 11), 41.5 on the hard tasks.
 - The kept metric names are a second way the arm is not neutral, in the other direction: they outline the procedure. That is a candidate for the gains on sonnet 5 and gpt-5.6-sol and was not tested.
 - gpt-6-luna's manual arm answers "Not Applicable" on 11.9% of rule-matching runs (4.2% with the wildcard note, 0.2% with the contract).
 

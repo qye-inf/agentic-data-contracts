@@ -11,14 +11,15 @@ for every block of runs the paper draws on:
 
 - accuracy on the 199, on the other 133 hard tasks, on the 332 and on all
   401, end-to-end and, where the two differ, on the official view;
-- how often each arm ran to the request limit and was made to answer
-  (`forced_answer`);
+- how often each arm exceeded a usage cap and was made to answer
+  (`forced_answer`); in all but a handful of runs the cap is the 40 tool
+  calls of `dce.agent.MAX_TOOL_CALLS`, not the 50 model requests;
 - how often each arm answered "Not Applicable", which DABStep's answer
   guidelines allow; it is the gold of three easy tasks and of no hard one.
 
 and, for the blocks with three repeats, the paper's contrasts on each part
 with the shape-level engine (`dce.inference`), the second note's lift split
-by whether either arm ran out of requests, and how many of the runs the
+by whether either arm ran out of tool calls, and how many of the runs the
 emptied contract lost to the bare schema were abstentions.
 
 Prints aggregates only; the rule-matching ratings are public
@@ -106,7 +107,8 @@ def abstained(row: Mapping) -> bool:
 
 
 def forced(row: Mapping) -> bool:
-    """The run reached the request limit and was made to answer."""
+    """The run exceeded a usage cap (nearly always the tool-call cap) and
+    was made to answer."""
     return bool(row.get("forced_answer"))
 
 
@@ -174,12 +176,12 @@ def finished_split(
     runs: int,
 ) -> dict[str, tuple[int, float, float] | None]:
     """Arms a and b on the tasks where neither had a forced run ("finished")
-    and on the rest ("limited"): task count, a's accuracy, b's accuracy.
+    and on the rest ("capped"): task count, a's accuracy, b's accuracy.
     None for a part with no task."""
-    groups: dict[str, list[str]] = {"finished": [], "limited": []}
+    groups: dict[str, list[str]] = {"finished": [], "capped": []}
     for t in tasks:
-        limited = forced_a.get(t, 0) or forced_b.get(t, 0)
-        groups["limited" if limited else "finished"].append(t)
+        capped = forced_a.get(t, 0) or forced_b.get(t, 0)
+        groups["capped" if capped else "finished"].append(t)
 
     def read(among: list[str]) -> tuple[int, float, float] | None:
         if not among:
@@ -240,7 +242,7 @@ def _table(
             elif rates:
                 cells.append(
                     f"{name} {t.accuracy:.1%} "
-                    f"(limit {t.forced_rate:.1%}, n/a {t.abstained_rate:.1%})"
+                    f"(capped {t.forced_rate:.1%}, n/a {t.abstained_rate:.1%})"
                 )
             else:
                 cells.append(f"{name} {t.accuracy:.1%}")
@@ -261,11 +263,8 @@ def report(results: Path, *, shapes: Mapping[str, str], rated: set[str]) -> None
         hard = {str(r["task_id"]) for r in rows if r.get("level") == "hard"}
         sets = parts(tasks, hard, rated)
         sizes = ", ".join(f"{name} {len(among)}" for name, among in sets.items())
-        limits = sorted({r["request_limit"] for r in rows if r.get("request_limit")})
-        print(f"== {block.label}; k={runs}; tasks: {sizes}; request limit {limits}")
-        print(
-            "   end-to-end, strict (share of runs at the limit, share 'Not Applicable')"
-        )
+        print(f"== {block.label}; k={runs}; tasks: {sizes}")
+        print("   end-to-end, strict (share of runs capped, share 'Not Applicable')")
         _table(rows, sets, "end-to-end", rates=True)
         if any(e2e(r) != official(r) for r in rows):
             print("   official view")

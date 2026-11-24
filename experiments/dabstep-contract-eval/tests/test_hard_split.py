@@ -90,14 +90,14 @@ def test_finished_split_separates_tasks_where_an_arm_ran_out():
     forced_b = Counter({"2": 2})
     got = hs.finished_split(a, b, forced_a, forced_b, ["1", "2", "3"], runs=3)
     assert got["finished"] == (2, 1.0, 0.5)
-    assert got["limited"] == (1, 1.0, 0.0)
+    assert got["capped"] == (1, 1.0, 0.0)
 
 
-def test_finished_split_with_no_limited_task_reports_none():
+def test_finished_split_with_no_capped_task_reports_none():
     a = Counter({"1": 3})
     got = hs.finished_split(a, a, Counter(), Counter(), ["1"], runs=3)
     assert got["finished"] == (1, 1.0, 1.0)
-    assert got["limited"] is None
+    assert got["capped"] is None
 
 
 def test_lost_runs_pairs_arms_within_a_repeat():
