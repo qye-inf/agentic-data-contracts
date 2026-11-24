@@ -2660,6 +2660,39 @@ Accuracy (%), k=3, the six arms run together.
   rule-matching tasks and ahead on the rest and over all tasks.
 - This is the co-run comparison the paper's cross-run cells stood in for.
 
+Hard tasks (332), added 2026-11-23 so the paper can state the notes' effect
+on the task set its lead is measured on. Descriptive; no new test. Same rows
+and views (`exact_match.scores_from` over the three repeats, `level` hard),
+accuracy (%), k=3:
+
+| arm | luna | Qwen e2e | Qwen official | gpt-6-sol (5g) |
+|---|---:|---:|---:|---:|
+| `manual_summed` | 72.5 | 77.6 | 50.5 | 88.0 |
+| `contract` | 77.8 | 62.4 | 42.6 | 79.1 |
+
+- On gpt-6-luna the contract leads the noted manual by 5.3 hard-task points,
+  where it led the manual alone by 42.9 in the one-fact run (79.6% against
+  36.7%, another run).
+- On Qwen 3.8 the noted manual is ahead by 15.2 end-to-end and 7.9 on the
+  official view; on gpt-6-sol by 8.8 (its two views agree).
+
+The same subset for the note ladder's blocks, the ones behind the paper's
+table of the manual, the two notes and the contract (same method; each row
+is one co-run block except the cells marked +, from the separate run named):
+
+| model, view | `manual_prompt` | `manual_resolved` | `manual_summed` | `contract` | block |
+|---|---:|---:|---:|---:|---|
+| gpt-6-luna | 36.7 | 53.0 | 72.1+ | 79.6 | `luna-resolved`; + `exp5b-luna` |
+| Qwen 3.8, end-to-end | 39.8+ | 49.9 | 78.1 | 63.3 | `exp5-qwen`; + `qwen38-resolved` |
+| Qwen 3.8, official | 25.1+ | 33.2 | 49.1 | 44.2 | the same |
+| gpt-6-sol | 59.3 | 74.3 | 88.0 | 79.1 | `exp5g-sol` |
+
+The all-task accuracies of these blocks reproduce the paper's table (luna
+45.3, 58.8, 74.8+, 81.1; Qwen end-to-end 48.2+, 56.7, 80.0, 67.7; sol 65.0,
+77.6, 88.8, 81.0), which checks the block assignment.
+In the `exp5-qwen` block the noted manual leads the contract on the hard
+tasks by 14.9 end-to-end and 4.9 on the official view.
+
 ### Exact-match sensitivity of the form and route effects
 
 The small effects rest on DABStep's scorer, which tolerates format

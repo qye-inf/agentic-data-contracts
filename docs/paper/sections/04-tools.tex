@@ -1,0 +1,75 @@
+% The submission's first result section. The extended version prints
+% 05-knowledge.tex, which holds this material at greater length.
+\section{The Tools Alone Do Not Produce the Lead}
+\label{sec:results}
+\label{sec:decomposition}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\tabhead{Model} & $k$ & \armS{} & \armH{} & \armM{} & \armC{} \\
+\midrule
+\mSol{} & 3 & 38.0 & 29.4 & 59.5 & \textbf{79.4} \\
+\mQwen{}, official & 3 & 13.9 & 8.3 & 20.2 & \textbf{42.9} \\
+\mQwen{}, end-to-end & 3 & 18.4 & 18.6 & 39.2 & \textbf{62.3} \\
+\midrule
+\mGLM{} & 1 & 13.9 & 19.3 & 22.9 & \textbf{55.1} \\
+\mDS{} & 1 & 22.6 & 22.6 & 42.9 & \textbf{56.6} \\
+\mSON{} & 1 & 22.9 & 38.0 & 23.8 & \textbf{68.4} \\
+\mGPT{} & 1 & 37.0 & 51.2 & 50.3 & \textbf{77.4} \\
+\bottomrule
+\end{tabular}
+\caption{DABStep hard-task accuracy (\%) over $k$ repeats, $n{=}332$
+(\mDS{}: the 226 hard tasks it completed in all four arms). \armS{} to
+\armH{} adds the governed tools, their instruction and the rules, with
+nothing to look up; \armH{} to \armC{} restores the knowledge.}
+\label{tab:decomposition}
+\end{table}
+
+\textbf{The lead to explain.}\label{sec:panel-gaps} The contract leads
+the manual by 19.9 hard-task points on \mSol{} (116 tasks to 9; 95\%
+interval over question shapes [$+7$, $+34$]), by 22.7 (official) or 23.2
+(end-to-end) on \mQwen{}, and by 42.9 on \mLuna{} (79.6\% against 36.7\%).
+ Both arms describe the same domain, so the lead looks like
+delivery: a rule one lookup away, against a rule somewhere in a long
+prompt. The ablation of Table~\ref{tab:decomposition} asks first what
+the tools do with nothing to deliver. \armH{} keeps the governed tools,
+their instruction to look things up before writing SQL, the table list,
+the rules and every name and type, and has nothing to look up
+(Section~\ref{sec:hollow}). The step from \armH{} to \armC{} therefore
+measures the knowledge given those tools, not knowledge against none. Six
+models ran all four
+arms; \mLuna{} did not run \armH{}. The ablation fixed no predictions
+(Section~\ref{sec:prereg}).
+
+\textbf{Restoring the knowledge is the large step on all six models.}
+From \armH{} to \armC{} accuracy rises by 50.0 hard-task points on
+\mSol{} (205 tasks to 12 over the three repeats; over the 38 question
+shapes [$+32.1$, $+66.2$]), by 34.5 (official) and 43.8 (end-to-end) on
+\mQwen{} (interval lower ends over shapes of $+24$ or more), and by 26.2 to
+35.8 on
+the four models run once. Nearly all of the gain is on fee questions:
+on the 294 hard tasks that concern fees the step is $+57.6$ on \mSol{},
+and on the other 38 it is $-8.8$ ($-0.9$ on \mQwen{}, end-to-end).
+
+\textbf{The empty tools are worth $-9$ to $+15$ points, and at most
+$+0.2$ on the two repeated models.} From \armS{} to \armH{} the step is
+$-8.5$ points on \mSol{} (23 tasks to 66; over shapes [$-16$, $-2$]) and
+$-5.5$ (official) or $+0.2$ (end-to-end) on \mQwen{}. On the models run
+once it is $+0.0$ on \mDS{}, $+5.4$ on \mGLM{}, $+15.1$ on \mSON{} and
+$+14.2$ on \mGPT{}; on those last two \armH{} also beats the manual, by 14.2
+and 0.9 points, and on the other four it trails it. On all six the knowledge
+step is the larger one, and \armH{} ends 26 to 50 points below the contract.
+The manual in the
+prompt helps too: \armM{} beats \armS{} by 21.6 points on \mSol{} and by
+6.3 or 20.8 on \mQwen{}.
+
+The tools without the knowledge, then, did not reproduce the lead on any
+model. That
+leaves two candidates. The contract may say something the manual does
+not, which Section~\ref{sec:knowledge} examines. Or the tools may help
+an agent use knowledge that both hold, which Section~\ref{sec:delivery}
+tests by delivering one contract with and without them.

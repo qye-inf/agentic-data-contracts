@@ -1,0 +1,101 @@
+% The submission's third result section. The extended version prints
+% 06-delivery.tex, which also reports the form contrast and the earlier
+% delivery runs.
+\section{Delivery with the Facts Matched}
+\label{sec:delivery}
+\label{sec:tools-add}
+
+Section~\ref{sec:knowledge} varied what the agent is told. This section
+holds the two facts fixed and varies the route by which the contract
+reaches the agent, on \mLuna{} and \mQwen{}; \mSol{}'s contract was
+never reworded. The contrast is the contract looked up through the
+governed tools against the same files pasted into the prompt over the
+plain tools, so the validator, the tool interface and the instruction to
+look things up change with it (Section~\ref{sec:arms}). We run it on two
+contracts. The \emph{original} is the contract of the earlier sections.
+The \emph{reworded} one is a copy edited to state each fact once, in the
+notes' words, where it is used, with no note in any prompt. Because
+\mQwen{} does not reliably use the facts as the original words them
+(Section~\ref{sec:plain}), the reworded contract is the cleaner test.
+Pasted, it scores 6.5 points above \armMws{} on \mLuna{} and 4.9 on \mQwen{}
+(shape $p{=}0.014$ and $0.059$), so the contract's YAML, with its SQL
+definitions, carries somewhat more than the two notes do; the route
+contrasts below hold that content fixed.
+All contrasts are on the 199 rule-matching tasks, between arms run
+together, under the shape-level analysis of Section~\ref{sec:prereg}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}L{3.25cm}rrl@{}}
+\toprule
+\tabhead{Contrast} & luna & Qwen & \tabhead{Pre-registered} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Route: looked up minus pasted}} \\
+Reworded contract & $-2.5$ & $-5.9$ & bound holds on both \\
+\quad official view & $-2.5$ & $+7.5$ & \\
+Original contract & $-0.7$ & $+10.1$ & tie holds; lead holds \\
+\quad rerun beside the reworded & $+1.5$ & $+7.0$ & \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Wording: reworded minus original, both looked
+up}} \\
+Looked-up contract & $+4.5$ & $+4.7$ & none; lift fails \\
+\bottomrule
+\end{tabular}
+\caption{Delivery contrasts on the 199 rule-matching DABStep tasks, in
+points, $k{=}3$, each between arms run together. End-to-end unless
+marked; on \mLuna{} the two views are identical. Pre-registered: the outcome
+of luna's prediction, then Qwen's, blank where none was made. Ties and
+bounds are defined in Section~\ref{sec:prereg}; the bound is on a lookup
+lead of 5 points, and a lead or lift is a detectable positive contrast.}
+\label{tab:contrasts}
+\end{table}
+
+\textbf{Reworded, lookup trailed in point estimate, and a lead of 5
+points or more is ruled out.} In the looked-up arm the two facts appear only
+inside the reworded contract, so the agent reaches them only by lookup; one
+lookup of the fees domain returns both.
+Against its paste it scores $-2.5$ points on \mLuna{} (90\% interval
+[$-8.3$, $+3.1$], shape $p{=}0.61$) and $-5.9$ on \mQwen{} end-to-end
+([$-12.8$, $-0.4$], shape $p{=}0.077$; at the task level 5 tasks to
+30). After Holm correction the pre-registered bounds rule out a lookup lead
+of 5 points or more on both models. They do not show equivalence, and they
+do not rule out a loss: both intervals reach below $-5$.
+
+\textbf{The lost lookup runs had fetched the facts.} On the tasks the
+looked-up contract lost to its paste, all 34 of \mLuna{}'s wrong lookup
+runs and all 52 of \mQwen{}'s had looked up the fees domain before their
+first fee query. They had the rule in context and still answered
+wrong, so the loss is not a failure to fetch. The consultation log of
+Section~\ref{sec:audit} is what shows this.
+
+\textbf{On \mQwen{} the estimate's sign changes with the wording.} With
+the original wording the looked-up contract led its paste by 10.1 points
+on \mQwen{}, as pre-registered (64 tasks to 16; over shapes $p{=}0.02$), and
+not on \mLuna{} ($-0.7$; 15 tasks to 18), where we had predicted a tie.
+Rewording lifts the looked-up
+contract by 4.5 points on \mLuna{} and 4.7 on \mQwen{}, short of the
+detectable lift we had predicted there, and it lifts the
+paste more, by 8.5 and 17.6 points. Within one run \mQwen{}'s route contrast
+therefore moves from
+$+7.0$ with the original wording to $-5.9$ with the reworded
+(interaction over shapes $p{=}0.016$, exploratory).
+
+\textbf{It also changes with the scorer.} On \mQwen{}'s official view
+the reworded contract looked up is ahead of its paste by 7.5 points in
+estimate, not detectably (shape $p{=}0.19$). Answer format can produce
+such a difference. In an earlier run reported in the extended version, with
+the facts added as notes to both routes, the looked-up arm gave the value
+alone, as the prompt asks, in 67\% of
+its answers that were right end-to-end, and the paste in 59\%;
+the official scorer reads the whole message.
+
+For the reworded contract, then, no pre-registered analysis found lookup
+ahead: end-to-end it trailed its paste in estimate on both models, and
+a lead of 5 points is ruled out while a loss is not. With the original
+wording lookup led on \mQwen{}, and on \mQwen{} the estimate
+changes sign with the wording and with the scorer. These are two models
+and one contract, and do not bound what delivery can do elsewhere.
+Section~\ref{sec:authoring} first asks where such facts come from;
+Section~\ref{sec:buys} then takes up what lookup buys besides accuracy.

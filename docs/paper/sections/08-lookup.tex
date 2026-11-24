@@ -1,0 +1,130 @@
+% The submission's last result section. The extended version prints
+% 08-buys.tex, which also reports the write counts in full.
+\section{What Lookup Still Buys}
+\label{sec:buys}
+
+With the facts worded alike, pre-registered bounds rule out a 5-point accuracy
+lead for lookup over the paste (Section~\ref{sec:delivery}), so a case for
+lookup has to rest on other things. Two are measured here: cost and capacity
+as the contract grows, and a log of what each run fetched. A third
+observation, on writes, goes with stating the rules by either route.
+
+\subsection{Cost and capacity as the contract grows}
+\label{sec:scale}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & 1x & 2x & 4x & 8x & 22x \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{\$ per run ($\times 10^{-3}$), at the route's
+price}} \\
+\mSol{} & lookup & 42.0 & 42.3 & 44.3 & 46.4 & 57.4 \\
+        & YAML   & 40.3 & 67.4 & 104.2 & -- & -- \\
+        & prose KB & 32.6 & & 48.4 & & \\
+\mLuna{} & lookup & 2.22 & 2.23 & 2.34 & 2.44 & 2.97 \\
+        & YAML   & 1.75 & 2.93 & 4.05 & 7.57 & 19.10 \\
+        & prose KB & 1.96 & & 2.64 & & \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{\mQwen{}, input tokens per run, all turns
+(thousands)}} \\
+        & lookup & 72 & 73 & 83 & 89 & 134 \\
+        & YAML   & 86 & 168 & 279 & -- & -- \\
+        & prose KB & 206 & & 321 & & 920$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\caption{The scale experiment, $k{=}3$ on the 60 constructed questions,
+as the contract grows from one database to 22; columns count the
+databases whose contracts it holds. \emph{Lookup}: the merged contract
+behind the governed tools (prompt index 8k to 20k tokens). \emph{YAML}: the
+same files pasted over plain tools (a prompt of 26k to 551k tokens).
+\emph{Prose KB}: the same knowledge as prose in the prompt. \mSol{}'s
+YAML arm at 8x and 22x was dropped for cost; \mQwen{}'s does not fit.
+\mQwen{}'s deployment sets no price on input tokens, so its rows are input
+tokens, not cost.
+$^\dagger$ From a later run, in which lookup took 71k at 1x and 133k at
+22x. Accuracy is 96 to 100\% in every cell.}
+\label{tab:scale}
+\end{table}
+
+One database's contract, about 25k tokens, fits in a cached prompt, so
+pasting it whole costs about what looking it up does. The scale experiment
+grows the contract
+until that should change. Each of the three constructed databases has
+its own contract, which we pad with real but irrelevant ones: the other
+two constructed databases', then 19 written for other LiveSQLBench
+databases, in five levels up to all 22 (Table~\ref{tab:scale}).
+
+\textbf{No route showed a detectable drop as the contract grew, in an easy
+regime.}
+Pasted at 4x, about 92k tokens, the YAML lost 3 of 540 runs against
+itself at 1x, all on \mLuna{}, inside the $\pm$5-point margin set in advance
+for equivalence; the upper end of the exact two-sided
+95\% interval on runs lost is 1.6\%, for 60 questions that share six pieces
+of knowledge.
+\mLuna{}'s paste of all 22
+contracts (551k tokens) still scores 98.3\%. With no
+detectable drop to compare, our predictions that lookup would drop less, or
+drop at all, both fail. This is the easy regime for long
+contexts: each question names its metric, the padding is other
+databases under distinct names, and accuracy sits at the ceiling. Long
+contexts lose most on low lexical overlap, similar distractors or
+harder tasks~\cite{nolima,context-rot,ruler}, and some from length
+alone~\cite{context-rot,length-alone-hurts}. The experiment is not a
+test of context rot.
+
+\textbf{Cost and capacity are where the routes differ.} At one database the
+paste is as cheap or cheaper on the GPT models: its prompt is cached, and it
+takes
+fewer turns (2.7 to 4.1, against lookup's 5.1). From 2x on, lookup is
+cheaper on the GPT models, on 58 of 60 questions at 4x on \mLuna{} and
+all 60 on \mSol{} (as pre-registered; $p{<}10^{-10}$ on each), by a factor
+of 1.7 to
+2.4 there and of 6.4 on \mLuna{} at 22 databases. Beyond 4x the pasted
+YAML does not fit \mQwen{}'s window, while its lookup arm scores 100\%
+at 22 databases. At 4x on the GPT models prose is a cheaper paste than
+YAML: the same knowledge as a prose KB costs about 1.1 times lookup's there,
+and
+at 22 databases its prompt, about 99k tokens, still fits \mQwen{}'s
+window. There it lost no accuracy (100\% against 97.2\% at 1x, no run of 180
+lost; upper end of the same interval 2.0\%) and paid in input: 920k
+tokens a run
+summed over its
+turns, against 133k for lookup, which used fewer on all 60 questions
+($p{<}10^{-10}$). Lookup's cost grows slowly because the padding enters
+its context only through a short index and, in 0 to 9\% of runs, a full
+metric listing.
+
+\subsection{A log of what each run fetched}
+\label{sec:audit}
+
+Every governed lookup names the definition it returns, so a run's trace
+records which definitions the agent fetched before it wrote a query.
+This is not provenance in the database
+sense~\cite{buneman-provenance}: it records what was read, not what the
+answer was derived from. In the scale experiment the final SQL contains
+a looked-up metric's expression verbatim in 91\% of \mLuna{}'s lookup
+runs, 98\% of \mSol{}'s and 87\% of \mQwen{}'s runs with a lookup
+(174 to 180 of each cell's 180 runs kept a trace). A departure does
+not mark a wrong answer: there, every run that departed from its looked-up
+formula was right. What the log can do is point to where an error may come
+from. Of the gaps experiment's 175 wrong answers from looked-up contracts,
+174 are in the database whose contract carries the author's misses, and 90
+applied the wrong definition verbatim; for those the log names the contract
+entry to correct. We did not test the repair. Section~\ref{sec:tools-add}
+used the same log to show that
+the lookup runs that lost to the paste had fetched the facts.
+
+\label{sec:governance}%
+\textbf{No corrupted database where the prompt stated the rules.} The contract
+declares forbidden operations, which the prompt shows and, in the governed
+arms, the validator enforces. Among the DABStep runs whose database copy was
+checked afterwards, none whose prompt stated the operations corrupted its
+copy (0 of 48{,}604), against 51 of 24{,}196 whose prompt did not. This is
+an association and not enforcement: the harness provokes such writes, the
+validator never had to block one, and most arms that state the rules also
+hold the contract's knowledge (\appref{app:escalations}). A read-only role
+removes the hazard and remains the baseline.

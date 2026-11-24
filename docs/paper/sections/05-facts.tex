@@ -1,0 +1,199 @@
+% The submission's second result section. The extended version prints
+% 05-knowledge.tex, which holds this material at greater length.
+\section{Two Facts the Manual Does Not State}
+\label{sec:knowledge}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\mLuna{}} & \multicolumn{3}{c}{\mQwen{}, e2e} & \multicolumn{3}{c}{\mSol{}} \\
+\tabhead{Arm} & hard & RM & all & hard & RM & all & hard & RM & all \\
+\midrule
+\armM{} & 36.7 & 43.6 & 45.3 & 39.8$^\dagger$ & 45.1$^\dagger$ & 48.2$^\dagger$ & 59.3 & 68.3 & 65.0 \\
+\armMw{} & 53.0 & 52.6 & 58.8 & 49.9 & 43.4 & 56.7 & 74.3 & 69.0 & 77.6 \\
+\armMws{} & 72.1$^\dagger$ & 82.4$^\dagger$ & 74.8$^\dagger$ & 78.1 & 86.1 & 80.0 & 88.0 & 89.3 & 88.8 \\
+\armC{} & 79.6 & 82.2 & 81.1 & 63.3 & 79.6 & 67.7 & 79.1 & 78.9 & 81.0 \\
+\bottomrule
+\end{tabular}}
+\caption{The manual, the manual with one and with both facts as notes,
+and the contract: accuracy (\%) on the 332 hard tasks, the 199
+rule-matching tasks (RM) and all 401, $k{=}3$. Within a model the arms
+ran together, except the cells marked $\dagger$, which come from a
+separate run of that model. \mQwen{} is scored end-to-end; its official
+view is in the text. \mSol{}'s columns are its last run; its earlier
+runs, quoted in the text, are within 0.5 points of it.}
+\label{tab:facts}
+\end{table}
+
+Section~\ref{sec:decomposition} left two candidates for the lead. This
+section takes the first: it finds what the contract holds that the manual
+does not state, and adds it to the manual one note at a time
+(Table~\ref{tab:facts}).
+
+\subsection{The first fact: ``all'' is stored as an empty list}
+\label{sec:one-fact}
+\label{sec:interpretation}
+
+The manual says a null fee field ``applies to all possible values''. The
+fee data never uses null for its three list-typed fields. It stores
+``all'' as an empty list, on 720 of 1{,}000 rules for
+\texttt{account\_type}, and a predicate that tests such a field for null
+or for membership never treats those rules as applying to all values.
+The session that drafted the contract took the encoding from the data and
+built it into the matching predicate. \armMw{} adds it to the manual as one
+note, in
+words and without SQL: \emph{``In the \texttt{fees} table, the
+list-typed fields \texttt{account\_type}, \texttt{aci} and
+\texttt{merchant\_category\_code} are never null. A rule that applies to
+all values of such a field stores an empty list instead. Treat an empty
+list the way the manual treats null: the rule applies to all values of
+that field.''} The plan and the reading of each outcome were committed
+before the first run.
+
+\textbf{The note fixes which rules match, not how their fees combine.}
+In each model's first run with the note, it recovers 77\% of the contract's
+lead over the manual, over all 401 tasks, on \mSol{} (90 tasks to 28 over
+\armM{}; 95\% interval over shapes [0.16, 1.01]), 41\% on \mQwen{}
+(end-to-end) and 38\% on \mLuna{}. The intervals overlap widely, and our
+prediction that \mLuna{}'s share would lie between the other two failed, so
+the order of the models is not established. Where a question
+needs only the right fee rules, \armMw{} equals the contract on \mSol{}
+(180 of 180 runs, against \armM{}'s 42). On the 199 rule-matching tasks
+as a whole, which include every question that totals fees, it recovers 8\%
+of the lead on \mSol{} (the subset was defined after that run), and
+on \mLuna{} \armMw{} still trails the contract there by 30
+points (Table~\ref{tab:facts}).
+
+\subsection{The second fact: the fees of matching rules add up}
+\label{sec:second-fact}
+
+To find what was still missing we read \mLuna{}'s transcripts of the 34
+tasks that \armT{} solved and \armMw{} missed in both of the first two
+repeats. All 34 add up the fees of many payments, and about 30 turn on
+what happens when several fee rules match one payment, which the manual
+never says. The contract's total-fee definition sums over every matching
+pair of payment and rule, as the gold does; neither the manual nor the
+data settles that (Section~\ref{sec:authoring-paths}). \armMw{} saw the
+overlap and invented a policy that keeps one rule. Twice it computed the
+reference value and rejected it as double counting.
+
+\armMws{} adds the convention as a second note: \emph{``Several fee
+rules can match the same transaction; when they do, each of them
+applies. Total fees over a set of transactions are the fees summed over
+every matching (transaction, rule) pair. A transaction that no rule
+matches adds nothing.''}
+
+\textbf{The second note lifts the rule-matching tasks by 20 to 43 points
+on all three models, as pre-registered.} The cleanest test is on \mQwen{}, a
+model none of whose transcripts we had read: $+42.7$ points over
+\armMw{} end-to-end (112 tasks to 4; 20 shapes to 0). On \mSol{}
+the lift is $+20.3$ (75 tasks to 1). On \mLuna{} it is $+28.5$ (95 tasks to
+4; against 53.9\% for \armMw{} in the run it is paired with, where
+Table~\ref{tab:facts} shows an earlier run's 52.6\%); that test reuses the
+runs that chose the 34 read
+tasks, and on the third repeat alone, which played no part in choosing
+them, the lift is $+28.6$. After excluding the 34 read tasks, the lift is
+$+19.2$ on \mLuna{} (64 tasks to 4) and $+33.9$ on \mQwen{} (78 to 4). After
+excluding every question shape a read task belongs to, 105 tasks remain and
+the lifts are $+4.1$ (14 to 4) and $+10.8$ (23 to 3). Both are exploratory,
+and
+they show most of the lift in the shapes we read.
+
+\textbf{The lift holds on total-fee questions DABStep does not ask.} A
+further experiment asks 120 new total-fee questions: 80 new instances of
+the shapes we had read and 40 in four shapes DABStep does not have.
+Their golds were computed before any run by the contract's own total-fee
+SQL, which sums as the note says and reproduces DABStep's 45 total-fee
+golds. The experiment therefore tests whether the note makes an agent apply
+the convention; the evidence that the benchmark uses the convention is those
+45 golds.
+End-to-end, \armMws{} leads \armMw{} by 58 and 93 points (\mLuna{},
+\mQwen{}) on the new instances and by 68 and 92 in the new shapes, in
+every shape, and the four pre-registered task-level tests hold.
+The note carries most of what the contract does there, not all: across the
+two models and the two question sets \armC{} stays 6 to 9 points ahead of
+\armMws{} end-to-end, with 90\% intervals that exclude zero, and on
+\mQwen{}'s official view it is 1.7 and 8.3 ahead on the two sets, with
+intervals that span zero. One \mQwen{} repeat's summary was seen
+between committing the analysis and running it.
+
+\subsection{With both notes, the manual closes most of the lead}
+\label{sec:catches}
+
+On the hard tasks, where Section~\ref{sec:decomposition} measured the lead,
+the noted manual ends 5.3 points below the contract on \mLuna{} when the two
+are run together (72.5\% against 77.8\%; Table~\ref{tab:facts}'s cells are
+from separate runs), where the manual alone was 42.9 below in the earlier
+run. It ends above the contract on \mSol{} (88.0\% against 79.1\%) and on
+\mQwen{} (78.1\% against 63.3\% end-to-end, 49.1\% against 44.2\% official;
+in the later run with the reworded contract, 77.6\% against 62.4\% and
+50.5\% against 42.6\%).
+These hard-task comparisons are exploratory. On the 199 rule-matching tasks,
+on which the facts act, whether the manual reaches the contract depends on
+the model and the scorer.
+\emph{\mLuna{}.} On the rule-matching tasks \armMws{} reaches 82.4\%
+against the contract's 82.2\% in separate runs, and over all 401 it recovers
+82\% of the lead. Run together, the two score
+82.4\% and 81.9\%
+($+0.5$, 90\% interval over shapes [$-6.9$, $+8.2$]). That is level in
+estimate, but the pre-registered test that \armMws{} is not 5 points below
+the contract fails because the interval reaches past $-5$; and over all
+401 tasks of that run the contract leads, 79.9\% against 75.4\%.
+\emph{\mQwen{}.} End-to-end \armMws{} outscores the contract, 86.1\%
+against 79.6\% on the rule-matching tasks and 80.0\% against 67.7\% over
+all 401. On the official view the contract keeps a lead on the rule-matching
+tasks, 51.6\% against 45.6\% (47.6\% against 46.4\% in the later run), and
+trails over all 401,
+51.0\% against 54.4\%.
+\emph{\mSol{}.} \armMws{} passes the contract by 10.4 rule-matching
+points (95\% interval over shapes [$+0.6$, $+22.0$]; a pre-registered
+estimate with no pass criterion), and by 5.0 when the answer must
+equal the gold string exactly (shape $p{=}0.09$).
+
+\textbf{Where the contract falls behind on \mSol{}.} Nearly all of
+that 10.4 is in four question shapes, 34 tasks (not the 34 read in
+Section~\ref{sec:second-fact}), that pose a hypothetical: which card scheme,
+or which authorization characteristics
+indicator (ACI), would cost a merchant least. There \armMws{} is right
+in 58 of 102 runs and the contract arm in none; on the other 165
+rule-matching tasks they are level, at 475 and 471 of 495 runs. The two
+kinds of task fail differently. On the nine card-scheme tasks the gold
+prices all of a merchant's payments under each scheme. The contract's
+matching predicate ties a fee rule to the scheme a payment actually
+used, and the contract arm's last fee query keeps that predicate in 21
+of 27 runs, so it totals what each scheme charged on the payments that
+already used it. \armMws{}, with no contract predicate to reuse, writes
+its own and is right in 25 of 27. On the 25 ACI tasks, whose answer
+guideline asks for an ACI in the format
+\texttt{\{card\_scheme\}:\{fee\}}, the contract arm answers with a card
+scheme in 65 of 75 runs, where \armMws{} answers with an ACI in 52 (the
+gold's in 33). These counts come from one sweep of one model, read
+after the result; the extended version reports what the contract
+arm's reasoning cites.
+
+\subsection{A fact can be present and still not be used}
+\label{sec:plain}
+
+The original contract holds both facts, yet on \mQwen{} its YAML pasted
+into the prompt (\armT{}) scores 16.6 rule-matching points below
+\armMws{} end-to-end (14 tasks to 69, task-level
+$p{=}7{\times}10^{-10}$; we had predicted a tie). The YAML states
+the facts less plainly. It speaks of each transaction ``joined to
+\emph{the} fee rule that matches it'' before saying to sum, and its
+empty-list clause comes 28{,}000 characters after a matching rule that
+mentions null only. \mQwen{} often took ``the fee rule'' at its word: an
+approximate keyword count over one repeat finds single-rule reasoning in
+103 of its 199 rule-matching runs of \armT{}, against 37 on \mLuna{}.
+\textbf{Adding the two notes to \mQwen{}'s pasted YAML, which
+already holds both facts, lifts it by 18.9 points end-to-end and 15.7 on
+the official view, as pre-registered.} On \mLuna{} \armMws{} and
+\armT{} do not differ detectably. A
+note's lift therefore mixes what it says with how plainly it says it. For
+the manual, which states neither fact, we read the lift as the facts; for
+the contract the two cannot be separated, and a comparison of delivery
+routes has to fix how the facts are worded first, which the next section
+does.
