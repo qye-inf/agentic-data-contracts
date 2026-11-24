@@ -3,21 +3,22 @@
 \section{Threats to Validity}
 \label{sec:threats}
 
-\paragraph{One procedure, one warehouse.} Both facts concern one
-rule-matching procedure, DABStep's fee matching, in one warehouse. The
+\paragraph{One procedure, one warehouse.} Both facts concern one procedure,
+DABStep's fee matching, in one warehouse. The
 constructed questions
 add three such procedures, but they are ours, and complete prose carries
 them at the ceiling. On LiveSQLBench we show that choices the
 documentation leaves open are common (Section~\ref{sec:lsb-knowledge}),
-not that stating them recovers accuracy: in a pilot on 55 of its tasks, on
+not that stating them recovers accuracy: in an experiment on 55 of its
+tasks, on
 \mLuna{},
 corrections written from the golds of 27 did not detectably carry to the
 other 28~\cite{extended}. Our LiveSQLBench results are on the 302 of its 600
 tasks that
-are read-only and reproduce exactly in our port. EntSQL, DataSpace and
-BI-Bench give nearly every
-task its own document, leaving no rules to state
-once~\cite{entsql,dataspace,bi-bench}.\footnote{A pre-registered test on
+are read-only and reproduce exactly in our port. We did not use EntSQL,
+DataSpace or BI-Bench: they give nearly every task its own document, so
+there is no rule to state once~\cite{entsql,dataspace,bi-bench}.\footnote{A
+pre-registered test on
 DataAgentBench~\cite{dab-berkeley}, whose hints hold for many queries,
 is reported in the extended version: eight of its 13 predictions, the
 route's among them, were not interpreted because the benchmark's own hints
@@ -29,19 +30,30 @@ reading 34 tasks' transcripts, which \mLuna{}'s test of it reuses;
 new questions do not (Section~\ref{sec:second-fact}). The new questions'
 golds are computed by the contract's own SQL and 80 of them
 instantiate shapes we had read, so they test whether the note is applied,
-not whether the convention is right. The rule-matching subset was chosen
-after a prediction on another benchmark failed, so effects
-measured on it are enriched for the fee
-procedure and do not describe DABStep as a whole. More broadly, each
+not whether the convention is right. The rule-matching subset was defined
+partway through the study, so effects measured on it are enriched for the
+fee procedure and do not describe DABStep as a whole; reading the hard tasks
+in two parts came later still. More broadly, each
 experiment on DABStep's own tasks was designed from what the one before
 found on the same 401 tasks, and the second note was written from their
 transcripts. No
 arm adds the summing note without the wildcard note, so the notes' effects
-are measured in one order only, and a note's lift mixes what it says with
-how plainly it says it (Section~\ref{sec:plain}). Pre-registration fixes
+are measured in one order only. A note's lift mixes what it says with how
+plainly and where it says it (Section~\ref{sec:plain}), and no arm adds a
+note of the same length and place that states nothing new. Pre-registration
+fixes
 each test, not the sequence of questions, so the series
 is adaptive in the sense of~\cite{ladder} and its later contrasts are
 conditional on earlier findings.
+
+\paragraph{The controls are not clean.} The emptied contract keeps a rule
+and the metric names, and \mSol{} abstains under it
+(Sections~\ref{sec:hollow} and~\ref{sec:decomposition}). The cap on tool
+calls binds on \mQwen{} and three single-run models in arms without the
+contract (Section~\ref{sec:models}); we did not rerun with a larger cap,
+so on those models answers corrected and calls saved are not separated. The
+pasted contract carries comments that lookups never return
+(Section~\ref{sec:arms}).
 
 \paragraph{Provenance of the original contract.} The golds existed an
 hour before the contract's first freeze, in the same working tree
@@ -55,7 +67,7 @@ to reviewers on request.
 \paragraph{Scoring views and graders.}\label{sec:threats-golds} The
 official DABStep scorer marks \mQwen{}'s answer wrong when it follows
 its working, hence the end-to-end view. Three of \mQwen{}'s comparisons
-change sign between the views: the empty-tools step
+change sign between the views: the step from \armS{} to \armH{}
 (Section~\ref{sec:decomposition}), the noted manual against the contract on
 the rule-matching tasks (Section~\ref{sec:catches}) and the reworded
 contract's route (Section~\ref{sec:tools-add}). The scorer also ignores
@@ -64,21 +76,17 @@ LiveSQLBench, changes no pre-registered outcome. Our reconstructed DABStep
 golds run 3 to 6 points lenient on the hard tasks, on both arms graded
 officially.
 
-\paragraph{The raters are models.} All primary labels come from models. The
-gaps were labelled by \mSol{} and Opus~5.5; the rule-matching subset and the
-open-choice labels each come from a pair of Opus~5.5 sessions. The
-open-choice raters read the gold (Section~\ref{sec:lsb-knowledge}), and
-their plan was written before any rating was read but committed only with
-the results. For those two label sets, raters from two other families,
-GPT-6.1~sol (not an agent model here) and Gemini~4~Argon, re-rated every
-item under a plan committed
+\paragraph{The raters are models.} All primary labels come from models: the
+rule-matching subset and the open-choice labels each from a pair of Opus~5.5
+sessions, the gaps from \mSol{} and Opus~5.5. The open-choice raters read
+the gold, and their plan was committed only with the results. Raters from
+two other model families re-rated both label sets under a plan committed
 first. Their agreement with the Opus raters is close to the Opus pair's own
-on the rule-matching labels ($\kappa$ 0.84 to 0.93, against 0.89) and is
-lower on the open-choice labels (0.64 to 0.75, against 0.79); recomputed on
-their subsets, all 11 significant subset results hold on GPT's and 10 on
-Gemini's; the exception, \mQwen{}'s lookup lead with the original contract,
-keeps its sign
-(\appref{app:cross-family}). A human rater, a non-author blind to the
+on the rule-matching labels ($\kappa$ 0.84 to 0.93, against 0.89) and lower
+on the open-choice labels (0.64 to 0.75, against 0.79), and the subset
+results hold on their labels with one exception that keeps its sign
+(\appref{app:cross-family}). A human rater, a
+non-author blind to the
 labels, rated 20 LiveSQLBench tasks and matched the Opus pair on 14 of the
 16 on which the pair agrees, calling the other two, and the four the pair
 split on, settled (a check not planned in advance); no human rated the
@@ -88,28 +96,24 @@ labels.
 \paragraph{Dependence, variance and multiplicity.}\label{sec:power}
 Tasks cluster, and effects are reported with intervals over clusters
 (Section~\ref{sec:prereg}). The knowledge step, \mSol{}'s deficit with
-the empty tools and the second note's lift survive clustering by
+the emptied contract and the second note's lift survive clustering by
 question shape. The gaps experiment's gain, pre-registered and significant
 over questions, is not significant over gaps: four of five favour it and one
 ties
 (one-sided $p{=}0.06$). The order of the first
-note's shares and the sign of \mQwen{}'s empty-tools step are not
+note's shares of the lead and the sign of \mQwen{}'s step from \armS{} to
+\armH{} are not
 established over shapes. A near-replicate of \mGLM{}'s contract arm
 disagreed with the original on 94 of 401 tasks, so the four single runs
 are read only through paired tests. Apart from Holm over four
 predictions of the reworded-contract experiment, no multiplicity
-correction is applied. Bonferroni over the 57 predictions of the experiments before it keeps every directional one that held by a task-level test,
-except one reported only in the extended version, marginally; the gaps
-experiment's gain is already not significant over its five gaps. The later
+correction is applied. Bonferroni over the 57 predictions of the experiments
+before it keeps every directional one that held by a task-level test,
+except one reported only in the extended version, marginally. The later
 tests (the token comparison at 22 databases, the new questions, \mSol{}'s
 second-note lift and the disagreement tests) survive Bonferroni over all 85.
-Over shapes, \mQwen{}'s
-second-note lift survives that
-correction on the 165 unread tasks ($p{=}3{\times}10^{-5}$) but not on the
-105 in unread shapes ($p{=}0.004$), nor does its lookup lead with the
-original contract ($p{=}0.02$). Of the eight DABStep ties,
-one reads equivalent within $\pm$5 points, one different and six
-inconclusive (\appref{app:predictions}). Exploratory $p$-values between
+Over shapes, \mQwen{}'s lookup lead with the original contract ($p{=}0.02$)
+would not survive it. Exploratory $p$-values between
 0.001 and 0.05 are hypotheses.
 
 \paragraph{Scope.} One harness, ours, runs every arm, and both
@@ -118,20 +122,17 @@ retrieval is needed and the delivery result may not
 transfer~\cite{death-schema-linking,spider2}. No arm retrieves from the
 original documentation. The DABStep route comparisons ran on \mLuna{} and
 \mQwen{} only. Every arm writes SQL, so an executable semantic layer's
-pre-computed metrics are untested. Temperature is 0 for \mGLM{}, \mDS{}
-and \mQwen{}; the other models' endpoints reject the setting. Three harness
-defects are on record: in \mGLM{}'s run the validator wrongly rejected
-\texttt{COUNT(*)} 79 times, against its governed arms (fixed before later
-runs); governed previews returned up to 100 rows where plain tools return
-50, on 31 calls, in their favour; and the hollow arm's rows on three of the
-single-run models carry the real contract's digest, a stamping defect that
-changes no result.
+pre-computed metrics are untested. Temperature is 0 for \mGLM{}, \mDS{} and
+\mQwen{}; the other models' endpoints reject the setting. The extended
+version reports three harness defects, one of which handicapped \mGLM{}'s
+governed arms, and how often runs wrote to their database copy; a read-only
+role remains the baseline there.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report
-where it does not help: its tools without knowledge cost \mSol{}
-accuracy, the manual with two notes outscores it in estimate on the hard
-tasks on \mSol{} and \mQwen{}; lookup shows no end-to-end accuracy lead once
-the
-contract is reworded; and at one database the paste is as cheap or cheaper.
+where it does not help: the manual with two notes outscores it on the hard
+tasks on \mSol{} and \mQwen{}; its ready-made predicate scores 0
+of 102 on \mSol{}'s what-if questions; lookup shows no end-to-end accuracy
+lead on the rule-matching tasks once the contract is reworded; and at one
+database the paste is as cheap or cheaper.
 Both benchmarks are public,
 and we did not measure contamination.

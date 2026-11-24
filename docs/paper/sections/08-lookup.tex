@@ -3,11 +3,10 @@
 \section{What Lookup Still Buys}
 \label{sec:buys}
 
-With the facts worded alike, pre-registered bounds rule out a 5-point accuracy
-lead for lookup over the paste (Section~\ref{sec:delivery}), so a case for
-lookup has to rest on other things. Two are measured here: cost and capacity
-as the contract grows, and a log of what each run fetched. A third
-observation, on writes, goes with stating the rules by either route.
+With the facts worded alike, pre-registered bounds rule out a 5-point
+end-to-end lead for lookup over the paste on the rule-matching tasks of two
+models (Section~\ref{sec:delivery}). Two other things are measured here:
+cost and capacity as the contract grows, and a log of what each run fetched.
 
 \subsection{Cost and capacity as the contract grows}
 \label{sec:scale}
@@ -51,12 +50,10 @@ $^\dagger$ From a later run, in which lookup took 71k at 1x and 133k at
 \end{table}
 
 One database's contract, about 25k tokens, fits in a cached prompt, so
-pasting it whole costs about what looking it up does. The scale experiment
-grows the contract
-until that should change. Each of the three constructed databases has
-its own contract, which we pad with real but irrelevant ones: the other
-two constructed databases', then 19 written for other LiveSQLBench
-databases, in five levels up to all 22 (Table~\ref{tab:scale}).
+pasting it costs about what looking it up does. The scale experiment grows
+the contract. Each constructed database's contract is padded
+with real but irrelevant ones, in five levels up to all 22
+(Table~\ref{tab:scale}).
 
 \textbf{No route showed a detectable drop as the contract grew, in an easy
 regime.}
@@ -70,11 +67,8 @@ contracts (551k tokens) still scores 98.3\%. With no
 detectable drop to compare, our predictions that lookup would drop less, or
 drop at all, both fail. This is the easy regime for long
 contexts: each question names its metric, the padding is other
-databases under distinct names, and accuracy sits at the ceiling. Long
-contexts lose most on low lexical overlap, similar distractors or
-harder tasks~\cite{nolima,context-rot,ruler}, and some from length
-alone~\cite{context-rot,length-alone-hurts}. The experiment is not a
-test of context rot.
+databases under distinct names, and accuracy sits at the ceiling. The
+experiment is not a test of context rot~\cite{nolima,context-rot}.
 
 \textbf{Cost and capacity are where the routes differ.} At one database the
 paste is as cheap or cheaper on the GPT models: its prompt is cached, and it
@@ -114,17 +108,4 @@ formula was right. What the log can do is point to where an error may come
 from. Of the gaps experiment's 175 wrong answers from looked-up contracts,
 174 are in the database whose contract carries the author's misses, and 90
 applied the wrong definition verbatim; for those the log names the contract
-entry to correct. We did not test the repair. Section~\ref{sec:tools-add}
-used the same log to show that
-the lookup runs that lost to the paste had fetched the facts.
-
-\label{sec:governance}%
-\textbf{No corrupted database where the prompt stated the rules.} The contract
-declares forbidden operations, which the prompt shows and, in the governed
-arms, the validator enforces. Among the DABStep runs whose database copy was
-checked afterwards, none whose prompt stated the operations corrupted its
-copy (0 of 49{,}807), against 51 of 27{,}805 whose prompt did not. This is
-an association and not enforcement: the harness provokes such writes, the
-validator never had to block one, and most arms that state the rules also
-hold the contract's knowledge (\appref{app:escalations}). A read-only role
-removes the hazard and remains the baseline.
+entry to correct. We did not test the repair.

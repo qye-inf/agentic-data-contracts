@@ -1,6 +1,6 @@
 % The submission's first result section. The extended version prints
 % 05-knowledge.tex, which holds this material at greater length.
-\section{The Tools Alone Do Not Produce the Lead}
+\section{The Tools Alone Do Not Reproduce the Lead}
 \label{sec:results}
 \label{sec:decomposition}
 
@@ -25,7 +25,8 @@
 \caption{DABStep hard-task accuracy (\%) over $k$ repeats, $n{=}332$
 (\mDS{}: the 226 hard tasks it completed in all four arms). \armS{} to
 \armH{} adds the governed tools, their instruction and the rules, with
-nothing to look up; \armH{} to \armC{} restores the knowledge.}
+nothing to look up; \armH{} to \armC{} restores the knowledge. \mLuna{} did
+not run \armH{}; its \armM{} and \armC{} are in Table~\ref{tab:facts}.}
 \label{tab:decomposition}
 \end{table}
 
@@ -33,43 +34,60 @@ nothing to look up; \armH{} to \armC{} restores the knowledge.}
 the manual by 19.9 hard-task points on \mSol{} (116 tasks to 9; 95\%
 interval over question shapes [$+7$, $+34$]), by 22.7 (official) or 23.2
 (end-to-end) on \mQwen{}, and by 42.9 on \mLuna{} (79.6\% against 36.7\%).
- Both arms describe the same domain, so the lead looks like
-delivery: a rule one lookup away, against a rule somewhere in a long
-prompt. The ablation of Table~\ref{tab:decomposition} asks first what
-the tools do with nothing to deliver. \armH{} keeps the governed tools,
-their instruction to look things up before writing SQL, the table list,
-the rules and every name and type, and has nothing to look up
-(Section~\ref{sec:hollow}). The step from \armH{} to \armC{} therefore
-measures the knowledge given those tools, not knowledge against none. Six
-models ran all four
-arms; \mLuna{} did not run \armH{}. The ablation fixed no predictions
-(Section~\ref{sec:prereg}).
+It sits in different parts of the hard tasks (exploratory; rule-matching
+first, then other hard): 10.9 and 33.3 points on \mSol{}, 38.7 and 49.1 on
+\mLuna{}, and 35.7 and 4.5 on \mQwen{} end-to-end. On \mQwen{} it also
+coincides with the cap on tool calls. Its \armM{} arm reaches the cap on
+30.7\% of rule-matching runs and its contract arm on 0.5\%, and the lead is
+7.9 points on the 110 rule-matching tasks where neither arm ran out and 70.0
+on the other 89. Running out is partly a symptom of not knowing the
+procedure, so this locates \mQwen{}'s lead and does not explain it; in these
+two arms the GPT-6 models never run out.
+
+Both arms describe the same domain, so the lead looks like delivery: a rule
+one lookup away, against a rule somewhere in a long prompt. The ablation of
+Table~\ref{tab:decomposition} asks first what the tools do with nothing to
+deliver. \armH{} keeps the tools, the rules and every name, and has nothing
+to look up (Section~\ref{sec:hollow}); \mLuna{} did not run it. The step
+from \armH{}
+to \armC{} therefore measures what the knowledge adds when the tools are
+already there. The ablation fixed no predictions (Section~\ref{sec:prereg}).
 
 \textbf{Restoring the knowledge is the large step on all six models.}
 From \armH{} to \armC{} accuracy rises by 50.0 hard-task points on
 \mSol{} (205 tasks to 12 over the three repeats; over the 38 question
 shapes [$+32.1$, $+66.2$]), by 34.5 (official) and 43.8 (end-to-end) on
-\mQwen{} (interval lower ends over shapes of $+24$ or more), and by 26.2 to
-35.8 on
-the four models run once. Nearly all of the gain is on fee questions:
-on the 294 hard tasks that concern fees the step is $+57.6$ on \mSol{},
-and on the other 38 it is $-8.8$ ($-0.9$ on \mQwen{}, end-to-end).
+\mQwen{} (both intervals over shapes start at $+23.6$ or above), and by 26.2
+to 35.8 on the four models run once. The contract's lead over the bare
+schema, which does not pass through \armH{}, is 29 to 45 points on the six
+models. 
 
-\textbf{The empty tools are worth $-9$ to $+15$ points, and at most
-$+0.2$ on the two repeated models.} From \armS{} to \armH{} the step is
-$-8.5$ points on \mSol{} (23 tasks to 66; over shapes [$-16$, $-2$]) and
-$-5.5$ (official) or $+0.2$ (end-to-end) on \mQwen{}. On the models run
-once it is $+0.0$ on \mDS{}, $+5.4$ on \mGLM{}, $+15.1$ on \mSON{} and
+\textbf{The emptied contract is worth $-9$ to $+15$ points over the schema,
+and the low end is an abstention.} From \armS{} to \armH{} the step is
+$-8.5$ points on \mSol{}
+(23 tasks to 66; over shapes [$-16$, $-2$]) and $-5.5$ (official) or $+0.2$
+(end-to-end) on \mQwen{}. \mSol{}'s deficit is mostly abstention. With the
+emptied
+contract it answers ``Not Applicable'', which DABStep allows and which is
+the gold of no hard task, on 42.3\% of its hard-task runs, against 0.6\%
+with the bare schema, and 90 of the 107 rule-matching runs it lost to the
+schema are such answers (exploratory). The emptied contract keeps a rule
+that fee computations must follow its definitions, and the definitions are
+blank (Section~\ref{sec:hollow}); that is the likely cause, though no arm
+drops the rule. On the other hard tasks the step is $+4.0$. We therefore do
+not read the 8.5 points as a cost of the tools, and \mSol{}'s
+50.0-point knowledge step starts from a baseline that abstains; from the
+bare schema the contract gains 41.5. No other model abstains in more than
+6\% of its hard-task runs with the emptied contract. On the models run once
+the step is $+0.0$ on \mDS{}, $+5.4$ on \mGLM{}, $+15.1$ on \mSON{} and
 $+14.2$ on \mGPT{}; on those last two \armH{} also beats the manual, by 14.2
-and 0.9 points, and on the other four it trails it. On all six the knowledge
-step is the larger one, and \armH{} ends 26 to 50 points below the contract.
-The manual in the
-prompt helps too: \armM{} beats \armS{} by 21.6 points on \mSol{} and by
-6.3 or 20.8 on \mQwen{}.
+and 0.9 points, to which the metric names it keeps may contribute. On all
+six the knowledge step is the larger one, and \armH{} ends 26 to 50 points
+below the contract.
 
-The tools without the knowledge, then, did not reproduce the lead on any
-model. That
-leaves two candidates. The contract may say something the manual does
+The tools without the knowledge, then, did not reproduce the lead on any of
+the six models. That leaves two candidates. The contract may say something
+the manual does
 not, which Section~\ref{sec:knowledge} examines. Or the tools may help
 an agent use knowledge that both hold, which Section~\ref{sec:delivery}
 tests by delivering one contract with and without them.

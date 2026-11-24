@@ -11,8 +11,8 @@
 
 \texttt{agentic-data-contracts} is an open-source Python library that loads
 a data contract and exposes a database to an agent through governed tools.
-It is the instrument here, not the contribution. A contract is two YAML
-files. One declares the tables the agent may read, the operations it may
+A contract is two YAML files. One declares the tables the agent may read,
+the operations it may
 not issue, and the domains, each with a prose description. The other
 declares the metrics, each with a description and an executable SQL
 expression, and the tables, with a description for each column. The DABStep
@@ -33,11 +33,15 @@ domain, metric, column or relationship) and every SQL expression, and
 keeping every name, type, table list, rule and tool. A domain lookup against
 it returns \emph{``No documentation is available for this domain.''} A
 test asserts that no 6-gram of the manual survives into it, and the
-transcripts confirm the agents still looked things up (\mGLM{} called the
-domain lookup on 272 of 401 tasks). What differs between \armH{} and \armC{}
-is therefore the knowledge, words and SQL together; emptying it also
-shortens the system prompt, from 2{,}475 characters to 1{,}984, and we did
-not pad it.
+transcripts confirm the agents still looked things up (one model called the
+domain lookup on 272 of its 401 tasks). What differs between \armH{} and
+\armC{} is therefore the knowledge, words and SQL together. The control is
+not neutral in two respects. It keeps the 14 metric names, which outline the
+procedure, and it keeps a rule that fee computations must follow the
+contract's metric definitions, which are now blank
+(Section~\ref{sec:decomposition} reports what one model did with that).
+Emptying also shortens the system prompt, from 2{,}475 characters to
+1{,}984, and we did not pad it.
 
 \textbf{The original contract}\label{sec:authoring-paths} for DABStep was
 written in one interactive session on 2026-08-30: a model drafted most of
@@ -50,7 +54,10 @@ data stores ``all'' as an empty list was taken from the data and marked as
 an interpretation. That the fees of overlapping rules add up was not
 marked: the contract sums over a join of each transaction to ``the fee
 rule that matches it'', which counts every rule that matches. The data
-cannot settle that convention; the gold uses it too.
+cannot settle that convention; the gold uses it too. The contract's own
+header says its facts come from the two documents and the schema alone: the
+study began on the premise that contract and manual hold the same knowledge,
+and these two facts are where the premise fails.
 
 \subsection{Arms}
 \label{sec:arms}
@@ -87,9 +94,11 @@ cannot settle that convention; the gold uses it too.
 \draw[move] (MW) -- node[lab, right]{the summing, \S\ref{sec:second-fact}} (MN);
 \draw[move] (T) -- node[lab, above]{route, \S\ref{sec:tools-add}} (C);
 \draw[move] (TP) -- node[lab, above]{route, \S\ref{sec:tools-add}} (CP);
+\draw[move] (T) -- node[lab, left]{wording, \S\ref{sec:tools-add}} (TP);
 \end{tikzpicture}}
-\caption{The DABStep arms by what the agent knows (rows) and how it
-reaches the agent (columns). Each arrow is one contrast and the section that
+\caption{The DABStep arms by what the agent is told, and in which words
+(rows), and how it reaches the agent (columns). Each arrow is one contrast
+and the section that
 measures it. Prompt arms use the plain tools, lookup arms the governed ones,
 so a route arrow changes both. The puzzle is the lead of \armC{} over
 \armM{}.}
@@ -107,37 +116,43 @@ the database's knowledge base (KB). It is what a practitioner without a
 contract would do. \armC{} is the original contract behind the governed
 tools, and \armH{} its hollow counterpart. These four form the ablation.
 
-Two more prompt arms change what is known and nothing else. \armMw{} is
-\armM{} plus the first fact as a note, and \armMws{} adds the second; no
-note's wording changes between runs. \armT{} goes the other way and changes
+Two more prompt arms add facts and keep the route: \armMw{} appends the
+first fact to \armM{} as a note, and \armMws{} the second. Each note sits at
+the end of the prompt under its own heading, and no note's wording changes
+between runs. \armT{} goes the other way and changes
 the \emph{route}: it pastes the original contract's YAML files into
 the prompt over the plain tools, so it holds what \armC{} holds and reaches
 the agent as \armM{} does. A route contrast is thus a bundle: the tools,
 their validator and their instructions change together with where the text
-sits.
+sits. The text differs too. The pasted files include their YAML comments,
+28\% of their length, which a lookup never returns; no comment states either
+fact, and a header names the benchmark. In running text \emph{the noted
+manual} is \armMws{}
+and \emph{the paste} is the pasted contract.
 The
 \emph{reworded} contract is a copy edited to state the two facts in the
-notes' words, where each is used; it is pasted or looked up like the
-original. The extended version~\cite{extended} lists the further arms of
-the experiments reported there.
+notes' words, where each is used; it is pasted or looked up like the original.
 
 \subsection{Benchmarks and tasks}
 \label{sec:benchmarks}
 
-\textbf{DABStep}~\cite{dabstep} asks financial-analytics questions over
-one payments warehouse, with a vendor manual as its documentation. Most
-hard tasks turn on one procedure: matching each payment to the fee rules
-that apply to it and computing a fee. We use the 401 of its 450 test tasks
-for which we reconstruct a gold (332 \emph{hard}, 69 easy). The 199
+\textbf{DABStep}~\cite{dabstep}. We use the 401 of its 450 test tasks for
+which we reconstruct a gold (332 \emph{hard}, 69 easy). The 199
 \emph{rule-matching} tasks are those that two blind model raters both marked
-as matching records against a rule table, in practice the fee rules. The
-subset was first examined after a prediction on LiveSQLBench failed
-(extended version), and every run commit for DABStep's own
-tasks, from the first route contrast with the original contract
-(Section~\ref{sec:delivery}) onward, fixed it as the primary subset. A
-\emph{question shape} is a question template with its parameters, such as
-merchant and month, taken out: 38 shapes cover the hard tasks and 25 the
-rule-matching ones.
+as matching records against a rule table: in practice they apply the fee
+rules to a merchant's payments, and they include every question that totals
+fees. All 199 are hard. The remaining 133 are the \emph{other hard} tasks;
+all but 8 ask about the fee rules themselves, such as which rules apply to
+given characteristics or what a card scheme would charge on average, with no
+payments to total. The
+subset was defined partway through the study, and every later run on
+DABStep's own tasks, from the first route contrast with the original
+contract (Section~\ref{sec:delivery}) on, fixed it in advance as its primary
+subset;
+reading the hard tasks in these two parts is exploratory. A \emph{question
+shape} is a question template with its parameters, such as merchant and
+month, taken out: 25 shapes cover the rule-matching tasks and 13 the other
+hard ones.
 
 \textbf{LiveSQLBench}~\cite{livesqlbench} (Base-Full v1) asks SQL
 questions over 22 databases, each shipped with a KB of 30 to 96 entries.
@@ -145,8 +160,8 @@ We port it from PostgreSQL to DuckDB and use the 302 read-only tasks whose
 gold reproduces exactly there. For experiments that need knowledge
 complete by construction, we added two new pieces of knowledge to the KB of
 each of three of its databases, with 60 \emph{constructed questions};
-separate model sessions drafted the pieces and the questions, reimplemented
-each piece from its text, and solved every question from the KB alone.
+separate model sessions drafted them, reimplemented each piece from its text
+and solved every question from the KB alone.
 
 \subsection{Models and runs}
 \label{sec:models}
@@ -171,6 +186,18 @@ order: the ablation, the first note, the original contract pasted or looked
 up, the second note, the reworded contract, the new questions, and last
 \mSol{}'s run with both notes.
 
+Every run may make 40 tool calls. One that reaches the cap is asked once
+more, without tools, for its best answer, which is graded like any other.
+The GPT-6 models reach the cap in under 1\% of runs in every arm, and no
+model on more than 2\% of runs on the other hard tasks. On the rule-matching
+tasks \mQwen{} reaches it on 26 to 34\% of runs in the ablation's three arms
+without the contract, on 3 to 4\% with both notes and on about 1\% with the
+contract; \mSON{}, \mGLM{} and \mDS{} reach it on 9\% or more in \armS{} and
+\armM{} and never with the contract. An agent that lacks
+a fact spends tool calls looking for it, so on those models a lift on the
+rule-matching tasks cannot be divided into answers corrected and calls
+saved.
+
 \subsection{Scoring}
 \label{sec:grading}
 \label{sec:golds}
@@ -179,21 +206,23 @@ DABStep withholds its test golds. We reconstruct them from the
 leaderboard's published per-task files, taking for each task the answer
 shared by at least 75\% of the submissions graded correct on it; excluding
 five such answers that verification showed wrong leaves the 401. Two arms
-submitted to the leaderboard check the reconstruction where it matters:
+submitted to the leaderboard check the reconstruction on the headline
+contrast:
 against the withheld golds the contract still leads the manual, by 33.1
-points on the benchmark's 378 hard tasks on \mGLM{} (137 tasks to 12), and
+points on the benchmark's 378 hard tasks on \mGLM{}, and
 our golds are 3.0 to 5.7
-hard-task points lenient on both arms (\appref{app:leniency}). Answers
-are graded by DABStep's own scorer. \mQwen{} often states its working and
-then the answer as its last paragraph, which that scorer marks wrong. The
-\emph{end-to-end} view also credits an answer whose last paragraph the same
-scorer accepts, and never downgrades; we report it beside the
-\emph{official} view on
-\mQwen{}, and on the GPT-6 models the two agree. LiveSQLBench answers are
+hard-task points lenient on both arms (\appref{app:leniency}). Answers are
+graded by DABStep's own scorer applied to the agent's whole final message;
+this is the \emph{official} view. \mQwen{} often states its working and then
+the answer as its last paragraph, which the official view marks wrong. The
+\emph{end-to-end} view also accepts an answer when the same scorer accepts
+that last paragraph, and never downgrades. On the GPT-6 models the two
+agree. On \mQwen{} we give both, and tables are end-to-end unless marked.
+LiveSQLBench answers are
 SQL, graded by the benchmark's own result-table comparison, with three
-documented normalisations for the DuckDB port that were fixed with the task
-set. Accuracy is
-\emph{strict}: a run that ends in an error or at the turn limit is wrong.
+normalisations for the DuckDB port fixed with the task set. Accuracy is
+\emph{strict}: a run that ends in an error or without an
+answer is wrong.
 
 \subsection{Pre-registration and statistics}
 \label{sec:prereg}
@@ -202,16 +231,15 @@ From the first experiment with a note (Section~\ref{sec:one-fact}) on, every
 experiment committed its arms, endpoints and decision rules to the
 repository before its sweep, or before the analysis where it analyses
 existing runs, and every result row stamps the commit it ran on. We call a
-prediction or test fixed this way \emph{pre-registered}. One prediction,
-reported in the extended version, was fixed after two repeats' per-arm
-totals were seen but before the statistic it predicts, as its registration
-states. The ablation fixed a
+prediction or test fixed this way \emph{pre-registered}; one, reported in
+the extended version, was fixed after two repeats' totals had been seen. The
+ablation fixed a
 design but no predictions, so the knowledge
 step of Section~\ref{sec:decomposition} has no pre-registered outcome. In
 all, 85 predictions were fixed in 21 commits: 45 held (26 by a
 directional
-significance test, 8 by a count or point estimate, 7 ties that were not
-rejected and 4 one-sided bounds), 3 held in part, one was read as
+significance test, 8 by a count or point estimate, 7 ties and 4 one-sided
+bounds), 3 held in part, one was read as
 equivalent, 28 failed, and 8 were not read because the check that their
 experiment's treatment had worked failed. Table~\ref{tab:ledger} counts them
 by family, failures included, and the extended version lists each with its
@@ -251,8 +279,7 @@ dropping ties; we write ``205 tasks to 12'' and test it with an exact
 sign test (McNemar's exact test for the single
 runs~\cite{mcnemar,dietterich}). Tasks are not independent: DABStep's
 fall into question shapes, LiveSQLBench's into databases, the constructed
-questions into pieces of knowledge (the five data-informed gaps of the gaps
-experiment).
+questions into pieces of knowledge.
 Effects are therefore given in percentage points with a 95\% bootstrap
 interval over those clusters, and the text says
 where a task-level test and its cluster-level counterpart disagree. The
@@ -262,10 +289,13 @@ difference on the rule-matching tasks, a two-sided sign-flip test over the
 per-shape sums, and 90\% and 95\% intervals by inverting that test. Applied
 to the contrasts run before it, that analysis is exploratory. A
 pre-registered \emph{tie} holds when the difference is within 5 points and
-the sign test gives
-$p \geq 0.10$; we call that \emph{not rejected}, which does not show
-equivalence. A one-sided \emph{bound} holds when the 90\% interval's end
-on the bounded side lies within the margin. Differences are computed from
+the sign test gives $p \geq 0.10$, which does not show equivalence. A
+one-sided \emph{bound} of 5 points holds when the 90\% interval's end on the
+bounded side lies within 5 points. \emph{Shape $p$} is the $p$-value of the
+sign-flip test over shapes; a difference is \emph{detectable} when that
+test, or the test pre-registered for it, gives $p<0.05$; and an arm leads
+\emph{in estimate} when the point estimate favours it and no test
+establishes the lead. Differences are computed from
 unrounded accuracies and can differ by 0.1 from the difference of two
 printed cells. $p$-values in the text are two-sided unless marked, and are
 quoted no smaller than $10^{-10}$; a pre-registered verdict is read at the
