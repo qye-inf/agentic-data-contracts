@@ -72,8 +72,7 @@ of context rot.
 
 \textbf{Cost and capacity are where the deliveries differ}
 (Table~\ref{tab:scale}). At one database the YAML arm is as cheap or
-cheaper: its prompt is cached, and it takes fewer turns (2.7 to 4.1,
-against lookup's 5.1). From 2x lookup is cheaper on the GPT models, on 58 of 60 tasks
+cheaper: its prompt is cached, and it takes fewer turns (2.7 and 3.8, against lookup's 5.1). From 2x lookup is cheaper on the GPT models, on 58 of 60 tasks
 at 4x on \mLuna{} and all 60 on \mSol{} (P52), $p{<}10^{-10}$ on each, and
 6.4 times cheaper on \mLuna{} at 22 databases, cached or uncached. The same
 knowledge as a prose KB costs about 1.1 times lookup's at 4x on the GPT
@@ -121,8 +120,8 @@ none. The harness provokes such writes: the plain tool opens a writable
 connection per call, which drops temporary tables, so agents turned to
 persistent ones (\appref{app:escalations}). Every later run on DABStep's
 tasks was checked by an integrity test on its own working copy of the
-database: \textbf{no corrupted copy in 48{,}604 runs whose prompt stated
-the forbidden operations, against 51 in 24{,}196 runs whose prompt did
+database: \textbf{no corrupted copy in 49{,}807 runs whose prompt stated
+the forbidden operations, against 51 in 27{,}805 runs whose prompt did
 not}. Only \mQwen{} has events enough to compare: 45 of its 9{,}624 runs
 without the rules, none of its 18{,}045 with them, 7{,}218 of these in
 pasted-YAML arms that stated the rules over plain tools with nothing
@@ -135,8 +134,8 @@ enforcement. A read-only role removes the hazard and remains the baseline.
 \else
 The contract declares forbidden operations, shown in the prompt and
 enforced by the tools' static checks. Every DABStep run after the four
-single ones had its database copy checked afterwards: \textbf{no corrupted copy in 48{,}604 runs whose
-prompt stated the forbidden operations, against 51 in 24{,}196 runs whose
+single ones had its database copy checked afterwards: \textbf{no corrupted copy in 49{,}807 runs whose
+prompt stated the forbidden operations, against 51 in 27{,}805 runs whose
 prompt did not}, 45 of them \mQwen{}'s. The harness
 provokes such writes (\appref{app:escalations}), the validator never had
 to block one, and the arms that state the rules also hold the contract's

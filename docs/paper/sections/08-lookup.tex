@@ -79,7 +79,7 @@ test of context rot.
 \textbf{Cost and capacity are where the routes differ.} At one database the
 paste is as cheap or cheaper on the GPT models: its prompt is cached, and it
 takes
-fewer turns (2.7 to 4.1, against lookup's 5.1). From 2x on, lookup is
+fewer turns (2.7 and 3.8, against lookup's 5.1). From 2x on, lookup is
 cheaper on the GPT models, on 58 of 60 questions at 4x on \mLuna{} and
 all 60 on \mSol{} (as pre-registered; $p{<}10^{-10}$ on each), by a factor
 of 1.7 to
@@ -123,7 +123,7 @@ the lookup runs that lost to the paste had fetched the facts.
 declares forbidden operations, which the prompt shows and, in the governed
 arms, the validator enforces. Among the DABStep runs whose database copy was
 checked afterwards, none whose prompt stated the operations corrupted its
-copy (0 of 48{,}604), against 51 of 24{,}196 whose prompt did not. This is
+copy (0 of 49{,}807), against 51 of 27{,}805 whose prompt did not. This is
 an association and not enforcement: the harness provokes such writes, the
 validator never had to block one, and most arms that state the rules also
 hold the contract's knowledge (\appref{app:escalations}). A read-only role
