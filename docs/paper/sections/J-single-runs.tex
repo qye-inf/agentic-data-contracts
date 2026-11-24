@@ -214,8 +214,7 @@ compiles to gold. And it converts accuracy into recovery against a proven
 ceiling. We call the 176 the \emph{macro} bucket. Of the remaining tasks,
 148 need the same semantics plus a counterfactual or an optimisation the
 views do not encode (\emph{derived}), and 77 involve no fee semantics, 8
-of them hard. (The 294 fee tasks of Section~\ref{sec:decomposition} are a
-narrower set, the hard tasks whose question names fees.) A
+of them hard. (The 294 fee tasks of \appref{app:notes} are a narrower set, the hard tasks whose question names fees.) A
 layer compiled from a domain contract's declared expressions therefore
 reaches 53\% of this benchmark's hard set, a bound on that kind of layer
 rather than on pre-computation in general (Section~\ref{sec:prior}). On
@@ -455,7 +454,7 @@ Forced answers & 0 & 8 & 0 & \textbf{0} \\
 \bottomrule
 \end{tabular}
 \caption{Work and cost per arm. The contract arm uses the fewest turns and
-the least reasoning on every model and never exhausts its output budget; it
+the least reasoning on every model and never reaches the tool-call cap; it
 is the cheapest arm per correct answer on three of the four. \mDS{}'s
 reasoning row is per task rather than a total, because its complete-case set
 has fewer rows than the other runs.}
@@ -465,7 +464,7 @@ has fewer rows than the other runs.}
 \armC{} has less to search for. On all four
 models it uses the fewest turns and the least reasoning (by a factor of two
 to three on three models, by 12\% on \mSON{}), and it is the only arm that
-never exhausted its output budget on any model (Table~\ref{tab:efficiency};
+never reached the tool-call cap on any model (Table~\ref{tab:efficiency};
 on reporting cost beside accuracy, see~\cite{agents-that-matter}).
 EvoOntology's lookup layer cuts turns the same way, from 14.6 per task to
 8.4~\cite{evoontology}.

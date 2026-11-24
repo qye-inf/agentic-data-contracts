@@ -1,6 +1,6 @@
-% The submission's fourth result section. The extended version prints
-% 07-authoring.tex, which also reports the compile experiments, the
-% 55-task LiveSQLBench runs and the procedural-load analysis.
+% The fourth result section, shared by both builds; Appendix Q
+% (Q-authoring.tex) reports the compile experiments, the 55-task
+% LiveSQLBench runs and the constructed procedures.
 \section{Where the Facts Come From}
 \label{sec:authoring}
 
@@ -93,8 +93,7 @@ model session that turns documentation into a contract, here Opus~5.5
 working from the manual with read access to the data and without the golds,
 also recorded that the
 data stores ``all'' as an empty list. It noted that several fee rules
-can match one payment and left open how their fees
-combine~\cite{extended}.
+can match one payment and left open how their fees combine\ifextended{} (\appref{app:authoring})\else~\cite{extended}\fi.
 
 \subsection{LiveSQLBench's KB leaves many reference answers open}
 \label{sec:lsb-knowledge}
@@ -117,7 +116,7 @@ entries the gold uses. They agree on 89\% of tasks
 ($\kappa{=}0.79$), and both find a choice left open on 132 of the 302 and
 none on 138, splitting on 32. On those 270 tasks, the arms given the KB (in
 the prompt, and two
-arms built from a compiled form of it~\cite{extended}) solve about 60\% of
+arms built from a compiled form of it\ifextended, \appref{app:authoring}\else~\cite{extended}\fi) solve about 60\% of
 the settled ones and 14\% of the open ones. The bare schema
 differs too (39\% and 6\%), and the knowledge's gain over it is the same in
 log-odds on the two kinds ($+0.84$ and $+0.89$): open tasks are harder, not

@@ -1,5 +1,5 @@
-% The submission's threats section. The extended version prints
-% 09-threats.tex, which is longer.
+% The threats section, shared by both builds; Appendix S (S-details.tex)
+% holds further notes.
 \section{Threats to Validity}
 \label{sec:threats}
 
@@ -12,15 +12,14 @@ documentation leaves open are common (Section~\ref{sec:lsb-knowledge}),
 not that stating them recovers accuracy: in an experiment on 55 of its
 tasks, on
 \mLuna{},
-corrections written from the golds of 27 did not detectably carry to the
-other 28~\cite{extended}. Our LiveSQLBench results are on the 302 of its 600
+corrections written from the golds of 27 did not detectably carry to the other 28\ifextended{} (\appref{app:authoring})\else~\cite{extended}\fi. Our LiveSQLBench results are on the 302 of its 600
 tasks that
 are read-only and reproduce exactly in our port. We did not use EntSQL,
 DataSpace or BI-Bench: they give nearly every task its own document, so
 there is no rule to state once~\cite{entsql,dataspace,bi-bench}.\footnote{A
 pre-registered test on
 DataAgentBench~\cite{dab-berkeley}, whose hints hold for many queries,
-is reported in the extended version: eight of its 13 predictions, the
+is reported in \ifextended\appref{app:dab}\else the extended version\fi: eight of its 13 predictions, the
 route's among them, were not interpreted because the benchmark's own hints
 did not detectably help either model.}
 
@@ -109,7 +108,7 @@ are read only through paired tests. Apart from Holm over four
 predictions of the reworded-contract experiment, no multiplicity
 correction is applied. Bonferroni over the 57 predictions of the experiments
 before it keeps every directional one that held by a task-level test,
-except one reported only in the extended version, marginally. The later
+except one \ifextended(P22, \appref{app:authoring})\else reported only in the extended version\fi, marginally. The later
 tests (the token comparison at 22 databases, the new questions, \mSol{}'s
 second-note lift and the disagreement tests) survive Bonferroni over all 85.
 Over shapes, \mQwen{}'s lookup lead with the original contract ($p{=}0.02$)
@@ -123,9 +122,7 @@ transfer~\cite{death-schema-linking,spider2}. No arm retrieves from the
 original documentation. The DABStep route comparisons ran on \mLuna{} and
 \mQwen{} only. Every arm writes SQL, so an executable semantic layer's
 pre-computed metrics are untested. Temperature is 0 for \mGLM{}, \mDS{} and
-\mQwen{}; the other models' endpoints reject the setting. The extended
-version reports three harness defects, one of which handicapped \mGLM{}'s
-governed arms, and how often runs wrote to their database copy; a read-only
+\mQwen{}; the other models' endpoints reject the setting. \ifextended Appendices~\ref{app:harness} and~\ref{app:writes} report\else The extended version reports\fi{} three harness defects, one of which handicapped \mGLM{}'s governed arms, and how often runs wrote to their database copy; a read-only
 role remains the baseline there.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report

@@ -1,6 +1,5 @@
-% The submission's setup. The extended version prints the longer
-% 03-system.tex and 04-design.tex in its place; every label other sections
-% refer to is defined in both.
+% The setup, shared by both builds; Appendix N (N-system.tex) holds the
+% tools, the experiments table and the arm list in full.
 \section{Setup}
 \label{sec:system}
 \label{sec:design}
@@ -231,8 +230,7 @@ From the first experiment with a note (Section~\ref{sec:one-fact}) on, every
 experiment committed its arms, endpoints and decision rules to the
 repository before its sweep, or before the analysis where it analyses
 existing runs, and every result row stamps the commit it ran on. We call a
-prediction or test fixed this way \emph{pre-registered}; one, reported in
-the extended version, was fixed after two repeats' totals had been seen. The
+prediction or test fixed this way \emph{pre-registered}; one, reported in \ifextended\appref{app:predictions}\else the extended version\fi, was fixed after two repeats' totals had been seen. The
 ablation fixed a
 design but no predictions, so the knowledge
 step of Section~\ref{sec:decomposition} has no pre-registered outcome. In
@@ -242,8 +240,7 @@ significance test, 8 by a count or point estimate, 7 ties and 4 one-sided
 bounds), 3 held in part, one was read as
 equivalent, 28 failed, and 8 were not read because the check that their
 experiment's treatment had worked failed. Table~\ref{tab:ledger} counts them
-by family, failures included, and the extended version lists each with its
-commit and outcome. The text says where a result rests on a pre-registered
+by family, failures included, and \ifextended\appref{app:predictions}\else the extended version\fi{} lists each with its commit and outcome. The text says where a result rests on a pre-registered
 test. Every other comparison, interval and $p$-value was chosen after data
 had been seen and is exploratory; we repeat that where a claim leans on one.
 
@@ -251,7 +248,8 @@ had been seen and is exploratory; we repeat that where a claim leans on one.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrll@{}}
+\ifextended\def\fitcol#1{\resizebox{\columnwidth}{!}{#1}}\else\def\fitcol#1{#1}\fi
+\fitcol{\begin{tabular}{@{}lrrrll@{}}
 \toprule
 \tabhead{Experiments} & \tabhead{Fixed} & \tabhead{Held} & \tabhead{Failed} & \tabhead{Other} & \tabhead{Section} \\
 \midrule
@@ -266,10 +264,10 @@ DataAgentBench & 13 & 1 & 4 & 8 not read & \ref{sec:threats} \\
 \midrule
 All & 85 & 45 & 28 & 12 & \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{All 85 pre-registered predictions by family of experiments, and
 where this paper reports from each family; the rest of each family, and
-the constructed procedures, are in the extended version~\cite{extended}.}
+the constructed procedures, are in \ifextended Appendices~\ref{app:notes} to~\ref{app:details}\else the extended version~\cite{extended}\fi.}
 \label{tab:ledger}
 \end{table}
 

@@ -11,8 +11,7 @@ and the script had run on synthetic rows only.
 \paragraph{Definitions.} A run's \emph{value} is what it submitted. On
 DABStep that is the final paragraph of its answer, the text the end-to-end
 view grades. On LiveSQLBench it is the result table of its graded SQL,
-replayed read-only on the task's database under the grader's cleaning. A
-run that ended at an error or the turn limit has no value, nor does one
+replayed read-only on the task's database under the grader's cleaning. A run that ended at an error or at a cap without an answer has no value, nor does one
 whose SQL fails or times out. Two runs \emph{agree} when both have a value
 and the benchmark's own scorer accepts one against the other, in either
 order. A task is \emph{flagged} on a model and arm when its three repeats

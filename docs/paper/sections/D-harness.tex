@@ -42,8 +42,7 @@ of tool calls: small, but in the treatment's favour. \mSON{} ran with the
 cap in place (484 preview calls, none over 50 rows); the other three are as
 they ran.
 
-\paragraph{The forced-answer policy.} When an agent exhausts its output
-budget the harness forces a final answer instead of discarding the row. On
+\paragraph{The forced-answer policy.} When an agent reaches a usage cap, in nearly every case the cap of 40 tool calls, the harness asks for a final answer instead of discarding the row. On
 \mGLM{} that produced one additional correct answer out of 59, nearly
 worthless for accuracy, but it eliminated unscoreable rows, and those rows
 were 41 \armS{}, 18 \armM{} and zero in either governed arm. Dropping them
@@ -51,8 +50,7 @@ would have inflated the two baselines by silently discarding their hardest
 tasks. In the arm order of the tables (\armS{}, \armH{}, \armM{}, \armC{}), \mDS{}
 repeats the pattern (49, 15, 38 and zero on its complete-case set; 55, 15
 and 42 before it), \mSON{} forces 43, 27, 32 and zero, and \mGPT{} forces 8
-answers in \armH{} and none elsewhere. \armC{} is the only arm
-that never exhausted its budget on any run.
+answers in \armH{} and none elsewhere. \armC{} is the only arm that never reached a cap on any run.
 
 \paragraph{The digest defect.} The contract digest is stamped
 unconditionally, so \armH{}'s rows on \mGLM{}, \mDS{} and \mGPT{} carry the

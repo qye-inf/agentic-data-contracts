@@ -2,11 +2,10 @@
 % acmart.cls (v2.19), pvldb.sty and ACM-Reference-Format.bst are vendored
 % unmodified from github.com/vldbproceedings/VLDB-Template at 39c95f5; the
 % guidelines make deviating from them grounds for desk rejection. Shares
-% the abstract, 02-background and 10-conclusion with main.tex; its other
-% sections (01-introduction, 03-setup, 04-tools, 05-facts, 06-route,
-% 07-sources, 08-lookup, 09-validity) are its own, and main.tex prints the
-% longer 01-intro to 09-threats instead. The class, the top matter and the
-% appendix switch differ too. Build with `make pvldb.pdf`.
+% every body section file with main.tex, the extended version, which adds
+% appendices A to S; `\ifextended` marks the few passages that differ. The
+% class, the top matter and the appendix switch differ too. Build with
+% `make pvldb.pdf`.
 \PassOptionsToPackage{hyphens}{url}
 \documentclass[sigconf,nonacm]{acmart}
 

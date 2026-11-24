@@ -35,7 +35,7 @@ how much the released KB leaves open with nothing masked. Enterprise
 benchmarks whose schemas exceed a context window~\cite{spider2,beaver} are
 outside our scope; of DataAgentBench, whose datasets span database
 systems~\cite{dab-berkeley}, we load nine into DuckDB for one pre-registered
-experiment (Section~\ref{sec:threats}\ifextended\else, footnote\fi).
+experiment (Section~\ref{sec:threats}, footnote).
 
 \subsection{Three kinds of layer}
 \label{sec:layers}
@@ -92,8 +92,7 @@ data~\cite{knowledge-to-sql,seed}, the precedent for our \ifextended
 compiled and \fi authored contracts. These measure the value of the content.
 None combines the two controls on one layer: emptying the content while its
 tools and instructions stay, and holding the content and its wording equal while its delivery varies. Benchmark golds are often wrong or
-ambiguous~\cite{annotation-errors,bird-noise,ambrosia}; our \ifextended
-determinacy ratings\else open-choice labels\fi{}
+ambiguous~\cite{annotation-errors,bird-noise,ambrosia}; our open-choice labels
 (Section~\ref{sec:lsb-knowledge}) measure a related property, how
 much of the gold the documentation settles.
 
@@ -113,15 +112,14 @@ do lose accuracy where the needle shares no words with the question, where
 distractors resemble it, as tasks grow harder~\cite{nolima,context-rot,ruler}, and from length alone~\cite{length-alone-hurts} or position~\cite{lost-in-the-middle}. Sections~\ref{sec:delivery}
 and~\ref{sec:scale} measure delivery for definitions an agent writes SQL
 from, the second in the easy regime of that literature, where it finds the
-same pattern: accuracy holds and cost differs. \ifextended Retrieving documentation next to where code is written helps code generation~\cite{docprompting}, and a prompt's representation of the same schema moves text-to-SQL accuracy~\cite{dail-sql}, our ``form''. \fi A tool's documentation shapes what an agent does with it~\cite{tool-documentation};
+same pattern: accuracy holds and cost differs. \ifextended Retrieving documentation next to where code is written helps code generation~\cite{docprompting}, and a prompt's representation of the same schema moves text-to-SQL accuracy~\cite{dail-sql}, the form contrast of \appref{app:delivery}. \fi A tool's documentation shapes what an agent does with it~\cite{tool-documentation};
 emptying a component's content while holding its form fixed, our hollow
 control, is the move of~\cite{min-demonstrations}, applied there to
 demonstrations.
 
 \ifextended
 \textbf{Governance.} Models break simple stated rules with no adversary
-present~\cite{rules}, and Section~\ref{sec:governance} counts corrupted
-database copies by whether the prompt stated the rules; capabilities can be
+present~\cite{rules}, and \appref{app:writes} counts corrupted database copies by whether the prompt stated the rules; capabilities can be
 enforced outside the
 model~\cite{camel,tau-bench}, and a read-only role removes the hazard
 outright.
