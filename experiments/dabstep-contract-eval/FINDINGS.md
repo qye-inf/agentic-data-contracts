@@ -5379,6 +5379,120 @@ One person who is not an author, blind to every label, rated 20 of the 302 tasks
 - This supports the split into settled and open at about the level of agreement between models. It does not pin the count of 132 open tasks: 6 of 8 is a wide interval, and the human's leaning suggests a somewhat lower count.
 - No human has rated the procedural-load labels.
 
+## The hard tasks in two parts, the request limit and abstentions (2026-11-24, exploratory)
+
+Four internal reviews of the paper asked for three things no table showed. `analysis/hard_split.py` computes them from existing rows. Nothing here was registered and no run was made for it. Accuracies are end-to-end and strict unless marked; contrasts use the shape-level engine (`dce.inference`), and "tasks a / b" counts tasks each arm leads.
+
+Every rule-matching task is hard, so the 332 hard tasks are the 199 rule-matching ones and 133 others.
+
+### Each note acts on its own part
+
+Accuracy (%), arms of one block run together:
+
+| Block | Arm | 199 rule-matching | other 133 hard | 332 hard |
+|---|---|---|---|---|
+| gpt-6-sol, both notes | manual | 68.3 | 45.9 | 59.3 |
+| | + wildcard note | 69.0 | 82.2 | 74.3 |
+| | + both notes | 89.3 | 86.0 | 88.0 |
+| | contract | 78.9 | 79.4 | 79.1 |
+| gpt-6-luna, first note | manual | 43.6 | 26.6 | 36.7 |
+| | + wildcard note | 52.6 | 53.6 | 53.0 |
+| | contract | 82.2 | 75.7 | 79.6 |
+| gpt-6-luna, reworded contract | + both notes | 82.4 | 57.6 | 72.5 |
+| | contract | 81.9 | 71.7 | 77.8 |
+| qwen3.8, first note | manual | 45.1 | 31.8 | 39.8 |
+| | + wildcard note | 42.4 | 57.9 | 48.6 |
+| | contract | 77.7 | 37.6 | 61.6 |
+| qwen3.8, second note | + wildcard note | 43.4 | 59.6 | 49.9 |
+| | + both notes | 86.1 | 66.2 | 78.1 |
+| | contract | 79.6 | 38.8 | 63.3 |
+| qwen3.8, second note, official | + wildcard note | 24.6 | 46.1 | 33.2 |
+| | + both notes | 45.6 | 54.4 | 49.1 |
+| | contract | 51.6 | 33.1 | 44.2 |
+
+Contrasts, in points, with the 95% interval over shapes, shape p and task counts:
+
+| Contrast | Model | 199 rule-matching | other 133 hard |
+|---|---|---|---|
+| first note | gpt-6-sol | +0.7 [-3.5, +5.1], p = 0.83, 29 / 24 | +36.3 [+1.6, +67.4], p = 0.031, 65 / 6 |
+| | gpt-6-luna | +9.0 [+3.2, +15.4], p = 0.0021, 55 / 17 | +27.1 [-0.9, +56.5], p = 0.17, 52 / 7 |
+| | qwen3.8 | -2.7 [-5.6, -0.3], p = 0.05, 13 / 24 | +26.1 [-1.0, +53.8], p = 0.25, 48 / 3 |
+| | qwen3.8, official | -1.0 [-4.4, +2.1], p = 0.6, 32 / 39 | +16.8 [-3.5, +32.0], p = 0.23, 47 / 9 |
+| second note | gpt-6-sol | +20.3 [+9.7, +31.5], p = 6.1e-05, 75 / 1 | +3.8 [-14.0, +23.0], p = 1, 21 / 14 |
+| | qwen3.8 | +42.7 [+21.3, +65.2], p = 3.0e-05, 112 / 4 | +6.5 [-5.9, +23.1], p = 0.7, 25 / 12 |
+| | qwen3.8, official | +20.9 [+9.2, +34.1], p = 3.3e-04, 98 / 22 | +8.3 [-1.9, +21.1], p = 0.25, 42 / 20 |
+| noted manual minus contract | gpt-6-sol | +10.4 [+0.6, +22.0], p = 0.031, 33 / 2 | +6.5 [-7.3, +25.8], p = 0.62, 25 / 15 |
+| | gpt-6-luna | +0.5 [-7.6, +9.8], p = 0.95, 24 / 33 | -14.0 [-35.9, +11.6], p = 0.34, 15 / 48 |
+| | qwen3.8 (reworded run) | +5.7 [-2.9, +16.4], p = 0.34, 41 / 24 | +29.3 [+1.0, +46.2], p = 0.039, 70 / 6 |
+| | qwen3.8, official | -1.2 [-15.8, +14.4], p = 0.86, 55 / 66 | +21.6 [-2.3, +39.9], p = 0.12, 61 / 16 |
+| route, reworded (lookup minus paste) | gpt-6-luna | -2.5 [-9.6, +3.6], p = 0.61, 13 / 18 | +8.3 [-3.0, +17.9], p = 0.24, 34 / 10 |
+| | qwen3.8 | -5.9 [-14.3, -0.0], p = 0.077, 5 / 30 | -13.5 [-38.7, +18.3], p = 0.28, 25 / 51 |
+| | qwen3.8, official | +7.5 [-3.7, +17.6], p = 0.19, 78 / 42 | -10.5 [-35.8, +19.8], p = 0.44, 29 / 48 |
+| route, original | gpt-6-luna | -0.7 [-5.2, +3.2], p = 0.77, 15 / 18 | +8.8 [-2.6, +18.5], p = 0.23, 34 / 8 |
+| | qwen3.8 | +10.1 [+2.1, +17.1], p = 0.02, 64 / 16 | -11.0 [-37.7, +20.8], p = 0.4, 23 / 45 |
+
+What it says:
+
+- The wildcard note acts almost wholly on the other 133 hard tasks (+26 to +36 points) and hardly on the 199 (-3 to +9). The summing note acts on the 199 (+20 to +43) and hardly on the 133 (+4 to +8). "Rule-matching" names the tasks the second fact governs; the first fact's effect is outside them.
+- On the 133 the estimates are large and the shape-level intervals wide: those tasks sit in few shapes, and only gpt-6-sol's first-note lift there is significant over shapes. The task counts are lopsided on every model.
+- gpt-6-luna's remaining contract lead is on the 133: run together, the contract leads the noted manual there by 14.0 points (tasks 48 to 15; not significant over shapes) and the two are level on the 199.
+- On Qwen the contract is weak on the 133: 37.6 to 38.8% end-to-end, below the manual with the wildcard note alone (57.9 to 59.6%), though the contract holds the wildcard. This is the "present and not used" pattern of the pasted YAML, on the looked-up contract.
+- Lookup against paste differs on the 133 in opposite directions: gpt-6-luna +8.3 to +8.8 in three contrasts (task counts 34 to 10, 34 to 8, 29 to 12), Qwen -9.8 to -13.5 end-to-end. None is significant over shapes.
+
+### The request limit
+
+Every run has a limit of 50 model requests (`dce.agent.REQUEST_LIMIT`); a run that reaches it is made to answer and the row records `forced_answer`. Share of runs at the limit, on the 199 rule-matching tasks:
+
+| Model | schema | emptied contract | manual | contract |
+|---|---|---|---|---|
+| gpt-6-sol (k=3) | 0.0 | 0.7 | 0.0 | 0.0 |
+| gpt-5.6-sol | 0.0 | 4.0 | 0.0 | 0.0 |
+| qwen3.8 (k=3) | 26.3 | 33.8 | 30.7 | 0.5 |
+| sonnet 5 | 21.6 | 13.6 | 16.1 | 0.0 |
+| glm | 20.6 | 0.0 | 9.0 | 0.0 |
+| deepseek | 27.6 | 7.5 | 21.1 | 0.0 |
+
+gpt-6-luna never reaches the limit in any arm of any block (at most 0.2%). On the other 133 hard tasks no arm of any model exceeds 2%.
+
+On Qwen the limit falls where the contract's lead is. Splitting the 199 by whether either arm had a forced run on the task:
+
+| Contrast (qwen3.8, end-to-end) | neither arm ran out | an arm ran out |
+|---|---|---|
+| contract against manual, ablation | 110 tasks: 73.9 against 66.1, +7.9 | 89 tasks: 83.1 against 13.1, +70.0 |
+| contract against manual, first-note run | 113 tasks: 74.6 against 72.6, +2.1 | 86 tasks: 81.8 against 8.9, +72.9 |
+| second note (both notes against wildcard note) | 116 tasks: 90.8 against 70.1, +20.7 | 83 tasks: 79.5 against 6.0, +73.5 |
+
+With the second note Qwen's manual arm reaches the limit on 3.7% of rule-matching runs, down from 27.1%.
+
+This split locates the effects; it does not separate two causes. Running out of requests is partly a symptom of not knowing the procedure, and the tasks where no arm ran out are the ones the baseline found easier. It does not show that a larger limit would close the gap. It does show that on Qwen the contract's lead on these tasks, and most of the second note's lift, are on tasks where the baseline did not finish. On gpt-6-sol and gpt-6-luna no arm ran out, and the second note lifts gpt-6-sol by 20.3 points.
+
+### The emptied contract makes gpt-6-sol abstain
+
+The emptied contract keeps the original's rules. One of them, `use_declared_fee_definitions`, says that fee, volume and fraud-rate computations must follow the metric definitions in the semantic source and not an ad-hoc formula. In the emptied contract every such definition is blank, and it keeps all 14 metric names. DABStep's guidelines allow the answer "Not Applicable"; it is the gold of three easy tasks and of no hard one.
+
+Share of runs answering "Not Applicable":
+
+| Model | Arm | 199 rule-matching | other 133 hard |
+|---|---|---|---|
+| gpt-6-sol (k=3) | schema | 0.7 | 0.5 |
+| | emptied contract | 54.6 | 23.8 |
+| | manual | 4.4 | 0.3 |
+| | contract | 0.5 | 0.8 |
+| qwen3.8 (k=3) | emptied contract | 3.2 | 0.0 |
+| gpt-5.6-sol | emptied contract | 0.5 | 0.0 |
+| sonnet 5 | emptied contract | 8.5 | 0.0 |
+| glm | emptied contract | 0.0 | 1.5 |
+| deepseek | emptied contract | 5.5 | 0.0 |
+
+- On gpt-6-sol the step from the schema to the emptied contract is -16.9 points on the 199 (95% [-28.9, -7.7]; tasks 2 to 56) and +4.0 on the other 133 ([-4.4, +10.3]; 21 to 10). Of the 107 rule-matching runs the schema got right and the emptied contract did not, 90 are "Not Applicable".
+- So gpt-6-sol's deficit with the emptied contract is a refusal that the kept rule invites, and its 50.0-point knowledge step on the hard tasks starts from an abstaining baseline. The contract against the bare schema does not pass through that arm: +34.5 on the 199 ([+11.7, +55.4]) and +51.9 on the 133 ([-9.5, +84.1]; tasks 80 to 11), 41.4 on the hard tasks.
+- The kept metric names are a second way the arm is not neutral, in the other direction: they outline the procedure. That is a candidate for the gains on sonnet 5 and gpt-5.6-sol and was not tested.
+- gpt-6-luna's manual arm answers "Not Applicable" on 11.9% of rule-matching runs (4.2% with the wildcard note, 0.2% with the contract).
+
+### The pasted contract carries its comments
+
+`contract_text_prompt` pastes `contract.yml` and `semantic.yml` verbatim, comments included: 17,248 of 60,181 bytes in the original contract and the same 17,248 in the reworded one. Lookups return parsed fields and never the comments. The comments include the header of `contract.yml`, which names DABStep, calls the file the artifact under test, and says every fact was taken from the two documents plus the schema. So a route contrast changes the text the agent reads as well as the tools, and the header's "plus the schema" disagrees with the paper's account that the wildcard encoding was taken from the data.
+
 ## What these runs do not show
 
 - **The pre-registered primary comparison was never run.** It names
