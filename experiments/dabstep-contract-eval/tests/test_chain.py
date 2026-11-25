@@ -430,6 +430,7 @@ def test_the_simple_effects_are_the_four_of_the_design_and_the_neutral_control()
         ("summing note, without the wildcard note", "manual_sum_only", "manual_prompt"),
         ("summing note, with the wildcard note", "manual_summed", "manual_resolved"),
         ("summing note against the neutral note", "manual_sum_only", "manual_neutral"),
+        ("wildcard note against the neutral note", "manual_resolved", "manual_neutral"),
     )
 
 
@@ -504,15 +505,21 @@ def test_endings_are_counts_over_all_runs_of_the_arm():
         _row("3", "x", verdict="hit_limit"),
         _row("4", "x", answer="Not Applicable"),
         _row("5", "x", correct=True),
+        _row("6", "x", verdict="error"),
+        _row("7", "x", verdict="post_run_error"),
         _row("9", "x", forced=True),
     ]
-    out = ch.endings([rows], ("x",), {"1", "2", "3", "4", "5"})
+    out = ch.endings([rows], ("x",), {"1", "2", "3", "4", "5", "6", "7"})
     assert out["x"] == {
-        "runs": 5,
+        "runs": 7,
         "forced_answer": 1,
         "hit_limit": 1,
         "overflow": 1,
+        "failed": 2,
         "abstained": 1,
+    }
+    assert ch.failed_verdicts([rows], ("x",), {"6", "7", "9"}) == {
+        "x": {"error": 1, "post_run_error": 1}
     }
 
 
@@ -551,19 +558,41 @@ def test_the_unread_tasks_are_those_outside_the_shapes_of_the_failures_read():
 # ── the pilot view and the report ────────────────────────────────────────────
 
 
+def _stamp(row: dict, sweep: str, rep: int, **over) -> dict:
+    """`row` with what a real row of that sweep's repeat carries besides its
+    answer: the model, the limits in force, the golds, the arm's contract
+    and where its transcript went."""
+    spec = ch.SWEEPS[sweep]
+    high = row["arm"] in CAP_ARMS
+    stamped = {
+        **row,
+        "model": spec.model,
+        "tool_call_cap": HIGH_CAP if high else 40,
+        "request_limit": HIGH_CAP + 10 if high else 50,
+        "golds_hash": "g",
+        "contract_digest": "d-" + row["arm"].removesuffix(f"_cap{HIGH_CAP}"),
+        "trace_path": (
+            f"{spec.pattern.format(rep).removesuffix('.jsonl')}/"
+            f"{row['task_id']}__{row['arm']}.json.gz"
+        ),
+        "usd": 0.0,
+    }
+    return {**stamped, **over}
+
+
+def _pilot_row(task: str, arm: str, *, turns: int, tokens: int, **kwargs) -> dict:
+    return {**_row(task, arm, **kwargs), "turns": turns, "input_tokens": tokens}
+
+
 def test_the_pilot_view_prints_endings_and_tokens_and_no_verdict():
+    arm = CAP_ARMS[0]
     rows = [
-        {**_row("1", "x_cap80", correct=True), "turns": 30, "input_tokens": 900_000},
-        {**_row("2", "x_cap80", forced=True), "turns": 82, "input_tokens": 9_000_000},
-        {
-            **_row("3", "x_cap80", verdict="overflow"),
-            "turns": 61,
-            "input_tokens": 7_000_000,
-        },
+        _pilot_row("1", arm, turns=30, tokens=900_000, correct=True),
+        _pilot_row("2", arm, turns=82, tokens=9_000_000, forced=True),
+        _pilot_row("3", arm, turns=61, tokens=7_000_000, verdict="overflow"),
     ]
-    lines = ch.pilot_lines(rows)
-    text = "\n".join(lines)
-    assert "x_cap80: 3 runs; forced_answer 1, hit_limit 0, overflow 1" in text
+    text = "\n".join(ch.pilot_lines(rows, expected=3))
+    assert f"{arm}: 3 runs; forced_answer 1, hit_limit 0, overflow 1, failed 0" in text
     assert "turns median 61, max 82" in text
     assert "input_tokens median 7000000, max 9000000" in text
     assert (
@@ -574,12 +603,40 @@ def test_the_pilot_view_prints_endings_and_tokens_and_no_verdict():
 
 
 def test_the_pilot_view_keeps_the_cap_at_ten_percent_or_under():
-    rows = [
-        {**_row(str(i), "x_cap80"), "turns": 10, "input_tokens": 1000} for i in range(9)
-    ] + [{**_row("9", "x_cap80", verdict="overflow"), "turns": 50, "input_tokens": 5}]
-    text = "\n".join(ch.pilot_lines(rows))
+    arm = CAP_ARMS[1]
+    rows = [_pilot_row(str(i), arm, turns=10, tokens=1000) for i in range(9)]
+    rows.append(_pilot_row("9", arm, turns=50, tokens=5, verdict="overflow"))
+    text = "\n".join(ch.pilot_lines(rows, expected=10))
     assert (
         "1 of 10 runs overflowed (10.0%): at or under 10%, the higher cap stays" in text
+    )
+
+
+def test_the_pilot_view_reads_only_the_cap_arms_and_the_last_row_of_a_unit():
+    arm = CAP_ARMS[0]
+    rows = [
+        _pilot_row("1", "manual_prompt", turns=40, tokens=5, verdict="overflow"),
+        _pilot_row("1", arm, turns=40, tokens=5, verdict="error"),
+        _pilot_row("1", arm, turns=20, tokens=7, correct=True),
+    ]
+    text = "\n".join(ch.pilot_lines(rows, expected=1))
+    assert f"{arm}: 1 runs; forced_answer 0, hit_limit 0, overflow 0, failed 0" in text
+    assert "manual_prompt:" not in text
+    assert "0 of 1 runs overflowed" in text
+
+
+def test_the_pilot_view_says_when_runs_failed_or_are_missing():
+    arm = CAP_ARMS[0]
+    rows = [
+        _pilot_row("1", arm, turns=70, tokens=5, verdict="error"),
+        _pilot_row("2", arm, turns=20, tokens=7, correct=True),
+    ]
+    text = "\n".join(ch.pilot_lines(rows, expected=40))
+    assert f"{arm}: 2 runs; forced_answer 0, hit_limit 0, overflow 0, failed 1" in text
+    assert "2 runs, expected 40: the pilot is not complete" in text
+    assert (
+        "1 runs failed some other way (error 1): they are not counted as "
+        "overflows; find out why before the cap is fixed" in text
     )
 
 
@@ -589,7 +646,7 @@ def test_the_report_prints_only_the_problems_for_an_incomplete_sweep(tmp_path):
     sweep = ch.SWEEPS["B"]
     for i in (1, 2):
         (tmp_path / sweep.pattern.format(i)).write_text(
-            json.dumps({**_row("r0", "schema_only", correct=True), "usd": 0.0}) + "\n",
+            json.dumps(_stamp(_row("r0", "schema_only", correct=True), "B", i)) + "\n",
             encoding="utf-8",
         )
     printed: list[str] = []
@@ -628,7 +685,7 @@ def _planned_grid(tmp_path, sweep: str):
                     answer="Not Applicable" if na else None,
                     level="easy" if t.startswith("e") else "hard",
                 )
-                lines.append(json.dumps({**row, "usd": 0.0}))
+                lines.append(json.dumps(_stamp(row, sweep, rep)))
         (tmp_path / spec.pattern.format(rep)).write_text(
             "\n".join(lines) + "\n", encoding="utf-8"
         )
@@ -669,4 +726,153 @@ def test_the_report_runs_on_a_complete_sweep_and_names_every_prediction(
         assert "of 498 runs the emptied contract abstains on" in text
     if sweep == "C":
         assert "higher cap minus 40 calls: manual_prompt, hard" in text
-        assert "the lead, hard:" in text
+        assert "the lead, hard, end-to-end:" in text
+        assert "the lead, hard, official:" in text
+        assert "higher cap minus 40 calls: manual_prompt, hard, official" in text
+    # What the design lists beyond the verdicts.
+    assert "-- rows replaced by a retry of an errored run, by arm: none" in text
+    assert ", failed 0.0%" in text
+    if sweep in ("A", "B"):
+        start = next(i for i, x in enumerate(printed) if "-- bounds" in x)
+        assert "with one shape left out" in "\n".join(printed[start : start + 6])
+    if sweep == "A":
+        assert "interaction of the two notes, hard, end-to-end" in text
+        assert "interaction of the two notes, hard, official" in text
+        assert "wildcard note against the neutral note: manual_resolved" in text
+        assert "(62) per repeat, runs:" in text
+        assert (
+            "noted manual against the contract: manual_summed - contract, hard" in text
+        )
+    if sweep == "B":
+        assert "(70S) per repeat" in text
+        assert "(70S) with one shape left out" in text
+
+
+# ── what the review asked for: provenance, replaced rows, omitted estimates ──
+
+
+def _stamped_grid(sweep: str, tasks=("r0", "o0")):
+    spec = ch.SWEEPS[sweep]
+    return [
+        [_stamp(_row(t, a, correct=True), sweep, rep) for t in tasks for a in spec.arms]
+        for rep in (1, 2, 3)
+    ]
+
+
+def _stems(sweep: str) -> list[str]:
+    return [
+        ch.SWEEPS[sweep].pattern.format(i).removesuffix(".jsonl") for i in (1, 2, 3)
+    ]
+
+
+def test_a_stamped_grid_has_no_provenance_problem():
+    for sweep in ("A", "B", "C"):
+        assert ch.provenance_problems(_stamped_grid(sweep), sweep, _stems(sweep)) == []
+
+
+def test_rows_of_another_model_are_a_provenance_problem():
+    grid = _stamped_grid("B")
+    grid[1][0]["model"] = "gpt-6-luna"
+    assert ch.provenance_problems(grid, "B", _stems("B")) == [
+        "repeat 2: 1 rows of another model than gpt-6-sol (gpt-6-luna)"
+    ]
+
+
+def test_rows_of_an_arm_outside_the_sweep_are_a_provenance_problem():
+    grid = _stamped_grid("B")
+    grid[0].append(_stamp(_row("r0", "contract", correct=True), "B", 1))
+    assert ch.provenance_problems(grid, "B", _stems("B")) == [
+        "repeat 1: 1 rows of arms outside the sweep (contract)"
+    ]
+
+
+def test_a_cap_arm_at_the_shared_limits_is_a_provenance_problem():
+    grid = _stamped_grid("C")
+    arm = CAP_ARMS[0]
+    for row in grid[2]:
+        if row["arm"] == arm:
+            row["tool_call_cap"], row["request_limit"] = 40, 50
+    assert ch.provenance_problems(grid, "C", _stems("C")) == [
+        f"repeat 3, {arm}: 2 rows not run at {HIGH_CAP} tool calls and "
+        f"{HIGH_CAP + 10} requests"
+    ]
+
+
+def test_a_construction_error_row_is_exempt_from_the_limit_and_digest_checks():
+    grid = _stamped_grid("B")
+    grid[0][0].update(
+        verdict="construction_error",
+        tool_call_cap=0,
+        request_limit=0,
+        contract_digest="unavailable",
+        trace_path=None,
+    )
+    assert ch.provenance_problems(grid, "B", _stems("B")) == []
+
+
+def test_two_golds_or_two_contracts_for_an_arm_are_provenance_problems():
+    grid = _stamped_grid("B")
+    grid[0][0]["golds_hash"] = "other"
+    grid[1][1]["contract_digest"] = "other"
+    arm = grid[1][1]["arm"]
+    assert ch.provenance_problems(grid, "B", _stems("B")) == [
+        "2 gold sets, expected one",
+        f"{arm}: 2 contract digests, expected one",
+    ]
+
+
+def test_a_repeat_copied_from_another_is_a_provenance_problem():
+    grid = _stamped_grid("B")
+    grid[2] = [dict(r) for r in grid[0]]
+    n = len(grid[2])
+    assert ch.provenance_problems(grid, "B", _stems("B")) == [
+        f"repeat 3: {n} rows whose transcript is not under exp8-sol-r3/"
+    ]
+
+
+def test_a_replaced_error_row_is_counted_and_any_other_replaced_row_is_a_problem():
+    first = _row("r0", "x", verdict="error")
+    retry = _row("r0", "x", correct=True)
+    problems, counts = ch.superseded([[first, retry], [retry], [retry]])
+    assert problems == []
+    assert counts == {"x": 1}
+    graded = _row("r0", "x")
+    problems, counts = ch.superseded([[graded, retry], [retry], [retry]])
+    assert problems == [
+        "repeat 1, x: 1 rows replaced that had not ended in an error (incorrect)"
+    ]
+
+
+def test_the_report_refuses_a_sweep_with_a_replaced_graded_row(tmp_path):
+    import json
+
+    rated, shapes = _planned_grid(tmp_path, "B")
+    path = tmp_path / ch.SWEEPS["B"].pattern.format(1)
+    again = _stamp(_row("r0", "schema_only", correct=True), "B", 1)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(again) + "\n")
+    printed: list[str] = []
+    ch.report(tmp_path, "B", shapes=shapes, rated=rated, emit=printed.append)
+    assert printed[0] == (
+        "== sweep B, gpt-6-sol: not graded, the rows are not the planned grid"
+    )
+    assert len(printed) == 2
+    assert printed[1].startswith("   repeat 1, schema_only: 1 rows replaced")
+
+
+def test_the_criterion_counts_are_the_two_run_count_differences():
+    tasks = ["1", "2", "3", "4"]
+    score = {
+        "schema_only": dict.fromkeys(tasks, 0),
+        "contract_hollow": {"1": 3, "2": 0, "3": 0, "4": 0},
+        "contract": dict.fromkeys(tasks, 3),
+    }
+    assert ch.criterion_counts(
+        score, ("contract_hollow", "schema_only"), ("contract", "schema_only"), tasks
+    ) == (3, 12)
+
+
+def test_the_failures_read_before_the_summing_note_must_be_the_34():
+    ch.check_inspected({str(i) for i in range(34)})
+    with pytest.raises(SystemExit, match="34"):
+        ch.check_inspected(set())

@@ -279,6 +279,17 @@ def criterion(
     return Fraction(above, below)
 
 
+def criterion_counts(
+    score: Score, num: tuple[str, str], den: tuple[str, str], tasks: Iterable[str]
+) -> tuple[int, int]:
+    """The two run-count differences a criterion divides, as they are."""
+    tasks = list(tasks)
+    return (
+        right(score[num[0]], tasks) - right(score[num[1]], tasks),
+        right(score[den[0]], tasks) - right(score[den[1]], tasks),
+    )
+
+
 def criteria(
     score: Score, sets: Mapping[str, set[str]], verdicts: Mapping[str, dict]
 ) -> dict[str, dict]:
@@ -378,6 +389,7 @@ SIMPLE_EFFECTS: tuple[tuple[str, str, str], ...] = (
     ("summing note, without the wildcard note", "manual_sum_only", "manual_prompt"),
     ("summing note, with the wildcard note", "manual_summed", "manual_resolved"),
     ("summing note against the neutral note", "manual_sum_only", "manual_neutral"),
+    ("wildcard note against the neutral note", "manual_resolved", "manual_neutral"),
 )
 BOOT_RESAMPLES = 10_000
 BOOT_SEED = 2026
@@ -513,21 +525,21 @@ def cap_effects(
     return out
 
 
+#: Verdicts of a run that neither answered nor ended at one of the three
+#: limits: it failed some other way, counts as wrong and must be seen.
+FAILED_VERDICTS = frozenset(
+    {"error", "post_run_error", "construction_error", "scoring_error", "truncated"}
+)
+
+
 def endings(
     repeats: Iterable[list[dict]], arms: tuple[str, ...], tasks: set[str]
 ) -> dict[str, dict[str, int]]:
     """arm -> how its runs on `tasks` ended: made to answer at a cap, no
-    answer at a cap, the context window, and answers of "Not Applicable"."""
-    out = {
-        arm: {
-            "runs": 0,
-            "forced_answer": 0,
-            "hit_limit": 0,
-            "overflow": 0,
-            "abstained": 0,
-        }
-        for arm in arms
-    }
+    answer at a cap, the context window, a failure of another kind
+    (`FAILED_VERDICTS`), and answers of "Not Applicable"."""
+    keys = ("runs", "forced_answer", "hit_limit", "overflow", "failed", "abstained")
+    out = {arm: dict.fromkeys(keys, 0) for arm in arms}
     for rows in repeats:
         for r in rows:
             if r["arm"] not in out or str(r["task_id"]) not in tasks:
@@ -537,8 +549,26 @@ def endings(
             count["forced_answer"] += bool(r.get("forced_answer"))
             count["hit_limit"] += r.get("verdict") == "hit_limit"
             count["overflow"] += r.get("verdict") == "overflow"
+            count["failed"] += r.get("verdict") in FAILED_VERDICTS
             count["abstained"] += abstained(r)
     return out
+
+
+def failed_verdicts(
+    repeats: Iterable[list[dict]], arms: tuple[str, ...], tasks: set[str]
+) -> dict[str, dict[str, int]]:
+    """arm -> verdict -> runs on `tasks` that failed that way; arms without a
+    failure are left out."""
+    out: dict[str, Counter[str]] = {}
+    for rows in repeats:
+        for r in rows:
+            if (
+                r["arm"] in arms
+                and str(r["task_id"]) in tasks
+                and r.get("verdict") in FAILED_VERDICTS
+            ):
+                out.setdefault(r["arm"], Counter())[str(r["verdict"])] += 1
+    return {arm: dict(kinds) for arm, kinds in out.items()}
 
 
 def recovered_from_abstention(
@@ -574,33 +604,54 @@ def recovered_from_abstention(
 
 # ── The cap pilot ───────────────────────────────────────────────────────────
 
+#: The pilot's planned size: ten tasks in the four cap arms.
+PILOT_RUNS = 10 * len(CAP_ARMS)
 
-def pilot_lines(rows: Iterable[Mapping]) -> list[str]:
-    """What may be read of the cap pilot: per arm how the runs ended and how
-    long they grew, and whether more than a tenth overflowed. Nothing of what
-    a run answered or how it was graded."""
+
+def pilot_lines(rows: Iterable[Mapping], *, expected: int = PILOT_RUNS) -> list[str]:
+    """What may be read of the cap pilot: per cap arm how the runs ended and
+    how long they grew, and whether more than a tenth overflowed. Nothing of
+    what a run answered or how it was graded. Rows of other arms are left
+    out, and the last row of a (task, arm) is the one read."""
     from statistics import median
 
-    by_arm: dict[str, list[Mapping]] = {}
+    last: dict[tuple[str, str], Mapping] = {}
     for r in rows:
-        by_arm.setdefault(r["arm"], []).append(r)
+        if r["arm"] in CAP_ARMS:
+            last[(str(r["task_id"]), r["arm"])] = r
+    by_arm: dict[str, list[Mapping]] = {}
+    for (_, arm), r in last.items():
+        by_arm.setdefault(arm, []).append(r)
     lines, total, overflowed = [], 0, 0
+    failed: Counter[str] = Counter()
     for arm in sorted(by_arm):
         runs = by_arm[arm]
         forced = sum(bool(r.get("forced_answer")) for r in runs)
         limit = sum(r.get("verdict") == "hit_limit" for r in runs)
         over = sum(r.get("verdict") == "overflow" for r in runs)
+        other = Counter(
+            str(r.get("verdict")) for r in runs if r.get("verdict") in FAILED_VERDICTS
+        )
+        failed += other
         total += len(runs)
         overflowed += over
         lines.append(
             f"{arm}: {len(runs)} runs; forced_answer {forced}, "
-            f"hit_limit {limit}, overflow {over}"
+            f"hit_limit {limit}, overflow {over}, failed {sum(other.values())}"
         )
         sizes = []
         for field in ("turns", "input_tokens"):
             values = [int(r.get(field) or 0) for r in runs]
             sizes.append(f"{field} median {int(median(values))}, max {max(values)}")
         lines.append("   " + "; ".join(sizes))
+    if total != expected:
+        lines.append(f"{total} runs, expected {expected}: the pilot is not complete")
+    if failed:
+        kinds = ", ".join(f"{k} {n}" for k, n in sorted(failed.items()))
+        lines.append(
+            f"{sum(failed.values())} runs failed some other way ({kinds}): they "
+            "are not counted as overflows; find out why before the cap is fixed"
+        )
     if total:
         share = overflowed / total
         ruling = (
@@ -612,16 +663,137 @@ def pilot_lines(rows: Iterable[Mapping]) -> list[str]:
     return lines
 
 
+# ── Provenance and replaced rows ────────────────────────────────────────────
+
+#: A row with one of these verdicts never reached a model with its arm's
+#: limits and contract, so it carries none of them.
+UNBUILT_VERDICTS = frozenset({"construction_error"})
+#: The verdicts a retry may replace: `--retry-pass` gives a run that ended in
+#: an error one more attempt at the end of the sweep, and a construction
+#: failure is retried before anything is billed.
+RETRIED_VERDICTS = frozenset({"error", "construction_error"})
+
+
+def provenance_problems(
+    repeats: list[list[dict]], sweep: str, stems: list[str] | None = None
+) -> list[str]:
+    """What shows the rows are not this sweep's: an arm outside it, another
+    model, limits that are not the arm's, more than one set of golds, more
+    than one contract for an arm, or (given each repeat's file stem) a
+    transcript filed under another repeat, as a copied file's would be."""
+    from dce.agent import MAX_TOOL_CALLS, REQUEST_LIMIT
+    from dce.benchmarks.dabstep import HIGH_CAP, HIGH_REQUEST_LIMIT
+
+    spec = SWEEPS[sweep]
+    out: list[str] = []
+    golds: set[str] = set()
+    digests: dict[str, set[str]] = {}
+    for i, rows in enumerate(repeats, start=1):
+        outside = Counter(r["arm"] for r in rows if r["arm"] not in spec.arms)
+        if outside:
+            out.append(
+                f"repeat {i}: {sum(outside.values())} rows of arms outside the "
+                f"sweep ({', '.join(sorted(outside))})"
+            )
+        mine = [r for r in rows if r["arm"] in spec.arms]
+        models = Counter(
+            str(r.get("model")) for r in mine if r.get("model") != spec.model
+        )
+        if models:
+            out.append(
+                f"repeat {i}: {sum(models.values())} rows of another model than "
+                f"{spec.model} ({', '.join(sorted(models))})"
+            )
+        for arm in spec.arms:
+            want = (
+                (HIGH_CAP, HIGH_REQUEST_LIMIT)
+                if arm in CAP_ARMS
+                else (MAX_TOOL_CALLS, REQUEST_LIMIT)
+            )
+            off = sum(
+                (r.get("tool_call_cap"), r.get("request_limit")) != want
+                for r in mine
+                if r["arm"] == arm and r.get("verdict") not in UNBUILT_VERDICTS
+            )
+            if off:
+                out.append(
+                    f"repeat {i}, {arm}: {off} rows not run at {want[0]} tool "
+                    f"calls and {want[1]} requests"
+                )
+        if stems is not None:
+            astray = sum(
+                not str(r["trace_path"]).startswith(f"{stems[i - 1]}/")
+                for r in mine
+                if r.get("trace_path")
+            )
+            if astray:
+                out.append(
+                    f"repeat {i}: {astray} rows whose transcript is not under "
+                    f"{stems[i - 1]}/"
+                )
+        for r in mine:
+            golds.add(str(r.get("golds_hash")))
+            if r.get("verdict") not in UNBUILT_VERDICTS:
+                digests.setdefault(r["arm"], set()).add(str(r.get("contract_digest")))
+    if len(golds) > 1:
+        out.append(f"{len(golds)} gold sets, expected one")
+    for arm in spec.arms:
+        if len(digests.get(arm, ())) > 1:
+            out.append(f"{arm}: {len(digests[arm])} contract digests, expected one")
+    return out
+
+
+def superseded(raw_repeats: list[list[dict]]) -> tuple[list[str], dict[str, int]]:
+    """Rows a later row of the same task, arm and model replaced, from each
+    repeat's rows in file order. A replaced row must have ended in an error
+    (`RETRIED_VERDICTS`); any other is a problem. Returns the problems and,
+    per arm, how many rows were replaced."""
+    problems: list[str] = []
+    counts: Counter[str] = Counter()
+    for i, rows in enumerate(raw_repeats, start=1):
+        seen: dict[tuple[str, str, str], dict] = {}
+        bad: dict[str, Counter[str]] = {}
+        for r in rows:
+            key = (str(r["task_id"]), r["arm"], str(r.get("model")))
+            before = seen.get(key)
+            if before is not None:
+                counts[r["arm"]] += 1
+                if before.get("verdict") not in RETRIED_VERDICTS:
+                    bad.setdefault(r["arm"], Counter())[str(before.get("verdict"))] += 1
+            seen[key] = r
+        for arm, kinds in sorted(bad.items()):
+            problems.append(
+                f"repeat {i}, {arm}: {sum(kinds.values())} rows replaced that had "
+                f"not ended in an error ({', '.join(sorted(kinds))})"
+            )
+    return problems, dict(counts)
+
+
+#: How many failures were read before the summing note was written
+#: (`heldout_note`); (64) is printed again outside their question shapes.
+INSPECTED = 34
+
+
+def check_inspected(inspected: set[str]) -> None:
+    """Refuse to go on if the rows that define the failures read are not
+    there: the line "(64) outside the shapes read" would silently become
+    (64) itself."""
+    if len(inspected) != INSPECTED:
+        raise SystemExit(
+            f"{len(inspected)} failures read before the summing note, expected "
+            f"{INSPECTED}: are exp5-luna and exp5b-luna in results/?"
+        )
+
+
 # ── The report ──────────────────────────────────────────────────────────────
 
 PARTS = ("rule-matching", "other hard", "hard")
 VIEW_ORDER = ("end-to-end", "official")
 
 
-def _share(x: Fraction | None) -> str:
-    return (
-        "not graded" if x is None else f"{x.numerator}/{x.denominator} = {float(x):.3f}"
-    )
+def _share(x: Fraction | None, counts: tuple[int, int]) -> str:
+    runs = f"{counts[0]} / {counts[1]} runs"
+    return f"{runs}, not graded" if x is None else f"{runs} = {float(x):.3f}"
 
 
 def _verdict(holds: bool | None) -> str:
@@ -642,19 +814,25 @@ def report(
     inspected: set[str] | None = None,
     emit=print,
 ) -> None:
-    """Print one sweep: nothing but the roster's problems unless its rows are
-    the planned grid."""
-    from dce.stats import _graded, load
+    """Print one sweep: nothing but the problems unless its rows are the
+    planned grid, run as planned."""
+    from dce.stats import _graded, _raw_rows, load
     from hard_split import parts
 
     spec = SWEEPS[sweep]
     paths = [results / spec.pattern.format(i) for i in range(1, RUNS + 1)]
-    repeats = [_graded(load(p)) for p in paths if p.is_file()]
+    paths = [p for p in paths if p.is_file()]
+    repeats = [_graded(load(p)) for p in paths]
     if not repeats:
         emit(f"== sweep {sweep}, {spec.model}: no rows yet")
         return
-    problems = roster_problems(
-        repeats, arms=spec.arms, rated=rated, shapes=shapes, tasks=spec.tasks
+    replaced_problems, replaced = superseded([_graded(_raw_rows(p)) for p in paths])
+    problems = (
+        roster_problems(
+            repeats, arms=spec.arms, rated=rated, shapes=shapes, tasks=spec.tasks
+        )
+        + provenance_problems(repeats, sweep, [p.stem for p in paths])
+        + replaced_problems
     )
     if problems:
         emit(
@@ -673,6 +851,10 @@ def report(
     e2e = score["end-to-end"]
     sizes = ", ".join(f"{name} {len(among)}" for name, among in sets.items())
     emit(f"== sweep {sweep}, {spec.model}: k={RUNS}; tasks: {sizes}")
+    emit(
+        "-- rows replaced by a retry of an errored run, by arm: "
+        + (", ".join(f"{a} {n}" for a, n in sorted(replaced.items())) or "none")
+    )
 
     for view in VIEW_ORDER:
         emit(f"-- accuracy, {view} (%): " + ", ".join(sets))
@@ -684,19 +866,36 @@ def report(
             emit(f"   {arm:28s} {cells}")
 
     emit("-- how runs ended, hard tasks (share of runs)")
+    kinds = failed_verdicts(repeats, spec.arms, sets["hard"])
     for arm, count in endings(repeats, spec.arms, sets["hard"]).items():
         n = count["runs"]
         emit(
             f"   {arm:28s} forced_answer {count['forced_answer'] / n:.1%}, "
             f"hit_limit {count['hit_limit'] / n:.1%}, "
             f"overflow {count['overflow'] / n:.1%}, "
+            f"failed {count['failed'] / n:.1%}, "
             f"'Not Applicable' {count['abstained'] / n:.1%}"
         )
+        if kinds.get(arm):
+            emit(
+                "      failed: "
+                + ", ".join(f"{k} {v}" for k, v in sorted(kinds[arm].items()))
+            )
+
+    def both(label: str, read) -> None:
+        """`read(score of a view)` -> a contrast, printed in both views."""
+        for view in VIEW_ORDER:
+            emit("   " + inf.line(f"{label}, {view}", read(score[view])))
 
     def estimate(label: str, a: str, b: str, part: str) -> None:
-        for view in VIEW_ORDER:
-            c = inf.contrast(differences(score[view], a, b, sets[part]), shapes)
-            emit("   " + inf.line(f"{label}: {a} - {b}, {part}, {view}", c))
+        both(
+            f"{label}: {a} - {b}, {part}",
+            lambda s: inf.contrast(differences(s, a, b, sets[part]), shapes),
+        )
+
+    def left_out(a: str, b: str, part: str) -> str:
+        left = leave_one_shape_out(differences(e2e, a, b, sets[part]), shapes)
+        return f"with one shape left out {_spread(left.values())}"
 
     verdicts: dict[str, dict] = {}
     if sweep in DIRECTIONAL:
@@ -719,29 +918,42 @@ def report(
                 f"{_verdict(other['holds'])}{flag}"
             )
             each = per_repeat(repeats, a, b, sets[part], "end-to-end")
-            left = leave_one_shape_out(differences(e2e, a, b, sets[part]), shapes)
             emit(
                 "      per repeat "
                 + ", ".join(inf.points(x) for x in each)
-                + f"; with one shape left out {_spread(left.values())}"
+                + f"; {left_out(a, b, part)}"
             )
 
     if sweep == "A":
+        hard_tasks = sorted(sets["hard"])
         emit("-- criteria, exact run counts on the hard tasks")
         for label, got in criteria(e2e, sets, verdicts).items():
-            (na, nb), (da, db) = CRITERIA[label]
+            num, den = CRITERIA[label]
             emit(
-                f"   ({label}) ({na} - {nb}) / ({da} - {db}): "
-                f"{_share(got['share'])}: {_verdict(got['holds'])}"
+                f"   ({label}) ({num[0]} - {num[1]}) / ({den[0]} - {den[1]}): "
+                f"{_share(got['share'], criterion_counts(e2e, num, den, hard_tasks))}"
+                f": {_verdict(got['holds'])}"
             )
             other = criteria(
                 score["official"],
                 sets,
                 directional(score["official"], sweep, sets, shapes),
             )[label]
+            counts = criterion_counts(score["official"], num, den, hard_tasks)
+            flag = "" if other["holds"] == got["holds"] else " -- THE OTHER VERDICT"
             emit(
-                f"      official view: {_share(other['share'])}: "
-                f"{_verdict(other['holds'])}"
+                f"      official view: {_share(other['share'], counts)}: "
+                f"{_verdict(other['holds'])}{flag}"
+            )
+            each = [
+                criterion_counts(
+                    scores([rows], spec.arms, "end-to-end"), num, den, hard_tasks
+                )
+                for rows in repeats
+            ]
+            emit(
+                f"      ({label}) per repeat, runs: "
+                + ", ".join(f"{x} / {y}" for x, y in each)
             )
 
     if sweep in BOUNDS:
@@ -761,7 +973,11 @@ def report(
                 f"{_verdict(other['holds'])}{flag}"
             )
             each = per_repeat(repeats, a, b, sets[part], "end-to-end")
-            emit("      per repeat " + ", ".join(inf.points(x) for x in each))
+            emit(
+                "      per repeat "
+                + ", ".join(inf.points(x) for x in each)
+                + f"; {left_out(a, b, part)}"
+            )
 
     if sweep == "B":
         got = abstention(repeats, sets["hard"], shapes)
@@ -778,6 +994,15 @@ def report(
             )
         else:
             emit(f"   (70S): {_verdict(got['holds'])}")
+        pair = ("contract_hollow_norule", "contract_hollow")
+        count = scores_from(repeats, pair, abstained)
+        each = [
+            abstention([rows], sets["hard"], shapes)["result"].estimate
+            for rows in repeats
+        ]
+        emit("   (70S) per repeat: " + ", ".join(inf.points(x) for x in each))
+        left = leave_one_shape_out(differences(count, *pair, sets["hard"]), shapes)
+        emit(f"   (70S) with one shape left out: {_spread(left.values())}")
         back = recovered_from_abstention(repeats, sets["hard"], "end-to-end")
         emit(
             f"   of {back['abstained']} runs the emptied contract abstains on, "
@@ -788,15 +1013,12 @@ def report(
 
     emit("-- estimates, no verdict")
     if sweep == "A":
-        for part in ("rule-matching", "other hard"):
+        for part in PARTS:
             for label, a, b in SIMPLE_EFFECTS:
                 estimate(label, a, b, part)
-            emit(
-                "   "
-                + inf.line(
-                    f"interaction of the two notes, {part}",
-                    interaction(e2e, sets[part], shapes),
-                )
+            both(
+                f"interaction of the two notes, {part}",
+                lambda s, part=part: interaction(s, sets[part], shapes),
             )
         for label, a, b, own, other in (
             (
@@ -814,19 +1036,22 @@ def report(
                 "other hard",
             ),
         ):
-            got = own_part(e2e, a, b, own=sets[own], other=sets[other], shapes=shapes)
-            emit(
-                f"   {label}, its own part ({own}) minus the other: "
-                f"{inf.points(got['own'])} - {inf.points(got['other'])} = "
-                f"{inf.points(got['difference'])} pts, "
-                f"95% {inf.interval(got['interval'])}"
-            )
+            for view in VIEW_ORDER:
+                got = own_part(
+                    score[view], a, b, own=sets[own], other=sets[other], shapes=shapes
+                )
+                emit(
+                    f"   {label}, its own part ({own}) minus the other, {view}: "
+                    f"{inf.points(got['own'])} - {inf.points(got['other'])} = "
+                    f"{inf.points(got['difference'])} pts, "
+                    f"95% {inf.interval(got['interval'])}"
+                )
         if inspected is not None:
             a, b, part = DIRECTIONAL["A"]["64"]
             among = unread(sets[part], inspected, shapes)
-            c = inf.contrast(differences(e2e, a, b, among), shapes)
-            emit(
-                "   " + inf.line(f"(64) outside the shapes read, {len(among)} tasks", c)
+            both(
+                f"(64) outside the shapes read, {len(among)} tasks",
+                lambda s: inf.contrast(differences(s, a, b, among), shapes),
             )
     if sweep in ("A", "B"):
         full = "contract" if sweep == "A" else "contract_plain"
@@ -844,12 +1069,12 @@ def report(
         estimate("route, original", "contract", "contract_text", "rule-matching")
         estimate("route, original", "contract", "contract_text", "other hard")
     if sweep in ("A", "C"):
-        for part in ("rule-matching", "other hard"):
+        for part in PARTS:
             estimate(
                 "noted manual against the contract", "manual_summed", "contract", part
             )
     if sweep == "C":
-        for part in ("rule-matching", "other hard"):
+        for part in PARTS:
             a, b = f"manual_summed{CAP_SUFFIX}", f"contract{CAP_SUFFIX}"
             estimate("noted manual against the contract", a, b, part)
         for suffix in ("", CAP_SUFFIX):
@@ -859,30 +1084,33 @@ def report(
                 f"manual_prompt{suffix}",
                 "other hard",
             )
-        effects = cap_effects(e2e, sets, shapes)
-        for label, c in effects.items():
-            emit("   " + inf.line(f"higher cap minus 40 calls: {label}", c))
+        for view in VIEW_ORDER:
+            for label, c in cap_effects(score[view], sets, shapes).items():
+                emit("   " + inf.line(f"higher cap minus 40 calls: {label}, {view}", c))
         for label, key in (
             ("72Q", "the lead, hard"),
             ("71Q", "the second note, rule-matching"),
         ):
             a, b, part = DIRECTIONAL["C"][label]
-            high = inf.contrast(differences(e2e, a, b, sets[part]), shapes).estimate
-            low = inf.contrast(
-                differences(
-                    e2e,
-                    a.removesuffix(CAP_SUFFIX),
-                    b.removesuffix(CAP_SUFFIX),
-                    sets[part],
-                ),
-                shapes,
-            ).estimate
-            said = largely_the_cap(at_high=high, at_low=low)
-            emit(
-                f"   {key}: {inf.points(low)} pts at 40 calls, {inf.points(high)} "
-                "at the higher cap: "
-                + ("largely the cap" if said else "not largely the cap")
-            )
+            for view in VIEW_ORDER:
+                high = inf.contrast(
+                    differences(score[view], a, b, sets[part]), shapes
+                ).estimate
+                low = inf.contrast(
+                    differences(
+                        score[view],
+                        a.removesuffix(CAP_SUFFIX),
+                        b.removesuffix(CAP_SUFFIX),
+                        sets[part],
+                    ),
+                    shapes,
+                ).estimate
+                said = largely_the_cap(at_high=high, at_low=low)
+                emit(
+                    f"   {key}, {view}: {inf.points(low)} pts at 40 calls, "
+                    f"{inf.points(high)} at the higher cap: "
+                    + ("largely the cap" if said else "not largely the cap")
+                )
         for arm, count in endings(repeats, CAP_ARMS, sets["rule-matching"]).items():
             ended = count["forced_answer"] + count["hit_limit"] + count["overflow"]
             if 10 * ended > count["runs"]:
@@ -895,6 +1123,13 @@ def report(
     _earlier(results, sweep, sets, shapes, emit)
 
 
+#: Contrasts that carry no verdict here and that an earlier block also has.
+EARLIER_ESTIMATES: tuple[tuple[str, str, str, str], ...] = (
+    ("the emptied contract's step", "contract_hollow", "schema_only", "hard"),
+    ("the knowledge step", "contract", "contract_hollow", "hard"),
+)
+
+
 def _earlier(
     results: Path,
     sweep: str,
@@ -903,11 +1138,17 @@ def _earlier(
     emit,
 ) -> None:
     """Descriptive: each registered contrast an earlier block of three
-    repeats also has, as it stood there."""
+    repeats also has, as it stood there, with the emptied contract's step and
+    its share of abstentions."""
     from dce.stats import _graded, load
     from hard_split import BLOCKS
 
-    family = {**DIRECTIONAL.get(sweep, {}), **BOUNDS.get(sweep, {})}
+    family: dict[str, tuple[str, str, str]] = {
+        **{f"({k})": v for k, v in DIRECTIONAL.get(sweep, {}).items()},
+        **{f"({k})": v for k, v in BOUNDS.get(sweep, {}).items()},
+    }
+    if sweep in ("A", "B"):
+        family |= {label: (a, b, part) for label, a, b, part in EARLIER_ESTIMATES}
     model = {"A": "gpt-6-luna", "B": "gpt-6-sol", "C": "qwen3.8"}[sweep]
     lines = []
     for block in BLOCKS:
@@ -927,8 +1168,15 @@ def _earlier(
                 c = inf.contrast(differences(score, a, b, sets[part]), shapes)
                 lines.append(
                     "   "
-                    + inf.line(f"({label}) in '{block.label}': {a} - {b}, {part}", c)
+                    + inf.line(f"{label} in '{block.label}': {a} - {b}, {part}", c)
                 )
+        if sweep == "B" and "contract_hollow" in arms:
+            count = endings(repeats, ("contract_hollow",), sets["hard"])
+            got = count["contract_hollow"]
+            lines.append(
+                f"   'Not Applicable' in '{block.label}': contract_hollow "
+                f"{got['abstained'] / got['runs']:.1%} of hard-task runs"
+            )
     if lines:
         emit(
             "-- the same contrasts in earlier runs (descriptive; no claim "
@@ -973,6 +1221,7 @@ def main() -> None:
     rated = rule_matching(first, second)
     luna5 = hn.RUNS["gpt-6-luna"]["exp5"]
     inspected = hn.inspected(hn._rows(luna5, 1), hn._rows(luna5, 2), among=rated)
+    check_inspected(inspected)
     for sweep in args.sweep:
         report(
             ROOT / "results",

@@ -988,6 +988,7 @@ def _priced_fallback_row(
     note: str,
     request_limit: int = REQUEST_LIMIT,
     tool_call_cap: int = MAX_TOOL_CALLS,
+    token_cap: int = TOKEN_BUDGET,
 ) -> dict:
     """A `build_result_row`-shaped row for when something AFTER the model
     call itself failed: transcript/session bookkeeping, scoring's own
@@ -1064,7 +1065,7 @@ def _priced_fallback_row(
         "retry_prompts": 0,
         "request_limit": request_limit,
         "tool_call_cap": tool_call_cap,
-        "token_cap": TOKEN_BUDGET,
+        "token_cap": token_cap,
         "contract_digest": contract_digest,
         "golds_hash": golds_hash,
         # The scorer in force for this process — see `build_result_row`.
@@ -1900,6 +1901,7 @@ def run_task(
                 note=f"{type(exc).__name__}: {exc}",
                 request_limit=request_limit,
                 tool_call_cap=max_tool_calls,
+                token_cap=token_cap,
             )
         return row
     finally:

@@ -56,6 +56,8 @@ def test_the_fifth_arm_is_extra_not_part_of_the_default_ablation():
     """`contract_uninterpreted` is run on purpose, one model at a time. Adding
     it to `ARMS` would silently make every default sweep a five-arm sweep and
     add a fifth arm to every existing report's comparisons."""
+    from dce.benchmarks.dabstep import CAP_ARMS
+
     assert EXTRA_ARMS == (
         "contract_uninterpreted",
         "manual_resolved",
@@ -71,10 +73,7 @@ def test_the_fifth_arm_is_extra_not_part_of_the_default_ablation():
         "contract_hollow_norule",
         "manual_sum_only",
         "manual_neutral",
-        "manual_prompt_cap80",
-        "manual_resolved_cap80",
-        "manual_summed_cap80",
-        "contract_cap80",
+        *CAP_ARMS,
     )
     assert ALL_ARMS == ARMS + EXTRA_ARMS
     assert not set(EXTRA_ARMS) & set(ARMS)

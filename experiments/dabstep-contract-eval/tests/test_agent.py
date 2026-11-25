@@ -2371,3 +2371,71 @@ def test_every_row_shape_carries_the_tool_call_cap():
     assert (
         build_result_row(**{**ROW_KWARGS, "tool_call_cap": 80})["tool_call_cap"] == 80
     )
+
+
+def test_a_fallback_row_of_a_cap_arm_records_the_guard_in_force():
+    row = _priced_fallback_row(
+        task_fields=TASK_FIELDS,
+        contract_digest="cd",
+        scorer="official",
+        arm="contract_cap80",
+        model="z-ai/glm-5.3-flash",
+        gold="g",
+        golds_hash="h",
+        usage=None,
+        verdict="post_run_error",
+        note="x",
+        request_limit=90,
+        tool_call_cap=80,
+        token_cap=23_592_960,
+    )
+    assert (row["tool_call_cap"], row["request_limit"]) == (80, 90)
+    assert row["token_cap"] == 23_592_960
+
+
+def test_a_cap_arm_that_never_completes_a_tool_call_ends_at_its_request_limit(
+    contract_db: Path,
+):
+    """The request limit is the one limit of a cap arm the looping model
+    never reaches: here every request asks for a tool with arguments that do
+    not validate, so no tool call completes and only requests accumulate."""
+    from dce.benchmarks.dabstep import HIGH_CAP, HIGH_REQUEST_LIMIT
+    from pydantic_ai import Agent
+    from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
+    from pydantic_ai.models.function import FunctionModel
+    from pydantic_ai.usage import RequestUsage
+
+    calls = {"n": 0}
+
+    def fn(messages, info):
+        calls["n"] += 1
+        if not info.function_tools:
+            return ModelResponse(
+                parts=[TextPart("12.91")],
+                usage=RequestUsage(input_tokens=20, output_tokens=4),
+            )
+        tools = [t.name for t in info.function_tools]
+        return ModelResponse(
+            parts=[
+                ToolCallPart(
+                    tool_name=tools[calls["n"] % len(tools)], args={"nonsense": 1}
+                )
+            ],
+            usage=RequestUsage(input_tokens=20, output_tokens=5),
+        )
+
+    def factory(*, model, system_prompt, tools, retries):
+        return Agent(FunctionModel(fn), tools=tools, retries=retries)
+
+    row = run_task(
+        TASK_OBJ,
+        f"manual_prompt_cap{HIGH_CAP}",
+        "z-ai/glm-5.3-flash",
+        _bench(gold="12.91", golds_hash="h"),
+        contract_db,
+        agent_factory=factory,
+    )
+    assert row["request_limit"] == HIGH_REQUEST_LIMIT
+    assert row["forced_answer"] is True
+    # The requests made before the limit, and the one forced turn after it.
+    assert row["turns"] == HIGH_REQUEST_LIMIT + 1
