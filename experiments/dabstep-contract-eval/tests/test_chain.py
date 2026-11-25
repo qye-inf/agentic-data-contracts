@@ -401,3 +401,272 @@ def test_abstention_under_twenty_percent_in_the_hollow_arm_is_not_reproduced():
     assert low["reproduced"] is False and low["holds"] is None
     none = ch.abstention(_abstain_grid(sets["hard"], 0, 0), sets["hard"], shapes)
     assert none["reproduced"] is False and none["holds"] is None
+
+
+# ── estimates without a verdict ──────────────────────────────────────────────
+
+
+def test_the_interaction_is_zero_when_the_notes_add_up():
+    sets, shapes = _parts(8)
+    score = _every_step_holds(sets)
+    # On the rule-matching tasks the summing note lifts 0 -> 3 with or
+    # without the wildcard note.
+    c = ch.interaction(score, sets["rule-matching"], shapes)
+    assert c.estimate == pytest.approx(0.0)
+
+
+def test_the_interaction_is_the_difference_of_the_summing_notes_two_lifts():
+    sets, shapes = _parts(8)
+    score = _every_step_holds(sets)
+    score["manual_sum_only"] = dict.fromkeys(sets["hard"], 0)
+    c = ch.interaction(score, sets["rule-matching"], shapes)
+    assert c.estimate == pytest.approx(1.0)
+
+
+def test_the_simple_effects_are_the_four_of_the_design_and_the_neutral_control():
+    assert ch.SIMPLE_EFFECTS == (
+        ("wildcard note, without the summing note", "manual_resolved", "manual_prompt"),
+        ("wildcard note, with the summing note", "manual_summed", "manual_sum_only"),
+        ("summing note, without the wildcard note", "manual_sum_only", "manual_prompt"),
+        ("summing note, with the wildcard note", "manual_summed", "manual_resolved"),
+        ("summing note against the neutral note", "manual_sum_only", "manual_neutral"),
+    )
+
+
+def test_the_own_part_difference_is_positive_when_a_note_lifts_only_its_part():
+    sets, shapes = _parts(8)
+    score = _every_step_holds(sets)
+    out = ch.own_part(
+        score,
+        "manual_resolved",
+        "manual_prompt",
+        own=sets["other hard"],
+        other=sets["rule-matching"],
+        shapes=shapes,
+    )
+    assert out["own"] == pytest.approx(1.0)
+    assert out["other"] == pytest.approx(0.0)
+    assert out["difference"] == pytest.approx(1.0)
+    assert out["interval"] == pytest.approx((1.0, 1.0))
+
+
+def test_leaving_out_the_one_shape_that_moves_gives_zero():
+    diffs = {"a1": 1.0, "a2": 1.0, "b1": 0.0, "c1": 0.0}
+    shapes = {"a1": "A", "a2": "A", "b1": "B", "c1": "C"}
+    out = ch.leave_one_shape_out(diffs, shapes)
+    assert out == {"A": 0.0, "B": pytest.approx(2 / 3), "C": pytest.approx(2 / 3)}
+
+
+def test_a_contrast_per_repeat_is_one_estimate_a_repeat():
+    repeats = [
+        [_row("1", "a", correct=True), _row("1", "b")],
+        [_row("1", "a", correct=True), _row("1", "b", correct=True)],
+        [_row("1", "a"), _row("1", "b", correct=True)],
+    ]
+    assert ch.per_repeat(repeats, "a", "b", {"1"}, "end-to-end") == [1.0, 0.0, -1.0]
+
+
+def test_an_effect_is_largely_the_cap_only_under_half_its_size_at_forty():
+    assert ch.largely_the_cap(at_high=0.10, at_low=0.30) is True
+    assert ch.largely_the_cap(at_high=0.20, at_low=0.30) is False
+    assert ch.largely_the_cap(at_high=0.15, at_low=0.30) is False
+    assert ch.largely_the_cap(at_high=-0.05, at_low=0.30) is True
+    assert ch.largely_the_cap(at_high=0.0, at_low=0.0) is False
+    assert ch.largely_the_cap(at_high=-0.1, at_low=-0.2) is False
+
+
+def test_the_cap_effects_compare_each_arm_and_each_contrast_across_the_caps():
+    sets, shapes = _parts(8)
+    hard = sets["hard"]
+    cap = f"_cap{HIGH_CAP}"
+    score = {
+        "manual_prompt": dict.fromkeys(hard, 0),
+        "manual_resolved": dict.fromkeys(hard, 0),
+        "manual_summed": dict.fromkeys(hard, 3),
+        "contract": dict.fromkeys(hard, 3),
+        f"manual_prompt{cap}": dict.fromkeys(hard, 3),
+        f"manual_resolved{cap}": dict.fromkeys(hard, 3),
+        f"manual_summed{cap}": dict.fromkeys(hard, 3),
+        f"contract{cap}": dict.fromkeys(hard, 3),
+    }
+    out = ch.cap_effects(score, sets, shapes)
+    assert out["manual_prompt, hard"].estimate == pytest.approx(1.0)
+    assert out["contract, hard"].estimate == pytest.approx(0.0)
+    # The lead was 100 points at 40 calls and is nothing at the higher cap.
+    assert out["the lead, hard"].estimate == pytest.approx(-1.0)
+    assert out["the second note, rule-matching"].estimate == pytest.approx(-1.0)
+
+
+def test_endings_are_counts_over_all_runs_of_the_arm():
+    rows = [
+        _row("1", "x", forced=True),
+        _row("2", "x", verdict="overflow"),
+        _row("3", "x", verdict="hit_limit"),
+        _row("4", "x", answer="Not Applicable"),
+        _row("5", "x", correct=True),
+        _row("9", "x", forced=True),
+    ]
+    out = ch.endings([rows], ("x",), {"1", "2", "3", "4", "5"})
+    assert out["x"] == {
+        "runs": 5,
+        "forced_answer": 1,
+        "hit_limit": 1,
+        "overflow": 1,
+        "abstained": 1,
+    }
+
+
+def test_runs_recovered_from_abstention_are_paired_by_task_and_repeat():
+    na = "Not Applicable"
+    repeats = [
+        [
+            _row("1", "contract_hollow", answer=na),
+            _row("1", "contract_hollow_norule", correct=True),
+            _row("2", "contract_hollow", answer=na),
+            _row("2", "contract_hollow_norule", answer=na),
+            _row("3", "contract_hollow", correct=True),
+            _row("3", "contract_hollow_norule", correct=True),
+        ],
+        [
+            _row("1", "contract_hollow", answer=na),
+            _row("1", "contract_hollow_norule", answer="7"),
+            _row("2", "contract_hollow", correct=True),
+            _row("2", "contract_hollow_norule", answer=na),
+        ],
+    ]
+    out = ch.recovered_from_abstention(repeats, {"1", "2", "3"}, "end-to-end")
+    assert out == {
+        "abstained": 3,
+        "right": 1,
+        "abstained again": 1,
+        "wrong otherwise": 1,
+    }
+
+
+def test_the_unread_tasks_are_those_outside_the_shapes_of_the_failures_read():
+    shapes = {"1": "A", "2": "A", "3": "B", "4": "C"}
+    assert ch.unread({"1", "2", "3", "4"}, {"1"}, shapes) == {"3", "4"}
+
+
+# ── the pilot view and the report ────────────────────────────────────────────
+
+
+def test_the_pilot_view_prints_endings_and_tokens_and_no_verdict():
+    rows = [
+        {**_row("1", "x_cap80", correct=True), "turns": 30, "input_tokens": 900_000},
+        {**_row("2", "x_cap80", forced=True), "turns": 82, "input_tokens": 9_000_000},
+        {
+            **_row("3", "x_cap80", verdict="overflow"),
+            "turns": 61,
+            "input_tokens": 7_000_000,
+        },
+    ]
+    lines = ch.pilot_lines(rows)
+    text = "\n".join(lines)
+    assert "x_cap80: 3 runs; forced_answer 1, hit_limit 0, overflow 1" in text
+    assert "turns median 61, max 82" in text
+    assert "input_tokens median 7000000, max 9000000" in text
+    assert (
+        "1 of 3 runs overflowed (33.3%): above 10%, the higher cap becomes 60" in text
+    )
+    for word in ("correct", "accuracy", "verdict", "answer:"):
+        assert word not in text
+
+
+def test_the_pilot_view_keeps_the_cap_at_ten_percent_or_under():
+    rows = [
+        {**_row(str(i), "x_cap80"), "turns": 10, "input_tokens": 1000} for i in range(9)
+    ] + [{**_row("9", "x_cap80", verdict="overflow"), "turns": 50, "input_tokens": 5}]
+    text = "\n".join(ch.pilot_lines(rows))
+    assert (
+        "1 of 10 runs overflowed (10.0%): at or under 10%, the higher cap stays" in text
+    )
+
+
+def test_the_report_prints_only_the_problems_for_an_incomplete_sweep(tmp_path):
+    import json
+
+    sweep = ch.SWEEPS["B"]
+    for i in (1, 2):
+        (tmp_path / sweep.pattern.format(i)).write_text(
+            json.dumps({**_row("r0", "schema_only", correct=True), "usd": 0.0}) + "\n",
+            encoding="utf-8",
+        )
+    printed: list[str] = []
+    ch.report(tmp_path, "B", shapes={}, rated=set(), emit=printed.append)
+    assert printed == [
+        "== sweep B, gpt-6-sol: not graded, the rows are not the planned grid",
+        "   2 repeats, expected 3",
+    ]
+
+
+# ── the whole report, on a synthetic grid of the planned size ────────────────
+
+
+def _planned_grid(tmp_path, sweep: str):
+    """Three files of rows for every task and arm of `sweep`: 199
+    rule-matching tasks in 25 shapes, 133 other hard tasks in 13, and the
+    easy tasks the sweep runs. An arm's runs are right more often the later
+    it stands in the sweep's list, by a fixed rule."""
+    import json
+
+    spec = ch.SWEEPS[sweep]
+    rm = [f"r{i}" for i in range(199)]
+    other = [f"o{i}" for i in range(133)]
+    easy = [f"e{i}" for i in range(spec.tasks - 332)]
+    shapes = {t: f"R{i % 25}" for i, t in enumerate(rm)}
+    shapes |= {t: f"O{i % 13}" for i, t in enumerate(other)}
+    for rep in (1, 2, 3):
+        lines = []
+        for k, arm in enumerate(spec.arms):
+            for i, t in enumerate(rm + other + easy):
+                na = arm == "contract_hollow" and i % 2 == 0
+                row = _row(
+                    t,
+                    arm,
+                    correct=not na and (i + rep) % (len(spec.arms) + 1) <= k,
+                    answer="Not Applicable" if na else None,
+                    level="easy" if t.startswith("e") else "hard",
+                )
+                lines.append(json.dumps({**row, "usd": 0.0}))
+        (tmp_path / spec.pattern.format(rep)).write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+    return set(rm), shapes
+
+
+@pytest.mark.parametrize("sweep", ["A", "B", "C"])
+def test_the_report_runs_on_a_complete_sweep_and_names_every_prediction(
+    tmp_path, sweep
+):
+    rated, shapes = _planned_grid(tmp_path, sweep)
+    printed: list[str] = []
+    ch.report(
+        tmp_path,
+        sweep,
+        shapes=shapes,
+        rated=rated,
+        inspected={"r0", "r1"},
+        emit=printed.append,
+    )
+    text = "\n".join(printed)
+    spec = ch.SWEEPS[sweep]
+    assert printed[0].startswith(f"== sweep {sweep}, {spec.model}: k=3; tasks: ")
+    assert "rule-matching 199, other hard 133, hard 332" in printed[0]
+    labels = {
+        "A": ("60", "61", "62", "63", "64", "65", "66", "67", "68"),
+        "B": ("69S", "70S"),
+        "C": ("71Q", "72Q"),
+    }[sweep]
+    for label in labels:
+        assert f"({label})" in text
+    assert "not graded, the rows are not the planned grid" not in text
+    if sweep == "A":
+        assert "interaction of the two notes, rule-matching" in text
+        assert "(64) outside the shapes read, 183 tasks" in text
+    if sweep == "B":
+        assert "'Not Applicable': contract_hollow 50.0%" in text
+        assert "of 498 runs the emptied contract abstains on" in text
+    if sweep == "C":
+        assert "higher cap minus 40 calls: manual_prompt, hard" in text
+        assert "the lead, hard:" in text

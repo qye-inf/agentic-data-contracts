@@ -366,3 +366,622 @@ def abstention(
         "reproduced": reproduced,
         "holds": holds,
     }
+
+
+# ── Estimates without a verdict ─────────────────────────────────────────────
+
+#: The four simple effects of the two notes' two-by-two design, and the
+#: summing note against a note of its length that states nothing new.
+SIMPLE_EFFECTS: tuple[tuple[str, str, str], ...] = (
+    ("wildcard note, without the summing note", "manual_resolved", "manual_prompt"),
+    ("wildcard note, with the summing note", "manual_summed", "manual_sum_only"),
+    ("summing note, without the wildcard note", "manual_sum_only", "manual_prompt"),
+    ("summing note, with the wildcard note", "manual_summed", "manual_resolved"),
+    ("summing note against the neutral note", "manual_sum_only", "manual_neutral"),
+)
+BOOT_RESAMPLES = 10_000
+BOOT_SEED = 2026
+
+
+def difference_of_differences(
+    score: Score,
+    first: tuple[str, str],
+    second: tuple[str, str],
+    tasks: Iterable[str],
+    shapes: Mapping[str, str],
+) -> inf.Contrast:
+    """(a - b) - (c - d) per task, read with the engine."""
+    tasks = sorted(tasks)
+    one = differences(score, *first, tasks)
+    two = differences(score, *second, tasks)
+    return inf.contrast({t: one[t] - two[t] for t in tasks}, shapes)
+
+
+def interaction(
+    score: Score, tasks: Iterable[str], shapes: Mapping[str, str]
+) -> inf.Contrast:
+    """The summing note's lift with the wildcard note minus its lift without
+    it. Zero when the two notes add up; a zero that is not detectable does
+    not show that they do."""
+    return difference_of_differences(
+        score,
+        ("manual_summed", "manual_resolved"),
+        ("manual_sum_only", "manual_prompt"),
+        tasks,
+        shapes,
+    )
+
+
+def own_part(
+    score: Score,
+    a: str,
+    b: str,
+    *,
+    own: Iterable[str],
+    other: Iterable[str],
+    shapes: Mapping[str, str],
+) -> dict:
+    """A note's lift (a minus b) on its own part minus its lift on the other
+    part, with a 95% percentile interval from resampling whole shapes within
+    each part."""
+    import numpy as np
+
+    rng = np.random.default_rng(BOOT_SEED)
+    estimate, draws = [], []
+    for tasks in (own, other):
+        sums, sizes = inf.shape_sums(differences(score, a, b, tasks), shapes)
+        estimate.append(float(sums.sum() / sizes.sum()))
+        pick = rng.integers(0, len(sums), (BOOT_RESAMPLES, len(sums)))
+        draws.append(sums[pick].sum(axis=1) / sizes[pick].sum(axis=1))
+    lo, hi = np.percentile(draws[0] - draws[1], [2.5, 97.5])
+    return {
+        "own": estimate[0],
+        "other": estimate[1],
+        "difference": estimate[0] - estimate[1],
+        "interval": (float(lo), float(hi)),
+    }
+
+
+def leave_one_shape_out(
+    diffs: Mapping[str, float], shapes: Mapping[str, str]
+) -> dict[str, float]:
+    """shape -> the mean task difference without that shape's tasks. A task
+    without a shape is a shape of its own, as in the engine."""
+    key = {t: shapes.get(t, f"solo:{t}") for t in diffs}
+    out = {}
+    for shape in sorted(set(key.values())):
+        rest = [v for t, v in diffs.items() if key[t] != shape]
+        out[shape] = sum(rest) / len(rest) if rest else 0.0
+    return out
+
+
+def per_repeat(
+    repeats: Iterable[list[dict]], a: str, b: str, tasks: Iterable[str], view: str
+) -> list[float]:
+    """a's accuracy minus b's on `tasks`, one figure a repeat."""
+    tasks = sorted(tasks)
+    out = []
+    for rows in repeats:
+        score = scores([rows], (a, b), view)
+        out.append(
+            accuracy(score[a], tasks, runs=1) - accuracy(score[b], tasks, runs=1)
+        )
+    return out
+
+
+def unread(rated: set[str], inspected: set[str], shapes: Mapping[str, str]) -> set[str]:
+    """The rule-matching tasks outside every question shape of the failures
+    read before the summing note was written."""
+    read = {shapes[t] for t in inspected if t in shapes}
+    return {t for t in rated if t not in inspected and shapes.get(t) not in read}
+
+
+def largely_the_cap(*, at_high: float, at_low: float) -> bool:
+    """An effect is called largely the cap only if it was positive at 40
+    calls and its estimate at the higher cap is under half of that."""
+    return bool(at_low > 0 and at_high < at_low / 2)
+
+
+def cap_effects(
+    score: Score, sets: Mapping[str, set[str]], shapes: Mapping[str, str]
+) -> dict[str, inf.Contrast]:
+    """Sweep C: each arm at the higher cap minus the same arm at 40 calls on
+    each part, and the lead and the second note's lift at the higher cap
+    minus the same at 40."""
+    out = {}
+    for base in CAP_BASES:
+        for part in ("rule-matching", "other hard", "hard"):
+            out[f"{base}, {part}"] = inf.contrast(
+                differences(score, f"{base}{CAP_SUFFIX}", base, sets[part]), shapes
+            )
+    a, b, part = DIRECTIONAL["C"]["72Q"]
+    out[f"the lead, {part}"] = difference_of_differences(
+        score,
+        (a, b),
+        (a.removesuffix(CAP_SUFFIX), b.removesuffix(CAP_SUFFIX)),
+        sets[part],
+        shapes,
+    )
+    a, b, part = DIRECTIONAL["C"]["71Q"]
+    out[f"the second note, {part}"] = difference_of_differences(
+        score,
+        (a, b),
+        (a.removesuffix(CAP_SUFFIX), b.removesuffix(CAP_SUFFIX)),
+        sets[part],
+        shapes,
+    )
+    return out
+
+
+def endings(
+    repeats: Iterable[list[dict]], arms: tuple[str, ...], tasks: set[str]
+) -> dict[str, dict[str, int]]:
+    """arm -> how its runs on `tasks` ended: made to answer at a cap, no
+    answer at a cap, the context window, and answers of "Not Applicable"."""
+    out = {
+        arm: {
+            "runs": 0,
+            "forced_answer": 0,
+            "hit_limit": 0,
+            "overflow": 0,
+            "abstained": 0,
+        }
+        for arm in arms
+    }
+    for rows in repeats:
+        for r in rows:
+            if r["arm"] not in out or str(r["task_id"]) not in tasks:
+                continue
+            count = out[r["arm"]]
+            count["runs"] += 1
+            count["forced_answer"] += bool(r.get("forced_answer"))
+            count["hit_limit"] += r.get("verdict") == "hit_limit"
+            count["overflow"] += r.get("verdict") == "overflow"
+            count["abstained"] += abstained(r)
+    return out
+
+
+def recovered_from_abstention(
+    repeats: Iterable[list[dict]],
+    tasks: set[str],
+    view: str,
+    *,
+    hollow: str = "contract_hollow",
+    norule: str = "contract_hollow_norule",
+) -> dict[str, int]:
+    """Of the runs the emptied contract abstains on, what the contract
+    without its rule does on the same task in the same repeat."""
+    correct = VIEWS[view]
+    out = {"abstained": 0, "right": 0, "abstained again": 0, "wrong otherwise": 0}
+    for rows in repeats:
+        by_arm: dict[str, dict[str, dict]] = {hollow: {}, norule: {}}
+        for r in rows:
+            if r["arm"] in by_arm and str(r["task_id"]) in tasks:
+                by_arm[r["arm"]][str(r["task_id"])] = r
+        for task, row in by_arm[hollow].items():
+            twin = by_arm[norule].get(task)
+            if not abstained(row) or twin is None:
+                continue
+            out["abstained"] += 1
+            if correct(twin):
+                out["right"] += 1
+            elif abstained(twin):
+                out["abstained again"] += 1
+            else:
+                out["wrong otherwise"] += 1
+    return out
+
+
+# ── The cap pilot ───────────────────────────────────────────────────────────
+
+
+def pilot_lines(rows: Iterable[Mapping]) -> list[str]:
+    """What may be read of the cap pilot: per arm how the runs ended and how
+    long they grew, and whether more than a tenth overflowed. Nothing of what
+    a run answered or how it was graded."""
+    from statistics import median
+
+    by_arm: dict[str, list[Mapping]] = {}
+    for r in rows:
+        by_arm.setdefault(r["arm"], []).append(r)
+    lines, total, overflowed = [], 0, 0
+    for arm in sorted(by_arm):
+        runs = by_arm[arm]
+        forced = sum(bool(r.get("forced_answer")) for r in runs)
+        limit = sum(r.get("verdict") == "hit_limit" for r in runs)
+        over = sum(r.get("verdict") == "overflow" for r in runs)
+        total += len(runs)
+        overflowed += over
+        lines.append(
+            f"{arm}: {len(runs)} runs; forced_answer {forced}, "
+            f"hit_limit {limit}, overflow {over}"
+        )
+        sizes = []
+        for field in ("turns", "input_tokens"):
+            values = [int(r.get(field) or 0) for r in runs]
+            sizes.append(f"{field} median {int(median(values))}, max {max(values)}")
+        lines.append("   " + "; ".join(sizes))
+    if total:
+        share = overflowed / total
+        ruling = (
+            "above 10%, the higher cap becomes 60"
+            if 10 * overflowed > total
+            else "at or under 10%, the higher cap stays"
+        )
+        lines.append(f"{overflowed} of {total} runs overflowed ({share:.1%}): {ruling}")
+    return lines
+
+
+# ── The report ──────────────────────────────────────────────────────────────
+
+PARTS = ("rule-matching", "other hard", "hard")
+VIEW_ORDER = ("end-to-end", "official")
+
+
+def _share(x: Fraction | None) -> str:
+    return (
+        "not graded" if x is None else f"{x.numerator}/{x.denominator} = {float(x):.3f}"
+    )
+
+
+def _verdict(holds: bool | None) -> str:
+    return {True: "HOLDS", False: "FAILS", None: "NOT GRADED"}[holds]
+
+
+def _spread(values: Iterable[float]) -> str:
+    values = list(values)
+    return f"{inf.points(min(values))} to {inf.points(max(values))}"
+
+
+def report(
+    results: Path,
+    sweep: str,
+    *,
+    shapes: Mapping[str, str],
+    rated: set[str],
+    inspected: set[str] | None = None,
+    emit=print,
+) -> None:
+    """Print one sweep: nothing but the roster's problems unless its rows are
+    the planned grid."""
+    from dce.stats import _graded, load
+    from hard_split import parts
+
+    spec = SWEEPS[sweep]
+    paths = [results / spec.pattern.format(i) for i in range(1, RUNS + 1)]
+    repeats = [_graded(load(p)) for p in paths if p.is_file()]
+    if not repeats:
+        emit(f"== sweep {sweep}, {spec.model}: no rows yet")
+        return
+    problems = roster_problems(
+        repeats, arms=spec.arms, rated=rated, shapes=shapes, tasks=spec.tasks
+    )
+    if problems:
+        emit(
+            f"== sweep {sweep}, {spec.model}: not graded, the rows are not "
+            "the planned grid"
+        )
+        for problem in problems:
+            emit(f"   {problem}")
+        return
+
+    rows = [r for rep in repeats for r in rep if r["arm"] in spec.arms]
+    ran = {str(r["task_id"]) for r in rows}
+    hard = {str(r["task_id"]) for r in rows if r.get("level") == "hard"}
+    sets = parts(ran, hard, rated)
+    score = {view: scores(repeats, spec.arms, view) for view in VIEW_ORDER}
+    e2e = score["end-to-end"]
+    sizes = ", ".join(f"{name} {len(among)}" for name, among in sets.items())
+    emit(f"== sweep {sweep}, {spec.model}: k={RUNS}; tasks: {sizes}")
+
+    for view in VIEW_ORDER:
+        emit(f"-- accuracy, {view} (%): " + ", ".join(sets))
+        for arm in spec.arms:
+            cells = "  ".join(
+                f"{100 * accuracy(score[view][arm], among):5.1f}"
+                for among in sets.values()
+            )
+            emit(f"   {arm:28s} {cells}")
+
+    emit("-- how runs ended, hard tasks (share of runs)")
+    for arm, count in endings(repeats, spec.arms, sets["hard"]).items():
+        n = count["runs"]
+        emit(
+            f"   {arm:28s} forced_answer {count['forced_answer'] / n:.1%}, "
+            f"hit_limit {count['hit_limit'] / n:.1%}, "
+            f"overflow {count['overflow'] / n:.1%}, "
+            f"'Not Applicable' {count['abstained'] / n:.1%}"
+        )
+
+    def estimate(label: str, a: str, b: str, part: str) -> None:
+        for view in VIEW_ORDER:
+            c = inf.contrast(differences(score[view], a, b, sets[part]), shapes)
+            emit("   " + inf.line(f"{label}: {a} - {b}, {part}, {view}", c))
+
+    verdicts: dict[str, dict] = {}
+    if sweep in DIRECTIONAL:
+        verdicts = directional(e2e, sweep, sets, shapes)
+        official = directional(score["official"], sweep, sets, shapes)
+        emit("-- directional predictions, Holm within the sweep; end-to-end decides")
+        for label, v in verdicts.items():
+            a, b, part = DIRECTIONAL[sweep][label]
+            emit(
+                "   "
+                + inf.line(f"({label}) {a} - {b}, {part}", v["result"])
+                + f"; Holm p = {inf.p_text(v['holm'])}: {_verdict(v['holds'])}"
+                + f" ({v['reading']})"
+            )
+            other = official[label]
+            flag = "" if other["holds"] == v["holds"] else " -- THE OTHER VERDICT"
+            emit(
+                f"      official view: {inf.points(other['result'].estimate)} pts, "
+                f"Holm p = {inf.p_text(other['holm'])}: "
+                f"{_verdict(other['holds'])}{flag}"
+            )
+            each = per_repeat(repeats, a, b, sets[part], "end-to-end")
+            left = leave_one_shape_out(differences(e2e, a, b, sets[part]), shapes)
+            emit(
+                "      per repeat "
+                + ", ".join(inf.points(x) for x in each)
+                + f"; with one shape left out {_spread(left.values())}"
+            )
+
+    if sweep == "A":
+        emit("-- criteria, exact run counts on the hard tasks")
+        for label, got in criteria(e2e, sets, verdicts).items():
+            (na, nb), (da, db) = CRITERIA[label]
+            emit(
+                f"   ({label}) ({na} - {nb}) / ({da} - {db}): "
+                f"{_share(got['share'])}: {_verdict(got['holds'])}"
+            )
+            other = criteria(
+                score["official"],
+                sets,
+                directional(score["official"], sweep, sets, shapes),
+            )[label]
+            emit(
+                f"      official view: {_share(other['share'])}: "
+                f"{_verdict(other['holds'])}"
+            )
+
+    if sweep in BOUNDS:
+        emit("-- bounds: the upper end of the 90% interval below +5 points")
+        for label, (a, b, part) in BOUNDS[sweep].items():
+            got = bound(e2e, a, b, sets[part], shapes)
+            emit(
+                "   "
+                + inf.line(f"({label}) {a} - {b}, {part}", got["result"])
+                + f": {_verdict(got['holds'])} ({got['reading']})"
+            )
+            other = bound(score["official"], a, b, sets[part], shapes)
+            flag = "" if other["holds"] == got["holds"] else " -- THE OTHER VERDICT"
+            emit(
+                "      official view: "
+                f"90% {inf.interval(other['result'].ci90)}: "
+                f"{_verdict(other['holds'])}{flag}"
+            )
+            each = per_repeat(repeats, a, b, sets[part], "end-to-end")
+            emit("      per repeat " + ", ".join(inf.points(x) for x in each))
+
+    if sweep == "B":
+        got = abstention(repeats, sets["hard"], shapes)
+        emit("-- (70S) the kept rule and abstention, hard tasks")
+        emit(
+            f"   'Not Applicable': contract_hollow {float(got['hollow']):.1%}, "
+            f"contract_hollow_norule {float(got['norule']):.1%}"
+        )
+        emit("   " + inf.line("norule - hollow, share abstaining", got["result"]))
+        if not got["reproduced"]:
+            emit(
+                "   the emptied contract abstains on under 20% of runs: the "
+                "earlier figure is not reproduced; NOT GRADED"
+            )
+        else:
+            emit(f"   (70S): {_verdict(got['holds'])}")
+        back = recovered_from_abstention(repeats, sets["hard"], "end-to-end")
+        emit(
+            f"   of {back['abstained']} runs the emptied contract abstains on, "
+            f"without the rule: right {back['right']}, abstains again "
+            f"{back['abstained again']}, wrong some other way "
+            f"{back['wrong otherwise']}"
+        )
+
+    emit("-- estimates, no verdict")
+    if sweep == "A":
+        for part in ("rule-matching", "other hard"):
+            for label, a, b in SIMPLE_EFFECTS:
+                estimate(label, a, b, part)
+            emit(
+                "   "
+                + inf.line(
+                    f"interaction of the two notes, {part}",
+                    interaction(e2e, sets[part], shapes),
+                )
+            )
+        for label, a, b, own, other in (
+            (
+                "wildcard note",
+                "manual_resolved",
+                "manual_prompt",
+                "other hard",
+                "rule-matching",
+            ),
+            (
+                "summing note",
+                "manual_summed",
+                "manual_resolved",
+                "rule-matching",
+                "other hard",
+            ),
+        ):
+            got = own_part(e2e, a, b, own=sets[own], other=sets[other], shapes=shapes)
+            emit(
+                f"   {label}, its own part ({own}) minus the other: "
+                f"{inf.points(got['own'])} - {inf.points(got['other'])} = "
+                f"{inf.points(got['difference'])} pts, "
+                f"95% {inf.interval(got['interval'])}"
+            )
+        if inspected is not None:
+            a, b, part = DIRECTIONAL["A"]["64"]
+            among = unread(sets[part], inspected, shapes)
+            c = inf.contrast(differences(e2e, a, b, among), shapes)
+            emit(
+                "   " + inf.line(f"(64) outside the shapes read, {len(among)} tasks", c)
+            )
+    if sweep in ("A", "B"):
+        full = "contract" if sweep == "A" else "contract_plain"
+        estimate(
+            "the emptied contract's step", "contract_hollow", "schema_only", "hard"
+        )
+        estimate(
+            "the same without the rule", "contract_hollow_norule", "schema_only", "hard"
+        )
+        estimate("the full contract over it", full, "contract_hollow_norule", "hard")
+        estimate(
+            "route, reworded", "contract_plain", "contract_plain_text", "other hard"
+        )
+    if sweep == "A":
+        estimate("route, original", "contract", "contract_text", "rule-matching")
+        estimate("route, original", "contract", "contract_text", "other hard")
+    if sweep in ("A", "C"):
+        for part in ("rule-matching", "other hard"):
+            estimate(
+                "noted manual against the contract", "manual_summed", "contract", part
+            )
+    if sweep == "C":
+        for part in ("rule-matching", "other hard"):
+            a, b = f"manual_summed{CAP_SUFFIX}", f"contract{CAP_SUFFIX}"
+            estimate("noted manual against the contract", a, b, part)
+        for suffix in ("", CAP_SUFFIX):
+            estimate(
+                "first note",
+                f"manual_resolved{suffix}",
+                f"manual_prompt{suffix}",
+                "other hard",
+            )
+        effects = cap_effects(e2e, sets, shapes)
+        for label, c in effects.items():
+            emit("   " + inf.line(f"higher cap minus 40 calls: {label}", c))
+        for label, key in (
+            ("72Q", "the lead, hard"),
+            ("71Q", "the second note, rule-matching"),
+        ):
+            a, b, part = DIRECTIONAL["C"][label]
+            high = inf.contrast(differences(e2e, a, b, sets[part]), shapes).estimate
+            low = inf.contrast(
+                differences(
+                    e2e,
+                    a.removesuffix(CAP_SUFFIX),
+                    b.removesuffix(CAP_SUFFIX),
+                    sets[part],
+                ),
+                shapes,
+            ).estimate
+            said = largely_the_cap(at_high=high, at_low=low)
+            emit(
+                f"   {key}: {inf.points(low)} pts at 40 calls, {inf.points(high)} "
+                "at the higher cap: "
+                + ("largely the cap" if said else "not largely the cap")
+            )
+        for arm, count in endings(repeats, CAP_ARMS, sets["rule-matching"]).items():
+            ended = count["forced_answer"] + count["hit_limit"] + count["overflow"]
+            if 10 * ended > count["runs"]:
+                emit(
+                    f"   {arm}: {ended / count['runs']:.1%} of rule-matching runs "
+                    "still ended by a limit: the higher cap is a second budget, "
+                    "not no budget"
+                )
+
+    _earlier(results, sweep, sets, shapes, emit)
+
+
+def _earlier(
+    results: Path,
+    sweep: str,
+    sets: Mapping[str, set[str]],
+    shapes: Mapping[str, str],
+    emit,
+) -> None:
+    """Descriptive: each registered contrast an earlier block of three
+    repeats also has, as it stood there."""
+    from dce.stats import _graded, load
+    from hard_split import BLOCKS
+
+    family = {**DIRECTIONAL.get(sweep, {}), **BOUNDS.get(sweep, {})}
+    model = {"A": "gpt-6-luna", "B": "gpt-6-sol", "C": "qwen3.8"}[sweep]
+    lines = []
+    for block in BLOCKS:
+        paths = [results / name for name in block.files]
+        if (
+            not block.label.startswith(model)
+            or len(paths) != RUNS
+            or not all(p.is_file() for p in paths)
+        ):
+            continue
+        repeats = [_graded(load(p)) for p in paths]
+        arms = tuple(sorted({r["arm"] for rows in repeats for r in rows}))
+        score = scores(repeats, arms, "end-to-end")
+        for label, (a, b, part) in family.items():
+            a, b = a.removesuffix(CAP_SUFFIX), b.removesuffix(CAP_SUFFIX)
+            if a in arms and b in arms:
+                c = inf.contrast(differences(score, a, b, sets[part]), shapes)
+                lines.append(
+                    "   "
+                    + inf.line(f"({label}) in '{block.label}': {a} - {b}, {part}", c)
+                )
+    if lines:
+        emit(
+            "-- the same contrasts in earlier runs (descriptive; no claim "
+            "rests on a difference)"
+        )
+        for line in lines:
+            emit(line)
+
+
+def main() -> None:
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--sweep", nargs="*", choices=tuple(SWEEPS), default=list(SWEEPS)
+    )
+    parser.add_argument(
+        "--pilot",
+        type=Path,
+        default=None,
+        help="print only how the cap pilot's runs ended and how long they grew",
+    )
+    args = parser.parse_args()
+    if args.pilot is not None:
+        rows = [
+            json.loads(line)
+            for line in args.pilot.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        for line in pilot_lines(rows):
+            print(line)
+        return
+
+    import heldout_note as hn
+    import procedural_load as pl
+    from contract_text import rule_matching
+    from templates import shape_of
+
+    first = pl.read_ratings(pl.PUBLIC_RATINGS, "r1")["dabstep"]
+    second = pl.read_ratings(pl.PUBLIC_RATINGS, "r2")["dabstep"]
+    rated = rule_matching(first, second)
+    luna5 = hn.RUNS["gpt-6-luna"]["exp5"]
+    inspected = hn.inspected(hn._rows(luna5, 1), hn._rows(luna5, 2), among=rated)
+    for sweep in args.sweep:
+        report(
+            ROOT / "results",
+            sweep,
+            shapes=shape_of(),
+            rated=rated,
+            inspected=inspected,
+        )
+
+
+if __name__ == "__main__":
+    main()
