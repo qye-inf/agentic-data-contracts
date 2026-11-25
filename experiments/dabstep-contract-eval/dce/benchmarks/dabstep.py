@@ -26,9 +26,11 @@ from dce.frozen import (
     compiled_digest,
     digest,
     hollow_digest,
+    hollow_norule_digest,
     load_compiled_contract,
     load_contract,
     load_hollow_contract,
+    load_hollow_norule_contract,
     load_uninterpreted_contract,
     uninterpreted_digest,
 )
@@ -95,6 +97,11 @@ ARMS: tuple[str, ...] = (
 #: governed arm reaches them only by lookup, the text arm reads them in the
 #: pasted files. With `contract` and `contract_text` they make a 2x2 of
 #: route by wording.
+#:
+#: `contract_hollow_norule` is `contract_hollow` without the one rule it
+#: keeps, `use_declared_fee_definitions` (experiment 8). That rule tells the
+#: agent to follow metric definitions the hollow contract has emptied, and
+#: gpt-6-sol abstains under it; the arm tests whether the rule is why.
 COMPILED_ARMS: tuple[str, ...] = (
     "contract_compiled",
     "contract_compiled_opus",
@@ -110,6 +117,7 @@ EXTRA_ARMS: tuple[str, ...] = (
     "contract_noted",
     "contract_plain",
     "contract_plain_text",
+    "contract_hollow_norule",
 )
 ALL_ARMS: tuple[str, ...] = ARMS + EXTRA_ARMS
 
@@ -161,6 +169,7 @@ GOVERNED_ARMS: frozenset[str] = frozenset(
     {
         "contract",
         "contract_hollow",
+        "contract_hollow_norule",
         "contract_uninterpreted",
         "contract_noted",
         "contract_plain",
@@ -226,6 +235,7 @@ def build_arm(arm: str, db_path: Path, docs: dict[str, str]) -> ArmSetup:
             contract = {
                 "contract": load_contract,
                 "contract_hollow": load_hollow_contract,
+                "contract_hollow_norule": load_hollow_norule_contract,
                 "contract_uninterpreted": load_uninterpreted_contract,
                 "contract_plain": load_plain_contract,
             }[arm]()
@@ -249,6 +259,8 @@ def arm_digest(arm: str) -> str:
     """
     if arm == "contract_hollow":
         return hollow_digest()
+    if arm == "contract_hollow_norule":
+        return hollow_norule_digest()
     if arm == "contract_uninterpreted":
         return uninterpreted_digest()
     if arm in COMPILED_ARMS:

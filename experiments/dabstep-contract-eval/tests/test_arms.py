@@ -68,6 +68,7 @@ def test_the_fifth_arm_is_extra_not_part_of_the_default_ablation():
         "contract_noted",
         "contract_plain",
         "contract_plain_text",
+        "contract_hollow_norule",
     )
     assert ALL_ARMS == ARMS + EXTRA_ARMS
     assert not set(EXTRA_ARMS) & set(ARMS)
@@ -637,3 +638,73 @@ def test_make_working_copy_removes_a_stale_wal_left_by_a_real_crash(
     # for it (a false positive on the experiment's headline metric,
     # measured without this fix).
     assert "payments" in tables
+
+
+# ── experiment 8: the emptied contract without its kept rule ─────────────
+
+
+def _everything_an_agent_can_read(setup) -> str:
+    """The system prompt and what the lookups return: every domain, every
+    metric, the metric list and one query inspection."""
+    import yaml
+    from dce.hollow import HOLLOW_DIR
+
+    contract = yaml.safe_load((HOLLOW_DIR / "contract.yml").read_text(encoding="utf-8"))
+    semantic = yaml.safe_load((HOLLOW_DIR / "semantic.yml").read_text(encoding="utf-8"))
+    calls = [("list_metrics", {})]
+    calls += [
+        ("lookup_domain", {"name": d["name"]}) for d in contract["semantic"]["domains"]
+    ]
+    calls += [
+        ("lookup_metric", {"metric_name": m["name"]}) for m in semantic["metrics"]
+    ]
+    calls += [("inspect_query", {"sql": "SELECT psp_reference FROM main.payments"})]
+    seen = [setup.system_prompt]
+    for name, kwargs in calls:
+        seen.append(str(asyncio.run(_tool(setup, name).function(_CTX, **kwargs))))
+    return "\n".join(seen)
+
+
+def test_the_norule_arm_never_shows_the_kept_rule(db):
+    from dce.hollow import KEPT_RULE
+
+    hollow_arm = build_arm("contract_hollow", db, DOCS)
+    norule = build_arm("contract_hollow_norule", db, DOCS)
+    try:
+        with_rule = _everything_an_agent_can_read(hollow_arm)
+        assert KEPT_RULE in with_rule
+        assert "ad-hoc formula" in with_rule
+        seen = _everything_an_agent_can_read(norule)
+        assert KEPT_RULE not in seen
+        assert "ad-hoc formula" not in seen
+    finally:
+        hollow_arm.close()
+        norule.close()
+
+
+def test_the_norule_arm_differs_from_the_hollow_arm_only_by_the_rule_in_its_prompt(db):
+    from dce.hollow import KEPT_RULE
+
+    hollow_arm = build_arm("contract_hollow", db, DOCS)
+    norule = build_arm("contract_hollow_norule", db, DOCS)
+    try:
+        kept = [
+            line
+            for line in hollow_arm.system_prompt.splitlines()
+            if line not in norule.system_prompt.splitlines()
+        ]
+        assert all(KEPT_RULE in line or "warnings" in line for line in kept), kept
+        assert [t.name for t in norule.tools] == [t.name for t in hollow_arm.tools]
+    finally:
+        hollow_arm.close()
+        norule.close()
+
+
+def test_the_norule_arm_is_governed_and_carries_its_own_digest():
+    from dce.arms import GOVERNED_ARMS
+    from dce.benchmarks.dabstep import arm_digest
+    from dce.frozen import hollow_norule_digest
+
+    assert "contract_hollow_norule" in GOVERNED_ARMS
+    assert arm_digest("contract_hollow_norule") == hollow_norule_digest()
+    assert arm_digest("contract_hollow_norule") != arm_digest("contract_hollow")
