@@ -345,6 +345,9 @@ def arm_digest(arm: str) -> str:
     return digest()
 
 
+#: DABStep's task levels, as its records name them.
+LEVELS: tuple[str, ...] = ("easy", "hard")
+
 #: How `select_tasks` treats a task with no reconstructed gold.
 #: `"skip"` is every scoring sweep: unscoreable tasks are not run.
 #: `"run"` is a leaderboard submission, which needs an answer for all 450.
@@ -558,13 +561,14 @@ class DABStep:
         tasks_path: Path,
         context_dir: Path = CONTEXT_DIR,
         ungolded: str = "skip",
+        level: str | None = None,
     ) -> DABStep:
         golds, golds_hash = _load_golds(golds_path)
-        records = select_tasks(
-            json.loads(tasks_path.read_text(encoding="utf-8")),
-            golds,
-            ungolded=ungolded,
-        )
+        records = json.loads(tasks_path.read_text(encoding="utf-8"))
+        if level is not None:
+            # Experiment 8's sweep on gpt-6-sol runs the hard tasks only.
+            records = [r for r in records if r.get("level") == level]
+        records = select_tasks(records, golds, ungolded=ungolded)
         return cls(
             db=db,
             golds=golds,
@@ -595,6 +599,13 @@ class DABStep:
             ),
         )
 
+        parser.add_argument(
+            "--level",
+            choices=LEVELS,
+            default=None,
+            help="(dabstep) run only the tasks of this level (default: every level)",
+        )
+
     @classmethod
     def from_args(cls, args: argparse.Namespace) -> DABStep:
         return cls.from_files(
@@ -602,6 +613,7 @@ class DABStep:
             golds_path=args.golds,
             tasks_path=args.tasks,
             ungolded=args.ungolded,
+            level=args.level,
         )
 
     @staticmethod
