@@ -1,8 +1,9 @@
 # Experiment 8: the chain in one sweep
 
-Status: second draft for review, 2026-11-24, after a builder check and an
-external review of the first draft. Nothing here is built or registered
-until the user approves this document.
+Status: third draft, 2026-11-25. The second draft followed a builder check
+and an external review; this one trims sweep B to five arms on the hard
+tasks and fixes the neutral note's text, both agreed with the user on
+2026-11-25. Nothing is registered until the run commit.
 
 ## Why
 
@@ -55,6 +56,11 @@ the claim to sufficiency.
   notes' wording, to the scorer or to the golds.
 - gpt-6-sol gets no manual arm, so no two-by-two cell and no rerun of the
   noted manual against the contract; 5g holds those.
+- gpt-6-sol does not rerun the original contract, looked up or pasted, and
+  runs the hard tasks only. The wording contrast and the original-wording
+  route stay untested on it, and its emptied contracts are compared with
+  the reworded contract in the sweep and with the original contract's
+  earlier runs only descriptively.
 - Qwen's emptied-contract and schema arms are not rerun at the higher
   cap. Whether the ablation on Qwen depends on the cap stays untested.
 
@@ -84,8 +90,10 @@ that `manual_summed` uses, and has no `## Data note` section.
 copied word for word from the manual's own account of how a rule's fee is
 computed, to within 10% of `SUM_NOTE`'s length in characters. It must not
 restate the manual's rule about null fields: September's runs showed that
-repeating that rule changes behaviour. The text is fixed in the run commit
-and shown to the user before it.
+repeating that rule changes behaviour. The text, agreed with the user on
+2026-11-25 and fixed from then on (239 characters; `SUM_NOTE` has 238):
+
+> The fee then is provided by `fee = fixed_amount + rate * transaction_value / 10000`. Fixed amount and transaction values are given in the same currency, typically euros. Fixed amount of the fee in euros per transaction, for the given rule.
 
 `contract_hollow_norule` is derived mechanically, as `dce.hollow` derives
 `contract_hollow`: the same output with that one rule deleted from
@@ -101,23 +109,25 @@ tools, allowed 80 tool calls and 90 requests where every other arm allows
 
 ## Sweeps
 
-All three: 401 tasks, three repeats, every arm of a sweep run together in
-each repeat and paired by task within it. Repeats run one after another,
-so a stop leaves whole repeats.
+All three: three repeats, every arm of a sweep run together in each repeat
+and paired by task within it. Repeats run one after another, so a stop
+leaves whole repeats. Sweeps A and C run the 401 golded tasks; sweep B runs
+the 332 hard ones, since each of its predictions is on hard tasks.
 
 | Sweep | Model | Arms | Runs | Estimate |
 |---|---|---|---:|---|
 | A | gpt-6-luna | all 12 | 14,436 | about $30 |
-| B | gpt-6-sol | 7: `schema_only`, `contract_hollow`, `contract_hollow_norule`, `contract`, `contract_text`, `contract_plain_text`, `contract_plain` | 8,421 | $320 to $345 |
+| B | gpt-6-sol | 5: `schema_only`, `contract_hollow`, `contract_hollow_norule`, `contract_plain_text`, `contract_plain`, on the 332 hard tasks | 4,980 | about $190 |
 | C | qwen3.8-27b | 8: `manual_prompt`, `manual_resolved`, `manual_summed`, `contract`, each at 40 and at 80 calls | 9,624 | 9 to 13 days of cluster time |
 
-**Spend on gpt-6-sol.** The user's ceiling is $400 of actual spend. The
-estimate uses the per-run costs FINDINGS records, with the new emptied
-contract priced as the old one and all four contract arms as `contract`;
-the pasted arms never ran on this model. Each repeat is its own job. The
-second starts only if twice the first's spend, plus the first's, stays
-under $400; the third only if the spend so far plus the dearer repeat
-does. Otherwise the sweep stops there and the user decides. A repeat's
+**Spend on gpt-6-sol.** The user's ceiling is $250 of actual spend. The
+estimate uses this model's earlier rows on the hard tasks, three repeats:
+`schema_only` $36, `contract_hollow` $36 (the new emptied contract priced
+the same), `contract` $54 for `contract_plain`. The pasted arm never ran
+on this model and is priced at 55% of the looked-up one, the ratio on
+gpt-6-luna: about $30. Each repeat is its own job. The second starts only
+if twice the first's spend, plus the first's, stays under $250; the third
+only if the spend so far plus the dearer repeat does. Otherwise the sweep stops there and the user decides. A repeat's
 spend total is not a result line and may be read. Each job's `--max-spend`
 is sized off the ledger's reserve, as in 5g, and is not the ceiling.
 
@@ -214,13 +224,15 @@ Estimates with intervals, no verdict:
 - every registered contrast per repeat and with each shape left out in
   turn;
 - `manual_summed` - `contract` on each part (A, and C at both caps);
-- `contract_hollow` - `schema_only`, `contract_hollow_norule` -
-  `schema_only` and `contract` - `contract_hollow_norule` on the hard
-  tasks (A and B);
+- `contract_hollow` - `schema_only` and `contract_hollow_norule` -
+  `schema_only` on the hard tasks (A and B); the full contract minus
+  `contract_hollow_norule`, where the full contract is `contract` in A and
+  `contract_plain` in B;
 - sweep B: of the runs `contract_hollow` abstains on, how many
   `contract_hollow_norule` gets right and how many it gets wrong some
-  other way; the wording contrast and the original route;
-- both route contrasts on the other hard tasks (A and B);
+  other way;
+- the route on the other hard tasks: both wordings in A, the reworded
+  contract in B;
 - sweep C: each arm at 80 minus the same arm at 40; the lead and the
   second note's lift at 80 minus the same at 40; the first note on the
   other hard tasks at each cap;
@@ -272,7 +284,10 @@ and the steps that did not.
 
 Comparison with earlier runs is descriptive: for each contrast an earlier
 run also has, both estimates and intervals are printed side by side. No
-claim rests on a difference between a new cell and an old one.
+claim rests on a difference between a new cell and an old one, with one
+exception the paper marks: gpt-6-sol's emptied contracts against the
+original contract, which this sweep does not rerun. That gap was about 50
+points in two earlier runs.
 
 ## Blinding and order
 
@@ -291,7 +306,7 @@ claim rests on a difference between a new cell and an old one.
    checksummed. Health is read from row counts and sizes only.
 6. The analysis prints nothing unless the roster is complete: every task
    once per arm per repeat, 199 rule-matching tasks in 25 shapes, 133
-   other hard tasks in 13.
+   other hard tasks in 13, and 401 tasks in sweeps A and C or 332 in B.
 7. No transcript of these sweeps is read before the analysis is recorded
    in FINDINGS.
 
@@ -329,8 +344,10 @@ every forced run of the weaker arm as right, can be added now.
   higher cap. It measures the cap in one sweep and gives up the two-by-two
   design and the emptied contracts on Qwen.
 - `manual_neutral` is added on luna, with bound (68).
-- Sweep B keeps all four contract arms although the external review would
-  drop them: the route result rests on two models today.
+- Sweep B keeps the reworded contract's two routes although the external
+  review would drop them: the route result rests on two models today. It
+  drops the original contract's two arms and the easy tasks (2026-11-25),
+  which no prediction of the sweep uses.
 - Verdicts by Holm within a sweep, as experiment 5e did.
 - (63) is registered although it is likely to miss for want of shapes.
 - (70S) needs the abstention share to halve, not merely to fall.
