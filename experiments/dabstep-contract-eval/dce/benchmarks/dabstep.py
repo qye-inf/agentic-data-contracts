@@ -102,6 +102,15 @@ ARMS: tuple[str, ...] = (
 #: keeps, `use_declared_fee_definitions` (experiment 8). That rule tells the
 #: agent to follow metric definitions the hollow contract has emptied, and
 #: gpt-6-sol abstains under it; the arm tests whether the rule is why.
+#:
+#: `manual_sum_only` is `manual_prompt` plus `SUM_NOTE` alone, under the
+#: heading `manual_summed` gives it and with no data note (experiment 8).
+#: With `manual_prompt`, `manual_resolved` and `manual_summed` it makes the
+#: two notes a two-by-two design.
+#:
+#: `manual_neutral` is `manual_prompt` plus `NEUTRAL_NOTE` under that same
+#: heading (experiment 8): a note of the summing note's length, in its
+#: place, that states nothing the manual does not.
 COMPILED_ARMS: tuple[str, ...] = (
     "contract_compiled",
     "contract_compiled_opus",
@@ -118,6 +127,8 @@ EXTRA_ARMS: tuple[str, ...] = (
     "contract_plain",
     "contract_plain_text",
     "contract_hollow_norule",
+    "manual_sum_only",
+    "manual_neutral",
 )
 ALL_ARMS: tuple[str, ...] = ARMS + EXTRA_ARMS
 
@@ -152,6 +163,19 @@ SUM_NOTE = (
     "matches adds nothing."
 )
 
+#: A note that states nothing new, for `manual_neutral`: three sentences
+#: copied word for word from the manual's own account of a rule's fee, 239
+#: characters against `SUM_NOTE`'s 238. It does not restate the manual's rule
+#: about null fields: September's runs showed that repeating that rule
+#: changes behaviour. Agreed on 2026-11-25, before the arm's first run; never
+#: reworded after.
+NEUTRAL_NOTE = (
+    "The fee then is provided by `fee = fixed_amount + rate * transaction_value "
+    "/ 10000`. Fixed amount and transaction values are given in the same "
+    "currency, typically euros. Fixed amount of the fee in euros per "
+    "transaction, for the given rule."
+)
+
 #: The two notes as the noted arms append them, under their headings.
 NOTES_TAIL = f"\n\n## Data note\n\n{DATA_NOTE}\n\n## Fee note\n\n{SUM_NOTE}"
 
@@ -177,6 +201,15 @@ GOVERNED_ARMS: frozenset[str] = frozenset(
     }
 )
 
+#: Every arm that pastes the manual, over the plain tools.
+MANUAL_ARMS: tuple[str, ...] = (
+    "manual_prompt",
+    "manual_resolved",
+    "manual_summed",
+    "manual_sum_only",
+    "manual_neutral",
+)
+
 BASE_PROMPT = (
     "You are a data analyst answering questions over a DuckDB database.\n"
     "Explore the schema, write SQL, and verify your result before answering.\n"
@@ -199,15 +232,17 @@ def build_arm(arm: str, db_path: Path, docs: dict[str, str]) -> ArmSetup:
     if arm == "schema_only":
         return ArmSetup(BASE_PROMPT, _ungoverned_tools(db_path), None)
 
-    if arm in ("manual_prompt", "manual_resolved", "manual_summed"):
+    if arm in MANUAL_ARMS:
         prompt = (
             f"{BASE_PROMPT}\n\n## Domain manual\n\n{docs['manual']}\n\n"
             f"## Payments table reference\n\n{docs['payments_readme']}"
         )
         if arm in ("manual_resolved", "manual_summed"):
             prompt += f"\n\n## Data note\n\n{DATA_NOTE}"
-        if arm == "manual_summed":
+        if arm in ("manual_summed", "manual_sum_only"):
             prompt += f"\n\n## Fee note\n\n{SUM_NOTE}"
+        if arm == "manual_neutral":
+            prompt += f"\n\n## Fee note\n\n{NEUTRAL_NOTE}"
         return ArmSetup(prompt, _ungoverned_tools(db_path), None)
 
     if arm in ("contract_text", "contract_text_noted", "contract_plain_text"):

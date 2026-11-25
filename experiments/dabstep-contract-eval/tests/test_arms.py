@@ -69,6 +69,8 @@ def test_the_fifth_arm_is_extra_not_part_of_the_default_ablation():
         "contract_plain",
         "contract_plain_text",
         "contract_hollow_norule",
+        "manual_sum_only",
+        "manual_neutral",
     )
     assert ALL_ARMS == ARMS + EXTRA_ARMS
     assert not set(EXTRA_ARMS) & set(ARMS)
@@ -708,3 +710,64 @@ def test_the_norule_arm_is_governed_and_carries_its_own_digest():
     assert "contract_hollow_norule" in GOVERNED_ARMS
     assert arm_digest("contract_hollow_norule") == hollow_norule_digest()
     assert arm_digest("contract_hollow_norule") != arm_digest("contract_hollow")
+
+
+# ── experiment 8: the summing note alone, and a note that states nothing new ─
+
+_MANUAL_MD = Path(__file__).parent.parent / "data/hf/data/context/manual.md"
+_NEUTRAL_SENTENCES = (
+    "The fee then is provided by "
+    "`fee = fixed_amount + rate * transaction_value / 10000`.",
+    "Fixed amount and transaction values are given in the same currency, "
+    "typically euros.",
+    "Fixed amount of the fee in euros per transaction, for the given rule.",
+)
+
+
+def test_manual_sum_only_is_the_manual_with_the_fee_note_and_no_data_note(db):
+    manual = build_arm("manual_prompt", db, DOCS).system_prompt
+    only = build_arm("manual_sum_only", db, DOCS).system_prompt
+    assert only == manual + "\n\n## Fee note\n\n" + SUM_NOTE
+    assert "## Data note" not in only
+
+
+def test_manual_neutral_is_the_manual_with_the_neutral_note_under_the_fee_heading(db):
+    from dce.arms import NEUTRAL_NOTE
+
+    manual = build_arm("manual_prompt", db, DOCS).system_prompt
+    neutral = build_arm("manual_neutral", db, DOCS).system_prompt
+    assert neutral == manual + "\n\n## Fee note\n\n" + NEUTRAL_NOTE
+
+
+def test_the_neutral_note_is_the_three_agreed_sentences_and_restates_no_null_rule():
+    from dce.arms import NEUTRAL_NOTE
+
+    assert NEUTRAL_NOTE == " ".join(_NEUTRAL_SENTENCES)
+    assert abs(len(NEUTRAL_NOTE) - len(SUM_NOTE)) <= 0.1 * len(SUM_NOTE)
+    assert "null" not in NEUTRAL_NOTE.lower()
+
+
+@pytest.mark.skipif(not _MANUAL_MD.is_file(), reason="needs the DABStep data")
+def test_every_sentence_of_the_neutral_note_is_in_the_manual():
+    manual = _MANUAL_MD.read_text(encoding="utf-8")
+    for sentence in _NEUTRAL_SENTENCES:
+        assert sentence in manual
+
+
+def test_the_new_manual_arms_run_over_the_plain_tools_and_carry_no_contract(db):
+    from dce.arms import GOVERNED_ARMS
+
+    plain = [t.name for t in build_arm("manual_prompt", db, DOCS).tools]
+    for arm in ("manual_sum_only", "manual_neutral"):
+        setup = build_arm(arm, db, DOCS)
+        assert [t.name for t in setup.tools] == plain
+        assert setup.session is None
+        assert arm not in GOVERNED_ARMS
+
+
+def test_the_earlier_manual_arms_are_unchanged(db):
+    manual = build_arm("manual_prompt", db, DOCS).system_prompt
+    resolved = build_arm("manual_resolved", db, DOCS).system_prompt
+    summed = build_arm("manual_summed", db, DOCS).system_prompt
+    assert resolved == manual + "\n\n## Data note\n\n" + DATA_NOTE
+    assert summed == resolved + "\n\n## Fee note\n\n" + SUM_NOTE
