@@ -9,6 +9,8 @@ import duckdb
 import pytest
 from dce.agent import (
     MAX_TOOL_CALLS,
+    REQUEST_LIMIT,
+    TOKEN_BUDGET,
     AgentConstructionError,
     _commit_sha,
     _inspect_rejections,
@@ -2237,3 +2239,135 @@ def test_a_subset_is_stamped_after_group_and_only_when_set():
     assert "subset" not in plain
     tagged = task_row_fields(dataclasses.replace(TASK_OBJ, subset="primary"), _bench())
     assert list(tagged)[-1] == "subset" and tagged["subset"] == "primary"
+
+
+# ── experiment 8: an arm that carries its own tool-call cap ──────────────────
+
+
+def _looping_factory(*, input_tokens: int = 20, overflow_at: int | None = None):
+    """A real `Agent` on a `FunctionModel` that calls `list_tables` on every
+    turn, answers the tool-less forcing turn, and (optionally) fails request
+    number `overflow_at` the way a full context window does."""
+    from pydantic_ai import Agent
+    from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
+    from pydantic_ai.models.function import FunctionModel
+    from pydantic_ai.usage import RequestUsage
+
+    calls = {"n": 0}
+
+    def fn(messages, info):
+        calls["n"] += 1
+        if overflow_at is not None and calls["n"] == overflow_at:
+            raise RuntimeError(
+                "ModelHTTPError: status_code: 400, body: "
+                "litellm.ContextWindowExceededError: This model's maximum "
+                "context length is 262144 tokens."
+            )
+        if not info.function_tools:
+            return ModelResponse(
+                parts=[TextPart("12.91")],
+                usage=RequestUsage(input_tokens=input_tokens, output_tokens=4),
+            )
+        return ModelResponse(
+            parts=[ToolCallPart(tool_name="list_tables", args={})],
+            usage=RequestUsage(input_tokens=input_tokens, output_tokens=5),
+        )
+
+    def factory(*, model, system_prompt, tools, retries):
+        return Agent(FunctionModel(fn), tools=tools, retries=retries)
+
+    return factory
+
+
+def _run_looping(arm: str, db: Path, **factory_kwargs) -> dict:
+    return run_task(
+        TASK_OBJ,
+        arm,
+        "z-ai/glm-5.3-flash",
+        _bench(gold="12.91", golds_hash="h"),
+        db,
+        agent_factory=_looping_factory(**factory_kwargs),
+    )
+
+
+def test_an_arm_with_its_own_cap_runs_to_that_cap_and_is_asked_once_more(
+    contract_db: Path,
+):
+    from dce.benchmarks.dabstep import HIGH_CAP, HIGH_REQUEST_LIMIT
+
+    row = _run_looping(f"manual_prompt_cap{HIGH_CAP}", contract_db)
+    # The row lists every call the model asked for: the cap's worth that ran
+    # and the one that tripped it.
+    assert len(row["tool_calls"]) == HIGH_CAP + 1
+    assert row["forced_answer"] is True
+    assert row["verdict"] == "correct"
+    assert row["tool_call_cap"] == HIGH_CAP
+    assert row["request_limit"] == HIGH_REQUEST_LIMIT
+
+
+def test_an_arm_without_its_own_cap_keeps_the_shared_limits(contract_db: Path):
+    row = _run_looping("manual_prompt", contract_db)
+    assert len(row["tool_calls"]) == MAX_TOOL_CALLS + 1
+    assert row["forced_answer"] is True
+    assert row["tool_call_cap"] == MAX_TOOL_CALLS
+    assert row["request_limit"] == REQUEST_LIMIT
+    assert row["token_cap"] == TOKEN_BUDGET
+
+
+def test_the_token_guard_of_a_cap_arm_does_not_end_the_run_before_the_cap(
+    contract_db: Path,
+):
+    """200,000 input tokens a request passes the shared guard at the 17th
+    request; the cap arm's guard is the request limit times the window."""
+    from dce.benchmarks.dabstep import HIGH_CAP, HIGH_REQUEST_LIMIT, QWEN_WINDOW
+
+    assert 17 * 200_000 > TOKEN_BUDGET
+    row = _run_looping(
+        f"manual_prompt_cap{HIGH_CAP}", contract_db, input_tokens=200_000
+    )
+    assert len(row["tool_calls"]) == HIGH_CAP + 1
+    assert row["forced_answer"] is True
+    assert row["token_cap"] == HIGH_REQUEST_LIMIT * QWEN_WINDOW
+
+
+def test_a_window_overflow_in_a_cap_arm_is_overflow_and_is_not_asked_again(
+    contract_db: Path,
+):
+    from dce.benchmarks.dabstep import HIGH_CAP
+
+    row = _run_looping(f"manual_prompt_cap{HIGH_CAP}", contract_db, overflow_at=55)
+    assert row["verdict"] == "overflow"
+    assert row["forced_answer"] is False
+    assert len(row["tool_calls"]) == 54
+    assert row["tool_call_cap"] == HIGH_CAP
+
+
+def test_every_row_shape_carries_the_tool_call_cap():
+    from dce.runner import _construction_error_row
+
+    real = build_result_row(**ROW_KWARGS)
+    fallback = _priced_fallback_row(
+        task_fields=TASK_FIELDS,
+        contract_digest="cd",
+        scorer="official",
+        arm="contract",
+        model="z-ai/glm-5.3-flash",
+        gold="g",
+        golds_hash="h",
+        usage=None,
+        verdict="post_run_error",
+        note="x",
+    )
+    construction = _construction_error_row(
+        TASK_OBJ,
+        "contract",
+        "z-ai/glm-5.3-flash",
+        _bench(gold="g", golds_hash="h"),
+        RuntimeError("boom"),
+    )
+    assert real["tool_call_cap"] == MAX_TOOL_CALLS
+    assert fallback["tool_call_cap"] == MAX_TOOL_CALLS
+    assert construction["tool_call_cap"] == 0
+    assert (
+        build_result_row(**{**ROW_KWARGS, "tool_call_cap": 80})["tool_call_cap"] == 80
+    )

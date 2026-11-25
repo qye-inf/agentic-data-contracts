@@ -71,6 +71,10 @@ def test_the_fifth_arm_is_extra_not_part_of_the_default_ablation():
         "contract_hollow_norule",
         "manual_sum_only",
         "manual_neutral",
+        "manual_prompt_cap80",
+        "manual_resolved_cap80",
+        "manual_summed_cap80",
+        "contract_cap80",
     )
     assert ALL_ARMS == ARMS + EXTRA_ARMS
     assert not set(EXTRA_ARMS) & set(ARMS)
@@ -771,3 +775,58 @@ def test_the_earlier_manual_arms_are_unchanged(db):
     summed = build_arm("manual_summed", db, DOCS).system_prompt
     assert resolved == manual + "\n\n## Data note\n\n" + DATA_NOTE
     assert summed == resolved + "\n\n## Fee note\n\n" + SUM_NOTE
+
+
+# ── experiment 8: the arms at a higher tool-call cap ─────────────────────────
+
+
+def test_the_cap_arms_are_the_four_bases_named_for_the_cap():
+    from dce.benchmarks.dabstep import CAP_ARMS, CAP_BASES, HIGH_CAP
+
+    assert CAP_BASES == (
+        "manual_prompt",
+        "manual_resolved",
+        "manual_summed",
+        "contract",
+    )
+    assert CAP_ARMS == tuple(f"{base}_cap{HIGH_CAP}" for base in CAP_BASES)
+    assert set(CAP_ARMS) <= set(EXTRA_ARMS)
+
+
+def test_a_cap_arm_is_its_base_arm_with_the_higher_limits(db):
+    from dce.benchmarks.dabstep import (
+        CAP_BASES,
+        HIGH_CAP,
+        HIGH_REQUEST_LIMIT,
+        QWEN_WINDOW,
+    )
+
+    assert HIGH_REQUEST_LIMIT == HIGH_CAP + 10
+    for base in CAP_BASES:
+        low = build_arm(base, db, DOCS)
+        high = build_arm(f"{base}_cap{HIGH_CAP}", db, DOCS)
+        try:
+            assert high.system_prompt == low.system_prompt
+            assert [t.name for t in high.tools] == [t.name for t in low.tools]
+            assert high.max_tool_calls == HIGH_CAP
+            assert high.request_limit == HIGH_REQUEST_LIMIT
+            assert high.token_budget == HIGH_REQUEST_LIMIT * QWEN_WINDOW
+            assert low.max_tool_calls is None
+            assert low.request_limit is None
+            assert low.token_budget is None
+        finally:
+            low.close()
+            high.close()
+
+
+def test_the_cap_arm_of_the_contract_is_governed_and_keeps_its_digest():
+    from dce.arms import GOVERNED_ARMS
+    from dce.benchmarks.dabstep import HIGH_CAP, arm_digest, cap_base
+
+    arm = f"contract_cap{HIGH_CAP}"
+    assert arm in GOVERNED_ARMS
+    assert f"manual_prompt_cap{HIGH_CAP}" not in GOVERNED_ARMS
+    assert arm_digest(arm) == arm_digest("contract")
+    assert cap_base(arm) == "contract"
+    assert cap_base("contract") == "contract"
+    assert cap_base("contract_plain") == "contract_plain"

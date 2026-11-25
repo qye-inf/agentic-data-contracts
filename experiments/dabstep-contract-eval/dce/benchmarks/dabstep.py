@@ -111,11 +111,40 @@ ARMS: tuple[str, ...] = (
 #: `manual_neutral` is `manual_prompt` plus `NEUTRAL_NOTE` under that same
 #: heading (experiment 8): a note of the summing note's length, in its
 #: place, that states nothing the manual does not.
+#:
+#: The `CAP_ARMS` (`manual_prompt_cap80` and its like) are four earlier arms
+#: allowed `HIGH_CAP` tool calls and `HIGH_REQUEST_LIMIT` requests where every
+#: other arm is allowed 40 and 50 (experiment 8, Qwen 3.8 only): the same
+#: prompt and tools, so a cap arm against its base arm in one sweep measures
+#: the cap.
 COMPILED_ARMS: tuple[str, ...] = (
     "contract_compiled",
     "contract_compiled_opus",
     "contract_compiled_opus_joins",
 )
+#: The higher tool-call cap of experiment 8's cap arms and the request
+#: limit that goes with it, ten above the cap as 50 is above 40.
+HIGH_CAP = 80
+HIGH_REQUEST_LIMIT = HIGH_CAP + 10
+#: Qwen 3.8's context window in tokens. A cap arm's runaway guard is the
+#: request limit times this, so that the window (verdict `overflow`), never
+#: the guard, is what ends a conversation that has grown too long.
+QWEN_WINDOW = 262_144
+CAP_BASES: tuple[str, ...] = (
+    "manual_prompt",
+    "manual_resolved",
+    "manual_summed",
+    "contract",
+)
+CAP_SUFFIX = f"_cap{HIGH_CAP}"
+CAP_ARMS: tuple[str, ...] = tuple(f"{base}{CAP_SUFFIX}" for base in CAP_BASES)
+
+
+def cap_base(arm: str) -> str:
+    """The arm a cap arm is run as; any other arm is its own base."""
+    return arm.removesuffix(CAP_SUFFIX) if arm in CAP_ARMS else arm
+
+
 EXTRA_ARMS: tuple[str, ...] = (
     "contract_uninterpreted",
     "manual_resolved",
@@ -129,6 +158,7 @@ EXTRA_ARMS: tuple[str, ...] = (
     "contract_hollow_norule",
     "manual_sum_only",
     "manual_neutral",
+    *CAP_ARMS,
 )
 ALL_ARMS: tuple[str, ...] = ARMS + EXTRA_ARMS
 
@@ -198,6 +228,7 @@ GOVERNED_ARMS: frozenset[str] = frozenset(
         "contract_noted",
         "contract_plain",
         *COMPILED_ARMS,
+        f"contract{CAP_SUFFIX}",
     }
 )
 
@@ -229,6 +260,14 @@ def contract_text_prompt(directory: Path) -> str:
 
 
 def build_arm(arm: str, db_path: Path, docs: dict[str, str]) -> ArmSetup:
+    if arm in CAP_ARMS:
+        return dataclasses.replace(
+            build_arm(cap_base(arm), db_path, docs),
+            max_tool_calls=HIGH_CAP,
+            request_limit=HIGH_REQUEST_LIMIT,
+            token_budget=HIGH_REQUEST_LIMIT * QWEN_WINDOW,
+        )
+
     if arm == "schema_only":
         return ArmSetup(BASE_PROMPT, _ungoverned_tools(db_path), None)
 
@@ -292,6 +331,7 @@ def arm_digest(arm: str) -> str:
     one) and keep the real digest as a record of which frozen experiment they
     belong to.
     """
+    arm = cap_base(arm)
     if arm == "contract_hollow":
         return hollow_digest()
     if arm == "contract_hollow_norule":

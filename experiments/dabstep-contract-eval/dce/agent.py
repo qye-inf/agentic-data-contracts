@@ -738,6 +738,7 @@ def build_result_row(
     scorer: str,
     failure: str | None = None,
     grade_fields: Mapping[str, Any] | None = None,
+    tool_call_cap: int = MAX_TOOL_CALLS,
 ) -> dict:
     row = {
         **task_fields,
@@ -821,6 +822,9 @@ def build_result_row(
         "enforcement_blocks": enforcement_blocks,
         "retry_prompts": retry_prompts,
         "request_limit": request_limit,
+        # The tool-call cap in force for this task: `MAX_TOOL_CALLS`, or the
+        # arm's own (`ArmSetup.max_tool_calls`, experiment 8).
+        "tool_call_cap": tool_call_cap,
         # The `total_tokens_limit` in force for this task — `TOKEN_BUDGET`,
         # fixed and uniform across every arm/model (see its module-level
         # comment) — recorded so a `hit_limit` row shows which limit
@@ -982,6 +986,8 @@ def _priced_fallback_row(
     usage,
     verdict: str,
     note: str,
+    request_limit: int = REQUEST_LIMIT,
+    tool_call_cap: int = MAX_TOOL_CALLS,
 ) -> dict:
     """A `build_result_row`-shaped row for when something AFTER the model
     call itself failed: transcript/session bookkeeping, scoring's own
@@ -1056,7 +1062,8 @@ def _priced_fallback_row(
         "inspect_rejections": 0,
         "enforcement_blocks": 0,
         "retry_prompts": 0,
-        "request_limit": REQUEST_LIMIT,
+        "request_limit": request_limit,
+        "tool_call_cap": tool_call_cap,
         "token_cap": TOKEN_BUDGET,
         "contract_digest": contract_digest,
         "golds_hash": golds_hash,
@@ -1608,6 +1615,12 @@ def run_task(
         # here.
         raise AgentConstructionError(f"{type(exc).__name__}: {exc}") from exc
 
+    # Experiment 8: an arm may carry its own tool-call cap and request limit
+    # (the cap-80 arms); every other arm keeps the caller's cap and the
+    # shared request limit. These are the limits in force from here on.
+    max_tool_calls = getattr(setup, "max_tool_calls", None) or max_tool_calls
+    request_limit = getattr(setup, "request_limit", None) or REQUEST_LIMIT
+
     # Set as soon as a priced row exists (in either branch of the guarded
     # tail below), so the `finally` block can still attach `close_error`
     # to it — mutating the SAME dict object a `return row` further up has
@@ -1647,7 +1660,7 @@ def run_task(
             # runaway guards, not budgets, and must stay loose enough never
             # to bind before this one does in normal operation.
             tool_calls_limit=max_tool_calls,
-            request_limit=REQUEST_LIMIT,
+            request_limit=request_limit,
             # Real protection against runaway spend does not come from this
             # — see `_assert_cost_limit_is_unenforceable_for_pinned_models`
             # — but it is left in place for any pinned model that ever does
@@ -1870,7 +1883,8 @@ def run_task(
                 inspect_rejections=rejections,
                 enforcement_blocks=enforcement_blocks,
                 retry_prompts=retry_prompts,
-                request_limit=REQUEST_LIMIT,
+                request_limit=request_limit,
+                tool_call_cap=max_tool_calls,
                 token_cap=token_cap,
                 failure=failure,
                 grade_fields=grade_fields,
@@ -1884,6 +1898,8 @@ def run_task(
                 usage=usage,
                 verdict="post_run_error",
                 note=f"{type(exc).__name__}: {exc}",
+                request_limit=request_limit,
+                tool_call_cap=max_tool_calls,
             )
         return row
     finally:
