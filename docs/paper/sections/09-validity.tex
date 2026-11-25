@@ -7,12 +7,9 @@
 DABStep's fee matching, in one warehouse. The
 constructed questions
 add three such procedures, but they are ours, and complete prose carries
-them at the ceiling. On LiveSQLBench we show that choices the
-documentation leaves open are common (Section~\ref{sec:lsb-knowledge}),
-not that stating them recovers accuracy: in an experiment on 55 of its
-tasks, on
-\mLuna{},
-corrections written from the golds of 27 did not detectably carry to the other 28\ifextended{} (\appref{app:authoring})\else~\cite{extended}\fi. Our LiveSQLBench results are on the 302 of its 600
+them at the ceiling. On LiveSQLBench open choices are common, but
+stating them was not shown to recover accuracy beyond the tasks they were
+written from (Section~\ref{sec:lsb-knowledge}). Our LiveSQLBench results are on the 302 of its 600
 tasks that
 are read-only and reproduce exactly in our port. We did not use EntSQL,
 DataSpace or BI-Bench: they give nearly every task its own document, so
@@ -37,7 +34,11 @@ experiment on DABStep's own tasks was designed from what the one before
 found on the same 401 tasks, and the second note was written from their
 transcripts. No
 arm adds the summing note without the wildcard note, so the notes' effects
-are measured in one order only. A note's lift mixes what it says with how
+are measured in one order only. The evidence also runs one way: the notes
+add the facts to the manual, and no arm removes them from the contract
+(three attempts each stated a reading of their own\ifextended; \appref{app:notes}\else~\cite{extended}\fi).
+The notes show what suffices to close the lead, not what the gain
+consists of. A note's lift mixes what it says with how
 plainly and where it says it (Section~\ref{sec:plain}), and no arm adds a
 note of the same length and place that states nothing new. Pre-registration
 fixes
@@ -80,14 +81,13 @@ rule-matching subset and the open-choice labels each from a pair of Opus~5.5
 sessions, the gaps from \mSol{} and Opus~5.5. The open-choice raters read
 the gold, and their plan was committed only with the results. Raters from
 two other model families re-rated both label sets under a plan committed
-first. Their agreement with the Opus raters is close to the Opus pair's own
+first. Their agreement with the Opus raters is near the pair's own
 on the rule-matching labels ($\kappa$ 0.84 to 0.93, against 0.89) and lower
 on the open-choice labels (0.64 to 0.75, against 0.79), and the subset
 results hold on their labels with one exception that keeps its sign
-(\appref{app:cross-family}). A human rater, a
-non-author blind to the
+(\appref{app:cross-family}). A non-author human, blind to the
 labels, rated 20 LiveSQLBench tasks and matched the Opus pair on 14 of the
-16 on which the pair agrees, calling the other two, and the four the pair
+16 where it agrees, calling the other two, and the four it
 split on, settled (a check not planned in advance); no human rated the
 rule-matching
 labels.
@@ -127,9 +127,9 @@ role remains the baseline there.
 
 \paragraph{Our interest.} We wrote the library we evaluate, and report
 where it does not help: the manual with two notes outscores it on the hard
-tasks on \mSol{} and \mQwen{}; its ready-made predicate scores 0
-of 102 on \mSol{}'s what-if questions; lookup shows no end-to-end accuracy
+tasks on \mSol{} and \mQwen{}; the arm that looks it up scores 0
+of 102 on \mSol{}'s what-if questions; lookup shows no end-to-end
 lead on the rule-matching tasks once the contract is reworded; and at one
-database the paste is as cheap or cheaper.
+database the paste costs no more.
 Both benchmarks are public,
 and we did not measure contamination.

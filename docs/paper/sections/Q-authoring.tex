@@ -14,7 +14,8 @@ records it (below). We use Sonnet~5 and
 Opus~5.5 as compiler models, with and without declared joins.
 
 \paragraph{The DABStep compile.} On DABStep a first compile (Sonnet~5)
-scores 47.3\% on \mLuna{} over all tasks, against the original contract's
+scores 47.3\% on \mLuna{} over all tasks (45.6\% in the separate run
+that \appref{app:predictions} grades), against the original contract's
 80.0\% in the same run. With Opus~5.5 as the compiler and a contract
 format that can declare a multi-table metric, the fee formula compiles,
 and the compiled contract reaches 76.6\% (172 tasks to 15 over the first
@@ -29,13 +30,20 @@ left open how their fees combine, so we do not credit the original
 contract's summing to data inspection.
 
 \paragraph{Compiled knowledge on LiveSQLBench.} Two arms use the compiled contracts (Table~\ref{tab:arms}): \armComp{} looks the compiled contract up, and \armMsql{} pastes the KB with every compiled metric's SQL. Compiled knowledge does what the KB does: \mLuna{} scores 36.8\% with \armMsql{} and 35.9\% with \armComp{}, and \mQwen{} 37.7\% and 37.7\%. The agent reads what it is given, looking a metric up in 86 to 93\% of compiled-contract runs.
+Read with the analysis of Section~\ref{sec:prereg}, the 22 databases as shapes, the looked-up contract
+minus the paste is $-0.9$ points on \mLuna{} (90\% interval [$-3.2$, $+1.4$]) and $0.0$ on \mQwen{}
+([$-2.2$, $+2.1$]); the looked-up contract minus the KB alone is $+0.3$ ([$-2.3$, $+2.9$]) and $+0.4$
+([$-2.8$, $+3.6$]); and the paste minus the KB alone is $+1.2$ ([$-0.8$, $+3.1$]) and $+0.4$
+([$-1.9$, $+2.7$]). Every interval lies inside 5 points. No bound was registered for these contrasts,
+and the one prediction about them, lookup ahead of the paste, failed (\appref{app:predictions}), so the
+intervals describe the rows and test nothing. \mQwen{}'s two runs that ended in an error count as wrong.
 
 \paragraph{Better authors, and corrections written from golds.} On 55 tasks of three
 databases, on \mLuna{}, neither a stronger compile with declared joins nor
 an author session that read the whole KB and explored the data showed a
 detectable gain over the first compile: $+1.8$ points [$-3.0$, $+7.3$]
 and $-1.8$ [$-9.1$, $+5.5$].
-Each database's primary tasks were split in half before anything was
+Each database's tasks among the 55 were split in half before anything was
 written. From the golds of the 27 training tasks only, 35 corrections were
 written as general facts about KB entries (a scale, a threshold, how a
 missing value counts, a grain), never a question's filter or output form,
@@ -44,7 +52,7 @@ training tasks by about 21 points, 7 tasks to 0, in each delivery. On the 28 hel
 they lift the manual by 2 tasks to 0 ($+3.6$ points, interval [0,
 $+9.5$]) and the contract not at all (0 tasks to 2), although half of those
 tasks use an entry a correction names; two training golds already used one
-entry differently. The oracle rows are not released.
+entry differently. The rows of the arms that carry these corrections are not released.
 
 \subsection{Complete prose carries a procedure}
 \label{sec:procedures}
@@ -63,7 +71,8 @@ knowledge arm, prose or contract, in either style, scores 95.6 to 100\% on
 \mLuna{}, \mSol{} and \mQwen{}. That ceiling means these questions cannot
 rank representations or procedure types.
 
-\paragraph{Cost per correct answer.} On the DABStep panels, per correct answer, the contract cost
+\paragraph{Cost per correct answer.} On the DABStep panels, per answer the official scorer accepts, the contract cost
 \mSol{} more than the manual (59 against 47 thousandths of a dollar) and
-\mQwen{} less (1.7 against 5.4); the median question took 28 seconds
+\mQwen{} less (1.7 against 5.4, on a deployment that bills output
+tokens only, so not a full cost); the median question took 28 seconds
 against 23 on \mSol{} and 37 against 45 on \mQwen{}.

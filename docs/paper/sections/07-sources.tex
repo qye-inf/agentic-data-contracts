@@ -102,11 +102,13 @@ Each of LiveSQLBench's databases ships a KB, and the KB helps: in the prompt
 it beats the bare schema on the 302 tasks on \mLuna{} and \mQwen{}, by 15.6
 points on \mLuna{} (35.5\% against 20.0\%; 95\% interval over databases
 [$+10.6$, $+20.6$]) and 14.1 on \mQwen{} (37.3\% against 23.2\%;
-[$+9.1$, $+19.0$]). Turning the KB into a contract did not detectably add to
-it: a contract compiled from it and looked up scores 35.9\% on \mLuna{}
-against
+[$+9.1$, $+19.0$]). Turning the KB into a contract did not add to it: a
+contract compiled from it and looked up scores 35.9\% on \mLuna{} against
 36.8\% for the KB with the compiled SQL pasted, where we had predicted
-lookup ahead; on \mQwen{} the two score 37.7\% and 37.7\%.
+lookup ahead, and 37.7\% against 37.7\% on \mQwen{}. With the 22
+databases as shapes, the 90\% intervals of that difference ([$-3.2$, $+1.4$] and [$-2.2$, $+2.1$]) and of the
+contract's lead over the KB alone ([$-2.3$, $+2.9$] and [$-2.8$, $+3.6$])
+lie inside 5 points, a bound we did not register.
 
 Accuracy stays low, and on many tasks the KB does not settle the answer. Two
 Opus~5.5 raters, blind to every run and contract,
@@ -114,17 +116,17 @@ judged whether a task's question and KB settle every choice that changes the
 result. They saw the question, the gold SQL and its result, and the KB
 entries the gold uses. They agree on 89\% of tasks
 ($\kappa{=}0.79$), and both find a choice left open on 132 of the 302 and
-none on 138, splitting on 32. On those 270 tasks, the arms given the KB (in
-the prompt, and two
-arms built from a compiled form of it\ifextended, \appref{app:authoring}\else~\cite{extended}\fi) solve about 60\% of
-the settled ones and 14\% of the open ones. The bare schema
+none on 138, splitting on 32. On those 270 tasks, the three arms given the
+KB solve about 60\% of the settled ones and 14\% of the open ones. The bare schema
 differs too (39\% and 6\%), and the knowledge's gain over it is the same in
 log-odds on the two kinds ($+0.84$ and $+0.89$): open tasks are harder, not
 less helped. The raters read the gold, so ``open'' partly means that a
-reader of the KB would not be led to this gold. The count shows that choices
-like DABStep's summing convention are common in a second benchmark's
-documentation; it does not show that stating them recovers accuracy there
-(Section~\ref{sec:threats}).
+reader of the KB would not be led to this gold. The count shows that open
+choices are common in a second benchmark's documentation, not that they are
+like DABStep's summing convention: corrections written from the golds of 27
+tasks lifted those tasks by about 21 points and did not detectably carry to 28
+others (on \mLuna{}\ifextended; \appref{app:authoring}\else~\cite{extended}\fi), so most seem
+settled task by task, where no one statement serves many questions.
 
 \subsection{Disagreement between repeats is enriched in the affected tasks}
 \label{sec:disagreement}
@@ -135,7 +137,7 @@ team in production does not have. A signal that needs none is the agent
 disagreeing with itself. Agreement among sampled answers is an established
 signal of a model's
 uncertainty~\cite{self-consistency,semantic-uncertainty}; we use it to find
-where documentation is missing, not to choose an answer. A task is
+where documentation is missing. A task is
 \emph{flagged} when its three repeats do
 not all submit the same value, as judged by the benchmark's own scorer; a
 run with no answer agrees with none. The analysis uses existing runs, under
@@ -166,6 +168,6 @@ wrong in
 all three repeats, those in the target give one repeated value in 14 to 38\%
 of cases across the two benchmarks and models (\mSol{}: 42\%), and the
 others in 52 to 67\% (estimates, with no test). Flagging says where to read,
-not what is missing, and by definition it
+not what is missing, and it
 cannot flag a task whose repeats agree on a wrong value
 (\appref{app:disagreement}).

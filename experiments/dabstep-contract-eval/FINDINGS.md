@@ -5049,6 +5049,26 @@ inconclusive, and the ordering of shares across models is not established.
   (p = 4e-4).
 - Qwen: +14.1 [+9.8, +18.4]; by database [+9.1, +19.0]; 19 to 2 (p = 2e-4).
 
+**Delivery, as a bound (2026-11-25, exploratory).** The main runs report
+delivery as ties from task-level sign tests. Read with the registered engine
+(`dce.inference`: shape-level sign flips with the 22 databases as shapes, the
+90% interval by inversion, a 5-point bound), `clustered.py --section
+livesqlbench` gives, on the 302 primary tasks, k=3:
+
+| contrast | gpt-6-luna | qwen3.8-27b |
+|---|---|---|
+| `contract` - `manual_compiled` (looked up against pasted) | -0.9, 90% [-3.2, +1.4] | +0.0, 90% [-2.2, +2.1] |
+| `contract` - `manual_prompt` (the compiled contract against the KB) | +0.3, 90% [-2.3, +2.9] | +0.4, 90% [-2.8, +3.6] |
+| `manual_compiled` - `manual_prompt` (compiled SQL added to the KB) | +1.2, 90% [-0.8, +3.1] | +0.4, 90% [-1.9, +2.7] |
+
+Every interval lies inside the 5-point bound, on both models, so each pair
+reads equivalent: a contract compiled from the KB alone leads the KB by less
+than 5 points however it is delivered, where the KB leads the bare schema by
+14 to 16. No bound was registered for these contrasts. Prediction (3) had the
+looked-up contract ahead of the paste and failed, and the bound was chosen
+after the estimates were known, so this is a description of the rows and not
+a test. Qwen's two rows that ended in an error count as wrong.
+
 **Determinacy (M3).** This is the confound check's gain: the three
 knowledge arms on both models (18 runs a task) minus `schema_only` (6).
 Intervals are by database.
@@ -5178,6 +5198,15 @@ rules, which adds 7,218 stated runs with no corruption: 0 of 36,574 stated
 against 50 of 21,790 unstated (`analysis/corruption.py`). The TEXT arms are
 now 9,624 runs (4,812 per model); Qwen's 0 of 4,812 against its 44 of 8,421
 gives p = 3e-9.
+
+**Update (2026-11-24), with every run since.** Over the paper's seven
+models the script now prints 0 corrupted copies of 49,807 runs whose
+prompt stated the rules against 51 of 27,805 whose prompt did not. Qwen
+has 45 of its 9,624 unstated runs and none of its 18,045 stated ones;
+7,218 of the stated are pasted-YAML runs over the plain tools, and 0 of
+7,218 against 45 of 9,624 gives p = 1.2e-11 (Fisher exact, exploratory).
+The other six models have 0 to 3 events each.
+
 
 ### Operating numbers, the k=3 runs
 

@@ -1,7 +1,25 @@
 \section{The Ablation and the Notes in More Detail}
 \label{app:notes}
 
-\paragraph{The knowledge step by fee and other questions.} A second way to divide the hard tasks, by whether the question concerns fees, shows the same thing as Section~\ref{sec:decomposition}. On the 294 hard tasks that concern fees the step from \armH{} to \armC{} is $+57.6$ points on \mSol{}; on the other 38 it is $-8.8$ on \mSol{} and $-0.9$ on \mQwen{} (end-to-end). This division is not the one of Section~\ref{sec:benchmarks}: the 294 are the hard tasks whose question names fees, and they come from both of its parts.
+\paragraph{The knowledge step by fee and other questions.} A second way to divide the hard tasks, by whether the question names fees, shows the same thing as Section~\ref{sec:decomposition}. On the 294 hard tasks that name fees the step from \armH{} to \armC{} is $+57.6$ points on \mSol{}; on the other 38 it is $-8.8$ on \mSol{} and $-0.9$ on \mQwen{} (end-to-end). This division is not the one of Section~\ref{sec:benchmarks}: the 294 are the hard tasks whose question names fees, and they come from both of its parts.
+
+\paragraph{Removing a fact from the contract.} Before the first note, we
+tried the opposite design on \mSol{}: the contract with its reading of the
+empty list taken out. Three versions each turned out to state a reading of
+their own, found only after a run. The first rewrote the matching SQL to the
+manual's literal rule, that only a null field means ``all''; it scored 116 of
+401 in one run. The second emptied that SQL and left the fee columns'
+descriptions saying ``null means all'' (138, one run). The third dropped
+those sentences as well (150 and 153, two runs). All are below the bare
+schema's 176 to 181 and the manual's 258 to 264 on the same model. The
+contract's prose says a rule matches when ``every non-null field of the rule
+agrees'', which is the literal rule again, and the agent followed it:
+its transcripts count the empty lists and then reject them. A contract
+cannot be emptied of a reading its text was written around, so the design
+was replaced by adding the fact to the manual, which never held it. The
+runs are exploratory and not a control. They show that a model trusts a
+contract over data it can see, which is also what makes a wrong contract
+costly.
 
 \paragraph{\mSol{}'s hypothetical shapes.} Section~\ref{sec:catches} reports that nearly all of the noted manual's lead over the contract on \mSol{}'s rule-matching tasks is in four question shapes, 34 tasks. The counts follow. On \mSol{}'s hard tasks the second note's lift is 13.7 points and over
 all 401 tasks 11.2 (exploratory); scored on the exact answer it is 14.2 on the
@@ -47,7 +65,7 @@ question shape they cover, selected by a pattern over the question text.
 On those tasks whatever an agent misses is a failure to derive from
 knowledge it provably had, or to read the contract's wording of it as meant
 (Section~\ref{sec:plain}). In the four single runs that \emph{derivation
-gap} is 39.2 points on \mGLM{}, 37.3 on \mDS{}, 26.1 on \mSON{} and 5.1 on
+gap} is 39.2 points on \mGLM{}, 37.3 on \mDS{} (on the 118 of these tasks its run completed), 26.1 on \mSON{} and 5.1 on
 \mGPT{}, falling with capability (single runs, so a trend, not a
 per-model estimate), while
 the shortfall on the 148 tasks that need the same semantics and reasoning
@@ -59,6 +77,7 @@ were correct on the original data answer wrong, 31 of them with the same
 answer as before, as a volume band frozen into a literal would; all 45 of
 \mGPT{}'s queries changed their answer. This is a coverage diagnostic,
 not a comparison with executable semantic layers. The contract's gain also
-stays inside its domain: on the hard tasks that do not concern fees it
-holds no detectable advantage in any of the four runs
+stays inside its domain: on the 38 hard tasks that do not name fees it
+shows no advantage in any of the four runs, and so few tasks cannot
+show its absence either
 (\appref{app:domain}).
