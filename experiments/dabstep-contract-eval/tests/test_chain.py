@@ -523,6 +523,22 @@ def test_endings_are_counts_over_all_runs_of_the_arm():
     }
 
 
+def test_a_cap_arm_is_a_second_budget_above_ten_percent_ended_or_failed():
+    """A run a request timeout ended has no answer either, so it counts with
+    the runs a limit ended: the pilot's two failures were both timeouts."""
+    none = dict.fromkeys(
+        ("forced_answer", "hit_limit", "overflow", "failed", "abstained"), 0
+    ) | {"runs": 100}
+    assert not ch.second_budget(none | {"forced_answer": 10})
+    assert ch.second_budget(none | {"forced_answer": 11})
+    assert not ch.second_budget(none | {"failed": 10})
+    assert ch.second_budget(none | {"failed": 11})
+    assert ch.second_budget(
+        none | {"forced_answer": 4, "hit_limit": 3, "overflow": 2, "failed": 2}
+    )
+    assert not ch.second_budget(none | {"abstained": 50})
+
+
 def test_runs_recovered_from_abstention_are_paired_by_task_and_repeat():
     na = "Not Applicable"
     repeats = [

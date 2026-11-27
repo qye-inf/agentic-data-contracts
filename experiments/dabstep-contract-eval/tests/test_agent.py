@@ -1552,7 +1552,7 @@ def test_the_anthropic_route_caches_and_sends_none_of_the_rejected_params(
     # The controls that keep the arm comparison honest are NOT route-specific
     # and must not drift between the two factories.
     assert settings["max_tokens"] == agent.MAX_OUTPUT_TOKENS_PER_REQUEST
-    assert settings["timeout"] == 300
+    assert settings["timeout"] == agent.REQUEST_TIMEOUT_S
 
 
 @pytest.mark.parametrize(
@@ -1634,7 +1634,7 @@ def test_the_vllm_route_sends_temperature_and_thinking_where_they_survive(
     # The controls that keep the arm comparison honest are NOT route-specific
     # and must not drift between the three factories.
     assert settings["max_tokens"] == agent.MAX_OUTPUT_TOKENS_PER_REQUEST
-    assert settings["timeout"] == 300
+    assert settings["timeout"] == agent.REQUEST_TIMEOUT_S
 
 
 @pytest.mark.parametrize(
@@ -1702,7 +1702,7 @@ def test_the_responses_route_sends_effort_summary_and_bypasses_the_gateway_cache
 
     # The controls that keep the arm comparison honest are NOT route-specific.
     assert settings["max_tokens"] == agent.MAX_OUTPUT_TOKENS_PER_REQUEST
-    assert settings["timeout"] == 300
+    assert settings["timeout"] == agent.REQUEST_TIMEOUT_S
 
 
 @pytest.mark.parametrize(
@@ -2439,3 +2439,36 @@ def test_a_cap_arm_that_never_completes_a_tool_call_ends_at_its_request_limit(
     assert row["forced_answer"] is True
     # The requests made before the limit, and the one forced turn after it.
     assert row["turns"] == HIGH_REQUEST_LIMIT + 1
+
+
+def test_a_request_may_take_twenty_minutes():
+    """Raised from 300 s for experiment 8. qwen3.8-27b generated 25 to 50
+    tokens a second on 2026-11-26, so 300 s ended any turn of more than
+    7,500 to 15,000 output tokens, and at the higher tool-call cap two of
+    ten `manual_resolved` pilot runs ended that way twice over. 1,200 s
+    leaves the output bound, not the clock, to end a turn."""
+    assert agent.REQUEST_TIMEOUT_S == 1200
+
+
+@pytest.mark.parametrize("model_id", sorted(MODELS))
+def test_every_route_runs_at_the_shared_request_timeout(model_id, monkeypatch):
+    """The clock on a request is a confound control like the output bound:
+    one number, written once, on every route. Both places a route sets it
+    are checked, the per-request setting and the HTTP client under it."""
+    monkeypatch.setenv("LITELLM_BASE_URL", "https://gateway.invalid")
+    monkeypatch.setenv("LITELLM_MASTER_KEY", "test-key-never-called")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-never-called")
+
+    built = agent._default_agent_factory(
+        model=model_id, system_prompt="s", tools=[], retries=1
+    )
+
+    assert (built.model_settings or {})["timeout"] == agent.REQUEST_TIMEOUT_S
+    if MODELS[model_id].route.startswith("litellm"):
+        http = built.model.client._client
+        assert http.timeout.read == agent.REQUEST_TIMEOUT_S
+
+
+def test_no_route_writes_its_own_timeout():
+    source = inspect.getsource(agent)
+    assert "timeout=300" not in source

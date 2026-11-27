@@ -104,8 +104,19 @@ REQUEST_LIMIT: int = 50
 # answer — see the F1 note directly below, which is why 4,000 was wrong.
 MAX_OUTPUT_TOKENS_PER_REQUEST: int = 64_000
 #: Seconds one model request may take, the same on every route. Only
-#: `dce.author` asks for longer: it writes a whole contract in one response.
-REQUEST_TIMEOUT_S: float = 300
+#: `dce.author` sets its own (`AUTHOR_TIMEOUT_S`, chosen when this was 300):
+#: it writes a whole contract in one response.
+#:
+#: 300 until experiment 8. On 2026-11-26 qwen3.8-27b generated 25 to 50
+#: tokens a second (64 in October), so 300 s ended any turn of more than
+#: 7,500 to 15,000 output tokens. At 40 tool calls that was rare, because
+#: the cap cut the long runs first; at 80, two of the pilot's ten
+#: `manual_resolved` runs ended in a timeout on both attempts, and a run
+#: that times out gets no forced answer. 1,200 s leaves
+#: `MAX_OUTPUT_TOKENS_PER_REQUEST` and the route's own output bound, not
+#: the clock, to end a turn. The gateway served one 480 s request that day;
+#: nothing longer was tried.
+REQUEST_TIMEOUT_S: float = 1200
 # RAISED AGAIN, 16,000 -> 64,000, AND THIS TIME THE FAILURE WAS ARM-DEPENDENT
 # AND LARGE. F1 raised it 4,000 -> 16,000 after the same error killed one arm
 # of the first smoke run. 16,000 was sized against `glm-5.3-flash`, which
@@ -1303,7 +1314,7 @@ def _litellm_openai_agent(*, model: str, system_prompt: str, tools: list, retrie
                 # certifi's store, and `SSL_CERT_FILE` is what makes httpx see
                 # it. Not disabling verification -- this request carries a live
                 # gateway key. See README.
-                http_client=AsyncClient(timeout=300),
+                http_client=AsyncClient(timeout=REQUEST_TIMEOUT_S),
             ),
         ),
         system_prompt=system_prompt,
@@ -1319,7 +1330,7 @@ def _litellm_openai_agent(*, model: str, system_prompt: str, tools: list, retrie
             # backend rejects `seed` outright with HTTP 400 -- vLLM accepts it
             # (verified live). This model keeps BOTH determinism controls.
             seed=0,
-            timeout=300,
+            timeout=REQUEST_TIMEOUT_S,
             # The shared bound, unchanged. The gateway advertises
             # `max_output_tokens: 32768` for this model while ACCEPTING a
             # declared 64,000 (verified live, HTTP 200), and with a 262k
@@ -1413,7 +1424,7 @@ def _litellm_responses_agent(
                 base_url=f"{base_url.rstrip('/')}/v1",
                 api_key=api_key,
                 # Same CA setup as the other gateway routes; see README.
-                http_client=AsyncClient(timeout=300),
+                http_client=AsyncClient(timeout=REQUEST_TIMEOUT_S),
             ),
             profile=openai_model_profile(RESPONSES_PROFILE_MODEL),
         ),
@@ -1422,7 +1433,7 @@ def _litellm_responses_agent(
         # Identical to every other route -- a confound control.
         retries=retries,
         model_settings=OpenAIResponsesModelSettings(
-            timeout=300,
+            timeout=REQUEST_TIMEOUT_S,
             max_tokens=MAX_OUTPUT_TOKENS_PER_REQUEST,
             openai_reasoning_effort=REASONING_EFFORT,
             openai_reasoning_summary="detailed",
@@ -1515,7 +1526,7 @@ def _default_agent_factory(
             # below. `seed` is safe: pydantic-ai's `SAMPLING_PARAMS` strip
             # covers temperature/top_p/penalties/logit_bias/logprobs, not seed.
             seed=0,
-            timeout=300,
+            timeout=REQUEST_TIMEOUT_S,
             max_tokens=MAX_OUTPUT_TOKENS_PER_REQUEST,
             # F3: pin the serving ENDPOINT, not merely the model id, and pin
             # the reasoning effort. `allow_fallbacks: False` is the load-

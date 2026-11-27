@@ -554,6 +554,13 @@ def endings(
     return out
 
 
+def second_budget(count: Mapping[str, int]) -> bool:
+    """More than a tenth of an arm's runs had no answer of their own: a limit
+    ended them, or they failed (a request that timed out twice, mostly)."""
+    ended = sum(count[k] for k in ("forced_answer", "hit_limit", "overflow", "failed"))
+    return 10 * ended > count["runs"]
+
+
 def failed_verdicts(
     repeats: Iterable[list[dict]], arms: tuple[str, ...], tasks: set[str]
 ) -> dict[str, dict[str, int]]:
@@ -1112,12 +1119,15 @@ def report(
                     + ("largely the cap" if said else "not largely the cap")
                 )
         for arm, count in endings(repeats, CAP_ARMS, sets["rule-matching"]).items():
-            ended = count["forced_answer"] + count["hit_limit"] + count["overflow"]
-            if 10 * ended > count["runs"]:
+            if second_budget(count):
+                ended = sum(
+                    count[k]
+                    for k in ("forced_answer", "hit_limit", "overflow", "failed")
+                )
                 emit(
                     f"   {arm}: {ended / count['runs']:.1%} of rule-matching runs "
-                    "still ended by a limit: the higher cap is a second budget, "
-                    "not no budget"
+                    "were ended by a limit or failed: the higher cap is a second "
+                    "budget, not no budget"
                 )
 
     _earlier(results, sweep, sets, shapes, emit)
