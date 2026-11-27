@@ -107,15 +107,19 @@ MAX_OUTPUT_TOKENS_PER_REQUEST: int = 64_000
 #: `dce.author` sets its own (`AUTHOR_TIMEOUT_S`, chosen when this was 300):
 #: it writes a whole contract in one response.
 #:
-#: 300 until experiment 8. On 2026-11-26 qwen3.8-27b generated 25 to 50
-#: tokens a second (64 in October), so 300 s ended any turn of more than
-#: 7,500 to 15,000 output tokens. At 40 tool calls that was rare, because
-#: the cap cut the long runs first; at 80, two of the pilot's ten
-#: `manual_resolved` runs ended in a timeout on both attempts, and a run
-#: that times out gets no forced answer. 1,200 s leaves
-#: `MAX_OUTPUT_TOKENS_PER_REQUEST` and the route's own output bound, not
-#: the clock, to end a turn. The gateway served one 480 s request that day;
-#: nothing longer was tried.
+#: 300 until experiment 8. Two things run into this clock on qwen3.8-27b,
+#: and its transcripts show both. Long turns: on 2026-11-26 it generated a
+#: median of 47 tokens a second, a tenth of the time under 25 (64 and 48 in
+#: October), so 300 s ended a turn of more than 7,500 to 14,000 output
+#: tokens. Stalls: a request held far longer than its output explains (660 s
+#: for 1,570 tokens), about half of the answered requests that took over
+#: 200 s in the pilot and 25 of 87 in October. At 40 tool calls neither
+#: showed much, because the cap cut the long runs first; at 80, two of the
+#: pilot's ten `manual_resolved` runs ended in a timeout on both attempts,
+#: and a run that times out gets no forced answer. At 1,200 s both runs
+#: answered. That removes the clock for a long turn (the output bound ends
+#: it first) and for a stall that clears; a request stalled past 1,200 s
+#: still fails. The gateway served one 480 s request that day.
 REQUEST_TIMEOUT_S: float = 1200
 # RAISED AGAIN, 16,000 -> 64,000, AND THIS TIME THE FAILURE WAS ARM-DEPENDENT
 # AND LARGE. F1 raised it 4,000 -> 16,000 after the same error killed one arm

@@ -2442,11 +2442,10 @@ def test_a_cap_arm_that_never_completes_a_tool_call_ends_at_its_request_limit(
 
 
 def test_a_request_may_take_twenty_minutes():
-    """Raised from 300 s for experiment 8. qwen3.8-27b generated 25 to 50
-    tokens a second on 2026-11-26, so 300 s ended any turn of more than
-    7,500 to 15,000 output tokens, and at the higher tool-call cap two of
-    ten `manual_resolved` pilot runs ended that way twice over. 1,200 s
-    leaves the output bound, not the clock, to end a turn."""
+    """Raised from 300 s for experiment 8: at the higher tool-call cap two
+    of ten `manual_resolved` pilot runs on qwen3.8-27b ended in a request
+    timeout on both attempts, and both answered at 1,200 s. The reasons are
+    beside `REQUEST_TIMEOUT_S`."""
     assert agent.REQUEST_TIMEOUT_S == 1200
 
 
