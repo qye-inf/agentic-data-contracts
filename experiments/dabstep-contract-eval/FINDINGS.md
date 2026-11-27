@@ -2636,6 +2636,293 @@ estimate is unchanged (under half).
   because the same answer was replayed in two orders. (59Q) holds in every
   version.
 
+### The chain in one sweep: predictions (60)-(72Q)
+
+Registered in this commit, before any row of the three sweeps exists. Design:
+`docs/superpowers/specs/2026-11-24-experiment-8-chain-in-one-sweep-design.md`.
+Analysis: `analysis/chain.py`, which prints nothing about a sweep unless its
+rows are the planned grid.
+
+**Why.** Two cold reviews of the paper (2026-11-24) gave the same first
+objection: the paper presents a decomposition of the contract's lead, and no
+repeated model completes the chain of steps. gpt-6-luna never ran the emptied
+contract and its manual rows come from an earlier run than its contract row;
+gpt-6-sol ran no wording or route arm and its emptied contract abstained;
+Qwen 3.8 ran every step with the tool-call cap binding on 26 to 34% of
+rule-matching runs in three arms without the contract. Both reviews also call
+the split of the hard tasks, and every claim built on it, exploratory.
+
+**What this can and cannot show.** It is a registered replication on fresh
+runs of the same 401 golded tasks, with the arms, the task labels and the
+hypotheses chosen from the earlier runs. A prediction that holds shows the
+earlier result was not a product of one run or of an analysis chosen
+afterwards. It does not validate the split on new questions, and a prediction
+that fails does not erase the earlier estimate. It shows that the notes
+suffice to close the lead, not that the two facts are what the lead consists
+of: no arm removes them from the contract (*The subtraction attempts*).
+
+**Sweeps.** Three repeats each; every arm of a sweep runs together in each
+repeat and is paired by task within it; repeats run one after another.
+
+| Sweep | Model | Arms | Tasks | Files |
+|---|---|---|---|---|
+| A | gpt-6-luna | `schema_only`, `contract_hollow`, `contract_hollow_norule`, `manual_prompt`, `manual_resolved`, `manual_sum_only`, `manual_neutral`, `manual_summed`, `contract`, `contract_text`, `contract_plain_text`, `contract_plain` | the 401 golded | `exp8-luna-r{1,2,3}.jsonl` |
+| B | gpt-6-sol | `schema_only`, `contract_hollow`, `contract_hollow_norule`, `contract_plain_text`, `contract_plain` | the 332 hard (`--level hard`) | `exp8-sol-r{1,2,3}.jsonl` |
+| C | qwen3.8-27b | `manual_prompt`, `manual_resolved`, `manual_summed`, `contract`, and the same four at the higher cap (`*_cap80`) | the 401 golded | `exp8-qwen-r{1,2,3}.jsonl` |
+
+New arms, each with tests that pin what it is:
+
+- `contract_hollow_norule`: `contract_hollow` without the one rule it keeps,
+  `use_declared_fee_definitions`. The parsed files differ by exactly that
+  rule; its name and text appear in nothing the agent can read.
+- `manual_sum_only`: the manual and the summing note alone, under the heading
+  `manual_summed` gives it.
+- `manual_neutral`: the manual and, under that same heading, three sentences
+  copied word for word from the manual's account of a rule's fee, 239
+  characters against the summing note's 238, restating no null rule. The
+  text, agreed on 2026-11-25:
+
+  > The fee then is provided by `fee = fixed_amount + rate * transaction_value / 10000`. Fixed amount and transaction values are given in the same currency, typically euros. Fixed amount of the fee in euros per transaction, for the given rule.
+
+- The cap arms: the base arm's prompt and tools, allowed 80 tool calls and
+  90 requests where every other arm is allowed 40 and 50. A run a limit
+  ends is asked once more, without tools, for its answer; a run the model's
+  window of 262,144 tokens ends gets the verdict `overflow`, is not asked
+  again and counts as wrong. Every row records the limits in force
+  (`tool_call_cap`, `request_limit`, `token_cap`).
+
+**The cap pilot (2026-11-26, `results/exp8-pilot-qwen.jsonl`).** Ten
+rule-matching tasks whose `manual_resolved` run was cut short in all three
+repeats of `exp5-qwen`, taken in turn from their question shapes (1711, 1717,
+1724, 1730, 1738, 1739, 1749, 1750, 1817, 2529), on the four cap arms at 80
+tool calls: 40 runs, read for token counts and endings only.
+
+| Arm | Runs | Forced answer | Overflow | Failed | Turns, median (max) | Input tokens, median (max) |
+|---|---|---|---|---|---|---|
+| `manual_prompt_cap80` | 10 | 2 | 0 | 0 | 36 (67) | 1.04M (3.14M) |
+| `manual_resolved_cap80` | 10 | 0 | 0 | 2 | 29 (53) | 0.82M (2.41M) |
+| `manual_summed_cap80` | 10 | 0 | 0 | 0 | 17 (24) | 0.24M (0.62M) |
+| `contract_cap80` | 10 | 0 | 0 | 0 | 11 (13) | 0.15M (0.27M) |
+
+No run overflowed the context window, so the higher cap is 80 (the rule
+fixed beforehand: 60 if more than 10% overflow). Eight first attempts ended
+in an error, seven request timeouts and one dropped connection; the machine
+the pilot ran on was suspended at least once during it. Six cleared on the
+retry pass. The two failures in the table are `manual_resolved_cap80` runs
+(tasks 1730 and 1749) that timed out on both attempts.
+
+**A third limit, changed before registration.** Those two failures are not
+noise. The harness gave a request 300 seconds. On the day of the pilot the
+endpoint generated a median of 47 output tokens a second on requests of
+2,000 tokens or more, with a tenth of them under 25 (64 and 48 in
+`exp5-qwen-r1`, October), so 300 seconds ended a turn of more than about
+7,500 to 14,000 output tokens, and the longest 1% of turns in these arms run
+to about 9,400. At 40 tool calls this hardly showed, because the cap cut the
+long runs first: at most 0.3% of an arm's hard-task runs ended in an error
+in the Qwen sweeps of experiments 5, 5d and 5e, against 16.5% of
+`manual_resolved` runs made to answer. At 80 calls some of those runs reach
+the timeout instead, and a run that times out gets no forced answer and
+counts as wrong. Left alone, this would fall on `manual_resolved_cap80`, the
+arm (71Q) compares against, and push that prediction the way it predicts.
+
+So the request timeout is 1,200 seconds on every route from commit
+2dffb9b on (`REQUEST_TIMEOUT_S`; three routes had written 300 themselves).
+It applies to every arm of the three sweeps, so the arms at 40 and at 80
+calls still differ only in the cap. For the GPT-6 models nothing should
+change: no row of their earlier sweeps we checked ended in an error. The
+gateway served one request of 480 seconds (30,000 output tokens) that day;
+nothing longer was tried, so a limit between 480 and 1,200 seconds on the
+gateway's side cannot be ruled out.
+
+Rerun at 1,200 seconds, both failed runs answered (21 and 43 turns; the two
+rows are the last in the pilot file). Their transcripts' timestamps qualify
+the account above. One run's longest request took 143 seconds. In the other,
+two requests took 660 and 663 seconds and returned under 2,000 output tokens
+each: stalls at the endpoint, not long turns. Of the pilot's 15 answered
+requests that took over 200 seconds, 8 returned too little output to explain
+the time (less than 20 tokens a second would give in half of it); in
+`exp5-qwen-r1` it was 25 of 87. So the clock guards against two things, and
+the longer one removes it only for a long turn and for a stall that clears.
+What the four timed-out requests of the two failed runs were, long turns or
+stalls, the transcripts cannot say: a request that never returned left no
+record. A run still ended by a
+timeout has the verdict `error`, counts as wrong, and is counted by arm
+under "failed".
+
+**Spend on gpt-6-sol.** The ceiling is $250 of actual spend. The estimate
+from earlier runs of the same or similar arms is about $190; the smoke's 30
+runs, scaled by what its six tasks cost against the average hard task in
+earlier runs, put it nearer $215. Each repeat is its own job. The second
+starts only if three times the first's spend is under $250; the third only
+if the spend so far plus the dearer repeat is. Each job runs one worker with
+a spend cap that stops it dispatching once the repeat has spent its
+allowance ($100 for the first repeat, what is left of $250 for the others).
+A repeat's spend total is not a result line and may be read.
+
+**How the predictions are read.** With the registered engine
+(`dce.inference`): the task-weighted mean difference, the two-sided
+shape-level sign-flip p, 90% and 95% intervals, the engine's seed and flip
+count as committed. The end-to-end strict view decides every verdict; the
+official view is printed beside every number, and where it would give the
+other verdict the paper says so next to the result. Shares are exact
+fractions of run counts. An interval end within the engine's resolution of a
+bound is not inside it. A run that errors, overflows or gives no answer is
+wrong and stays in the denominator. "Not Applicable" is
+`hard_split.abstained`. The parts are the 199 rule-matching tasks (25
+shapes), the 133 other hard tasks (13 shapes) and the 332 hard tasks.
+
+A directional prediction holds when the estimate has the predicted sign and
+its p, Holm-adjusted over the directional tests of its sweep, is below 0.05.
+The unadjusted p is printed beside. Criteria and bounds stand outside that
+family.
+
+gpt-6-luna, sweep A. Directional, one Holm family of five:
+
+- **(60)** the lead: `contract` beats `manual_prompt` on the hard tasks.
+- **(61)** the knowledge step: `contract` beats `contract_hollow` on the
+  hard tasks.
+- **(63)** the first note on its part: `manual_resolved` beats
+  `manual_prompt` on the other hard tasks.
+- **(64)** the second note on its part: `manual_summed` beats
+  `manual_resolved` on the rule-matching tasks.
+- **(66)** wording: `contract_plain_text` beats `contract_text` on the
+  rule-matching tasks.
+
+Criteria, in exact run counts on the hard tasks:
+
+- **(62)** given `contract` above `schema_only`: `contract_hollow` minus
+  `schema_only` is less than half of `contract` minus `schema_only`.
+- **(65)** given (60): `manual_summed` minus `manual_prompt` is more than
+  half of `contract` minus `manual_prompt`.
+
+Bounds, the upper end of the 90% interval below +5 points, the margin of the
+earlier route predictions:
+
+- **(67)** the route: `contract_plain` - `contract_plain_text` on the
+  rule-matching tasks.
+- **(68)** a note that states nothing new: `manual_neutral` -
+  `manual_prompt` on the hard tasks.
+
+gpt-6-sol, sweep B:
+
+- **(69S)** the route bound, as (67).
+- **(70S)** the kept rule and abstention: on the hard tasks the share of
+  runs answering "Not Applicable" is lower in `contract_hollow_norule` than
+  in `contract_hollow` (the engine on that indicator, p < 0.05), and at most
+  half of it.
+
+Qwen 3.8, sweep C. Directional, one Holm family of two, both at the higher
+cap:
+
+- **(71Q)** the second note: `manual_summed_cap80` beats
+  `manual_resolved_cap80` on the rule-matching tasks.
+- **(72Q)** the lead: `contract_cap80` beats `manual_prompt_cap80` on the
+  hard tasks.
+
+Estimates with intervals, no verdict:
+
+- sweep A, the two-by-two design on each part: the four simple effects of
+  the notes and the interaction (`manual_summed` - `manual_resolved`) -
+  (`manual_sum_only` - `manual_prompt`); each note against `manual_neutral`;
+- sweep A, "its own part": each note's lift on its part minus its lift on
+  the other part, with a bootstrap over shapes within each part;
+- (64) again without the question shapes of the 34 failures read before the
+  summing note was written;
+- every registered contrast per repeat and with each shape left out in turn;
+- `manual_summed` - `contract` on each part (A, and C at both caps);
+- `contract_hollow` - `schema_only` and `contract_hollow_norule` -
+  `schema_only` on the hard tasks (A and B); the full contract minus
+  `contract_hollow_norule`, where the full contract is `contract` in A and
+  `contract_plain` in B;
+- sweep B: of the runs `contract_hollow` abstains on, how many
+  `contract_hollow_norule` gets right and how many it gets wrong some other
+  way;
+- the route on the other hard tasks: both wordings in A, the reworded
+  contract in B;
+- sweep C: each arm at the higher cap minus the same arm at 40; the lead and
+  the second note's lift at the higher cap minus the same at 40; the first
+  note on the other hard tasks at each cap;
+- by arm: the shares of runs with `forced_answer`, `hit_limit`, `overflow`
+  and any other failure, and the share answering "Not Applicable".
+
+Known weak spot, stated before the run: (63) rests on 13 shapes, and the
+earlier lift of 27.1 points sat in seven of them (shape p = 0.17). It is
+likely to miss for that reason. It is registered because the paper makes the
+claim; the estimate and the shapes that move are reported either way.
+
+**How the outcomes read, fixed before the run.** Two statements are kept
+apart. "One model ran every step in one sweep" is true if sweep A finishes.
+"Every step's effect was supported" is said only if (60) to (68) all hold;
+otherwise the paper lists the steps that held and the steps that did not.
+
+- A directional prediction that fails is reported as its estimate and
+  interval, as "not detectable over shapes" if the estimate is not negative
+  and as "reversed" if it is. The exploratory label stays on that claim. A
+  failure is not written up as no effect.
+- (60) fails: (65) is not graded and the paper does not speak of a lead
+  closed on luna.
+- (62) or (65) fails: the share is reported and "the tools alone do not
+  reproduce the lead" or "most of the lead" is withdrawn for luna.
+- (67) or (69S) fails: the interval is reported, and the paper says whether
+  it is too wide to tell or lies above the margin. The earlier two-model
+  result is then cited as earlier, not as replicated.
+- (68) fails: the paper says a note that states nothing new also lifts the
+  manual, and each note's lift is read against `manual_neutral`.
+- (70S) holds: the paper says removing the rule reduces the abstentions,
+  with the size, and says separately whether accuracy came back. It fails:
+  the cause stays open. If `contract_hollow` abstains on under 20% of
+  hard-task runs here, the earlier figure was not reproduced; the paper says
+  that and reports the difference without a verdict.
+- (71Q) and (72Q) hold: the second note's lift and the lead do not depend on
+  the cap of 40. Only (71Q): the lift does not, the lead is not detectable at
+  the higher cap. Only (72Q): the reverse. Neither: both are reported as not
+  detectable at the higher cap.
+- "Largely the cap" is said of an effect only if it was positive at 40 calls
+  and its point estimate at the higher cap is under half of that, in this
+  sweep. If more than 10% of the rule-matching runs of a cap arm are still
+  ended by a limit or failed (a forced answer, no answer at a limit, an
+  overflow, or a failure such as a request timeout), the paper names what
+  ended them and reads the higher cap as a second budget, not as no budget.
+- Each sweep stands alone. A sweep that does not finish three repeats is
+  reported as unfinished, with what ran, and none of its predictions is
+  graded.
+
+Comparison with earlier runs is descriptive: for each contrast an earlier
+run also has, both estimates are printed side by side. No claim rests on a
+difference between a new cell and an old one, with one exception the paper
+marks: gpt-6-sol's emptied contracts against the original contract, which
+sweep B does not rerun. That gap was about 50 points in two earlier runs.
+
+**What makes a sweep's rows the planned grid** (`chain.roster_problems`,
+`provenance_problems`, `superseded`). Three repeats; every task once in each
+arm of each repeat; 199 rule-matching tasks in 25 shapes and 133 other hard
+tasks in 13; the sweep's model on every row and no arm outside the sweep;
+each arm at its own tool-call cap and request limit; one set of golds and
+one contract per arm; each repeat's transcripts filed under that repeat. The
+jobs run with `--retry-pass`, as experiment 5g's did: a run that ended in
+`error` gets one more attempt at the end of its sweep, two attempts in
+all, and the last row counts. A replaced row must have ended in `error` or `construction_error`;
+any other replaced row stops the analysis. The report prints how many rows
+were replaced, by arm.
+
+**Blinding and order.** No result line of a sweep is read before its three
+repeats are archived and checksummed; health is read from row counts and
+sizes only. No transcript of these sweeps is read before the analysis is
+recorded here. The smokes (`results/exp8-smoke-*.jsonl`, six tasks an arm)
+and the pilot enter no test.
+
+**Threats that remain.** The same 401 tasks, so the adaptive-reuse threat
+stands. Hosted models can change between sweeps and within one; pairing by
+task within a repeat does not remove a change during a repeat. The gateway
+reports no dated build for the GPT-6 models. The Qwen endpoint reports the
+serving build `vllm-0.33.0-tp2-d1d3e339` on 2026-11-26, where in September
+it reported `vllm-0.28.0-tp4-2a8529a2`, so the earlier Qwen runs and these
+may not have been served alike; each job logs what the endpoint reports when
+it starts. Within a task the arms run in a fixed order. The GPT-6 endpoints fix temperature at 1; Qwen
+runs at 0 with a seed and is still not deterministic. The route contrast
+still bundles the tools, the validator and the instruction; the emptied
+contracts have shorter prompts; a note makes a prompt longer.
+
 ### Experiment 5e arm by arm, under both scoring views (2026-11-23)
 
 The registered analysis printed each arm's accuracy end-to-end only.
